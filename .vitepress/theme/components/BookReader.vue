@@ -3,81 +3,89 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import bookManifest from '../../../book.manifest.json'
 
+/*
+ * The leaves of the open volume, turned in place over the book itself. BookVolume
+ * swings the cover open, measures the leaf, and mounts this component on top at that
+ * size, so the reader never sees a second book. Where there is room the book lies
+ * open as a spread, so a turned leaf comes to rest on the left the way paper does;
+ * on a phone it is one leaf at a time.
+ */
+
 type Locale = 'en' | 'ja'
 type LocalizedTitle = Record<Locale, string>
 type BookChapter = { route: string; title: LocalizedTitle }
 type BookPart = { number: number; dir: string; title: LocalizedTitle; chapters: BookChapter[] }
 
-const props = defineProps<{ locale: Locale }>()
+const props = defineProps<{ locale: Locale; width: number; height: number; spread: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const parts = (bookManifest as unknown as { parts: BookPart[] }).parts
-const CHAPTERS_PER_LEAF = 10
+const CHAPTERS_PER_LEAF = 8
+const PARTS_PER_CONTENTS_LEAF = 11
 
 const copy = {
   en: {
-    dialog: 'System Design Patterns, opened as a book',
     kicker: 'Architecture Fieldbook',
     titleLead: 'System Design',
     titleAccent: 'Patterns',
     byline: 'Distributed systems · Data · ML · AI',
-    edition: (p: number, c: number) => `Fieldbook edition · ${p} parts · ${c} chapters`,
+    edition: (p: number, c: number) => `${p} parts · ${c} chapters`,
+    turn: 'Turn the page',
     contents: 'Contents',
     part: (n: number) => `Part ${n}`,
     chapters: (n: number) => `${n} chapters`,
     continued: 'continued',
     notes: 'Notes',
+    end: 'End of contents',
+    endNote: 'Close the book, or turn back to the contents.',
     prev: 'Previous page',
     next: 'Next page',
-    close: 'Close book',
-    hint: 'Drag a page corner, swipe, or use the arrow keys · Esc to close',
-    end: 'End of the book',
+    close: 'Close',
   },
   ja: {
-    dialog: 'システム設計パターンを本として開く',
     kicker: 'Architecture Fieldbook',
     titleLead: 'システム設計',
     titleAccent: 'パターン',
     byline: '分散システム · データ · ML · AI',
-    edition: (p: number, c: number) => `フィールドブック版 · 全${p}部 · ${c}章`,
+    edition: (p: number, c: number) => `全${p}部 · ${c}章`,
+    turn: 'ページをめくる',
     contents: '目次',
     part: (n: number) => `第${n}部`,
     chapters: (n: number) => `${n}章`,
     continued: '続き',
     notes: 'ノート',
+    end: '目次の終わり',
+    endNote: '本を閉じるか、目次に戻ってください。',
     prev: '前のページ',
     next: '次のページ',
-    close: '本を閉じる',
-    hint: 'ページの角をドラッグ、スワイプ、または矢印キーでめくる · Escで閉じる',
-    end: '奥付',
+    close: '閉じる',
   },
 }
 const t = computed(() => copy[props.locale])
 const chapterTotal = parts.reduce((sum, p) => sum + p.chapters.length, 0)
 
-/*
- * The leaves, in print order. page-flip shows leaf 0 alone (the front board), then
- * spreads (1,2), (3,4)...: odd leaves are versos on the left, even leaves rectos on
- * the right. Every part opener is placed on a verso so its chapter list faces it, and
- * the count is kept even so the back board closes the book alone.
- */
 type Entry = { number: string; title: string; href: string }
 type Leaf =
-  | { kind: 'front' | 'back' | 'endpaper' | 'blank' }
+  | { kind: 'endpaper' }
+  | { kind: 'notes'; part: BookPart }
   | { kind: 'title' }
-  | { kind: 'contents'; items: { number: number; title: string; leaf: number }[] }
+  | { kind: 'contents'; items: { number: number; title: string; leaf: number }[]; first: boolean }
   | { kind: 'opener'; part: BookPart }
   | { kind: 'list'; part: BookPart; entries: Entry[]; continued: boolean }
-  | { kind: 'notes'; part: BookPart }
+  | { kind: 'end' }
 
 const leaves = computed<Leaf[]>(() => {
-  const out: Leaf[] = [{ kind: 'front' }, { kind: 'endpaper' }, { kind: 'title' }]
+  // In a spread, leaf 0 is the pasted-down endpaper the cover brought with it, so the
+  // title page sits on the right; part openers go on the left facing their lists.
+  const spread = props.spread
+  const out: Leaf[] = spread ? [{ kind: 'endpaper' }, { kind: 'title' }] : [{ kind: 'title' }]
   const contentsAt = out.length
-  out.push({ kind: 'contents', items: [] }, { kind: 'contents', items: [] })
+  const contentsLeaves = Math.ceil(parts.length / PARTS_PER_CONTENTS_LEAF)
+  for (let i = 0; i < contentsLeaves; i++) out.push({ kind: 'contents', items: [], first: i === 0 })
   const openerLeaf = new Map<number, number>()
 
   for (const part of parts) {
-    if (out.length % 2 === 0) out.push({ kind: 'blank' })
+    if (spread && out.length % 2 === 1) out.push({ kind: 'notes', part: parts[Math.max(0, part.number - 2)] })
     openerLeaf.set(part.number, out.length)
     out.push({ kind: 'opener', part })
     const entries = part.chapters.map((c, i) => ({
@@ -88,31 +96,28 @@ const leaves = computed<Leaf[]>(() => {
     for (let i = 0; i < entries.length; i += CHAPTERS_PER_LEAF) {
       out.push({ kind: 'list', part, entries: entries.slice(i, i + CHAPTERS_PER_LEAF), continued: i > 0 })
     }
-    if (out.length % 2 === 0) out.push({ kind: 'notes', part })
   }
-
-  if (out.length % 2 === 1) out.push({ kind: 'blank' })
-  out.push({ kind: 'endpaper' }, { kind: 'back' })
+  if (spread && out.length % 2 === 1) out.push({ kind: 'notes', part: parts[parts.length - 1] })
+  out.push({ kind: 'end' })
+  if (spread) out.push({ kind: 'endpaper' })
 
   const items = parts.map((p) => ({
     number: p.number,
     title: p.title[props.locale],
     leaf: openerLeaf.get(p.number) ?? 0,
   }))
-  const half = Math.ceil(items.length / 2)
-  out[contentsAt] = { kind: 'contents', items: items.slice(0, half) }
-  out[contentsAt + 1] = { kind: 'contents', items: items.slice(half) }
+  for (let i = 0; i < contentsLeaves; i++) {
+    out[contentsAt + i] = {
+      kind: 'contents',
+      first: i === 0,
+      items: items.slice(i * PARTS_PER_CONTENTS_LEAF, (i + 1) * PARTS_PER_CONTENTS_LEAF),
+    }
+  }
   return out
 })
 
-function isHard(leaf: Leaf) {
-  return leaf.kind === 'front' || leaf.kind === 'back'
-}
-
 function runningHead(leaf: Leaf) {
-  if (leaf.kind === 'list' || leaf.kind === 'notes') {
-    return `${t.value.part(leaf.part.number)} · ${leaf.part.title[props.locale]}`
-  }
+  if (leaf.kind === 'list') return `${t.value.part(leaf.part.number)} · ${leaf.part.title[props.locale]}`
   if (leaf.kind === 'contents') return t.value.contents
   return ''
 }
@@ -121,38 +126,40 @@ function runningHead(leaf: Leaf) {
 
 const source = ref<HTMLElement | null>(null)
 const host = ref<HTMLElement | null>(null)
-const closeButton = ref<HTMLButtonElement | null>(null)
 const current = ref(0)
-const ready = ref(false)
 let book: any = null
-let openTimer: ReturnType<typeof setTimeout> | undefined
-let previousFocus: HTMLElement | null = null
-let previousOverflow = ''
 
 const total = computed(() => leaves.value.length)
 const status = computed(() => {
   const leaf = leaves.value[current.value]
-  if (!leaf) return ''
-  if (leaf.kind === 'front' || leaf.kind === 'title' || current.value <= 2) {
-    return t.value.titleLead + ' ' + t.value.titleAccent
-  }
-  if (leaf.kind === 'back' || current.value >= total.value - 2) return t.value.end
-  const right = leaves.value[current.value + 1]
-  const label = runningHead(leaf) || (right ? runningHead(right) : '')
-  return label || t.value.contents
+  if (!leaf || leaf.kind === 'title' || current.value === 0) return `${t.value.titleLead} ${t.value.titleAccent}`
+  if (leaf.kind === 'opener') return `${t.value.part(leaf.part.number)} · ${leaf.part.title[props.locale]}`
+  if (leaf.kind === 'end' || leaf.kind === 'endpaper') return t.value.end
+  if (leaf.kind === 'notes') return runningHead({ kind: 'list', part: leaf.part, entries: [], continued: false })
+  // In a spread the status names what the right-hand page holds when the left is
+  // only an opener's facing page or a notes page.
+  return runningHead(leaf)
 })
 
+function next() {
+  book?.flipNext('bottom')
+}
+
+function prev() {
+  book?.flipPrev('bottom')
+}
+
 function onKey(event: KeyboardEvent) {
-  if (!book) return
+  if (!book || event.defaultPrevented) return
   if (event.key === 'Escape') {
     event.preventDefault()
     emit('close')
-  } else if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+  } else if (event.key === 'ArrowRight') {
     event.preventDefault()
-    book.flipNext()
-  } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+    next()
+  } else if (event.key === 'ArrowLeft') {
     event.preventDefault()
-    book.flipPrev()
+    prev()
   }
 }
 
@@ -162,526 +169,398 @@ function onHostClick(event: MouseEvent) {
   const target = (event.target as Element | null)?.closest<HTMLElement>('[data-goto]')
   if (!target || !book) return
   event.preventDefault()
-  // A long jump is a thumb through the block, not forty separate turns.
+  // A long jump is a thumb through the block, not twenty separate turns.
   book.turnToPage(Number(target.dataset.goto))
   current.value = book.getCurrentPageIndex()
 }
 
 onMounted(async () => {
-  previousFocus = document.activeElement as HTMLElement | null
-  previousOverflow = document.documentElement.style.overflow
-  document.documentElement.style.overflow = 'hidden'
   window.addEventListener('keydown', onKey)
-  await nextTick()
-  closeButton.value?.focus()
-
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const { PageFlip } = await import('page-flip')
+  await nextTick()
   if (!host.value || !source.value) return
 
   // page-flip takes ownership of the leaf elements and moves them around the DOM, so
-  // it gets clones; Vue keeps the originals in a hidden source and never sees a
-  // node it rendered disappear.
+  // it gets clones; Vue keeps the originals in a hidden source.
   for (const leaf of source.value.children) host.value.appendChild(leaf.cloneNode(true))
 
+  // Each leaf is the size of the leaf under the cover. The host is two leaves wide in
+  // a spread (landscape) and one leaf wide otherwise (portrait).
   book = new PageFlip(host.value, {
-    width: 400,
-    height: 556,
-    size: 'stretch',
-    minWidth: 260,
-    maxWidth: 520,
-    minHeight: 360,
-    maxHeight: 722,
-    showCover: true,
-    usePortrait: true,
-    autoSize: true,
+    width: Math.round(props.width),
+    height: Math.round(props.height),
+    size: 'fixed',
+    usePortrait: !props.spread,
+    showCover: false,
+    autoSize: false,
     drawShadow: true,
-    maxShadowOpacity: 0.45,
-    flippingTime: reduced ? 160 : 900,
+    maxShadowOpacity: 0.35,
+    flippingTime: reduced ? 160 : 760,
     mobileScrollSupport: false,
     showPageCorners: !reduced,
     clickEventForward: true,
-    // Clicks belong to the links and contents lines on the page; turning is done
-    // by dragging a corner, swiping, the arrow keys, or the buttons below.
+    // Clicks belong to the links and contents lines on the page; turning is done by
+    // dragging a corner, swiping, the arrow keys, or the buttons below the book.
     disableFlipByClick: true,
   })
   book.loadFromHTML(host.value.querySelectorAll('.leaf'))
   book.on('flip', (e: { data: number }) => {
     current.value = e.data
   })
-  ready.value = true
-
-  // The book arrives closed and the front board turns on its own, so the first thing
-  // a reader sees is the motion they will use for every other page.
-  openTimer = setTimeout(() => book?.flipNext(), reduced ? 0 : 420)
 })
 
 onBeforeUnmount(() => {
-  clearTimeout(openTimer)
   window.removeEventListener('keydown', onKey)
-  document.documentElement.style.overflow = previousOverflow
   try {
     book?.destroy()
   } catch {
     /* the library may already have detached its block */
   }
   book = null
-  previousFocus?.focus?.()
 })
 </script>
 
 <template>
-  <Teleport to="body">
-    <div
-      class="reader"
-      :class="{ 'is-ready': ready }"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t.dialog"
-      :lang="locale"
-      @click.self="emit('close')"
-    >
-      <button ref="closeButton" type="button" class="reader-close" :aria-label="t.close" @click="emit('close')">
-        <span aria-hidden="true">×</span>
-      </button>
+  <div class="pages" :lang="locale">
+    <div class="pages-book" :class="{ 'is-spread': spread }" :style="{ width: `${spread ? width * 2 : width}px`, height: `${height}px` }">
+      <!-- page-flip writes inline sizing onto its host; the box above holds the size. -->
+      <div ref="host" @click="onHostClick" />
+    </div>
 
-      <div class="reader-stage">
-        <!-- page-flip writes inline sizing onto its host, so the size cap lives on a
-             wrapper it never touches. -->
-        <div class="reader-book">
-          <div ref="host" @click="onHostClick" />
-        </div>
-      </div>
+    <div class="pages-bar">
+      <button type="button" :aria-label="t.prev" :disabled="current === 0" @click="prev">←</button>
+      <p class="pages-status" aria-live="polite">{{ status }}</p>
+      <button type="button" :aria-label="t.next" :disabled="current >= total - 1" @click="next">→</button>
+      <button type="button" class="pages-close" @click="emit('close')">{{ t.close }}</button>
+    </div>
 
-      <div class="reader-bar">
-        <button type="button" :aria-label="t.prev" :disabled="current === 0" @click="book?.flipPrev()">←</button>
-        <p class="reader-status" aria-live="polite">{{ status }}</p>
-        <button type="button" :aria-label="t.next" :disabled="current >= total - 1" @click="book?.flipNext()">→</button>
-      </div>
-      <p class="reader-hint">{{ t.hint }}</p>
+    <!-- Print source for page-flip; cloned into the book above, never shown. -->
+    <div ref="source" class="pages-source" aria-hidden="true">
+      <div
+        v-for="(leaf, i) in leaves"
+        :key="i"
+        class="leaf"
+        :class="[`leaf-${leaf.kind}`, spread && i % 2 === 0 ? 'leaf-verso' : 'leaf-recto']"
+        data-density="soft"
+      >
+        <div class="leaf-inner">
+          <template v-if="leaf.kind === 'title'">
+            <span class="title-kicker">{{ t.kicker }}</span>
+            <span class="title-main">
+              <span>{{ t.titleLead }}</span>
+              <em>{{ t.titleAccent }}</em>
+            </span>
+            <span class="title-rule" />
+            <span class="title-byline">{{ t.byline }}</span>
+            <span class="title-edition">{{ t.edition(parts.length, chapterTotal) }}</span>
+            <span class="title-turn">{{ t.turn }} →</span>
+          </template>
 
-      <!-- Print source for page-flip; cloned into the book above, never shown. -->
-      <div ref="source" class="reader-source" aria-hidden="true">
-        <div
-          v-for="(leaf, i) in leaves"
-          :key="i"
-          class="leaf"
-          :class="[`leaf-${leaf.kind}`, i % 2 === 1 ? 'leaf-verso' : 'leaf-recto']"
-          :data-density="isHard(leaf) ? 'hard' : 'soft'"
-        >
-          <div class="leaf-inner">
-            <template v-if="leaf.kind === 'front'">
-              <span class="front-frame" />
-              <span class="front-kicker">{{ t.kicker }}</span>
-              <span class="front-title">
-                <span>{{ t.titleLead }}</span>
-                <strong>{{ t.titleAccent }}</strong>
-              </span>
-              <span class="front-rule" />
-              <span class="front-byline">{{ t.byline }}</span>
-            </template>
+          <template v-else-if="leaf.kind === 'contents'">
+            <span class="head">{{ t.contents }}</span>
+            <h3 v-if="leaf.first" class="contents-title">{{ t.contents }}</h3>
+            <ol class="contents">
+              <li v-for="item in leaf.items" :key="item.number">
+                <button type="button" :data-goto="item.leaf">
+                  <span class="num">{{ item.number }}</span>
+                  <span class="ttl">{{ item.title }}</span>
+                  <span class="dots" />
+                  <span class="pg">{{ item.leaf + 1 }}</span>
+                </button>
+              </li>
+            </ol>
+            <span class="folio">{{ i + 1 }}</span>
+          </template>
 
-            <template v-else-if="leaf.kind === 'back'">
-              <span class="front-frame" />
-            </template>
+          <template v-else-if="leaf.kind === 'opener'">
+            <span class="opener-number">{{ leaf.part.number }}</span>
+            <span class="opener-label">{{ t.part(leaf.part.number) }}</span>
+            <h3 class="opener-title">{{ leaf.part.title[locale] }}</h3>
+            <span class="title-rule" />
+            <span class="opener-count">{{ t.chapters(leaf.part.chapters.length) }}</span>
+            <span class="folio">{{ i + 1 }}</span>
+          </template>
 
-            <template v-else-if="leaf.kind === 'title'">
-              <span class="title-kicker">{{ t.kicker }}</span>
-              <span class="title-main">
-                <span>{{ t.titleLead }}</span>
-                <em>{{ t.titleAccent }}</em>
-              </span>
-              <span class="title-rule" />
-              <span class="title-byline">{{ t.byline }}</span>
-              <span class="title-edition">{{ t.edition(parts.length, chapterTotal) }}</span>
-            </template>
+          <template v-else-if="leaf.kind === 'list'">
+            <span class="head">{{ runningHead(leaf) }}<template v-if="leaf.continued"> ({{ t.continued }})</template></span>
+            <ol class="chapters">
+              <li v-for="entry in leaf.entries" :key="entry.href">
+                <a :href="entry.href">
+                  <span class="num">{{ entry.number }}</span>
+                  <span class="ttl">{{ entry.title }}</span>
+                  <span class="go">→</span>
+                </a>
+              </li>
+            </ol>
+            <span class="folio">{{ i + 1 }}</span>
+          </template>
 
-            <template v-else-if="leaf.kind === 'contents'">
-              <span class="head">{{ t.contents }}</span>
-              <h3 v-if="i % 2 === 1" class="contents-title">{{ t.contents }}</h3>
-              <ol class="contents">
-                <li v-for="item in leaf.items" :key="item.number">
-                  <button type="button" :data-goto="item.leaf">
-                    <span class="num">{{ item.number }}</span>
-                    <span class="ttl">{{ item.title }}</span>
-                    <span class="dots" />
-                    <span class="pg">{{ item.leaf }}</span>
-                  </button>
-                </li>
-              </ol>
-              <span class="folio">{{ i }}</span>
-            </template>
+          <template v-else-if="leaf.kind === 'notes'">
+            <span class="head">{{ t.notes }}</span>
+            <span class="ruled" />
+            <span class="folio">{{ i + 1 }}</span>
+          </template>
 
-            <template v-else-if="leaf.kind === 'opener'">
-              <span class="opener-number">{{ leaf.part.number }}</span>
-              <span class="opener-label">{{ t.part(leaf.part.number) }}</span>
-              <h3 class="opener-title">{{ leaf.part.title[locale] }}</h3>
-              <span class="title-rule" />
-              <span class="opener-count">{{ t.chapters(leaf.part.chapters.length) }}</span>
-            </template>
+          <template v-else-if="leaf.kind === 'endpaper'">
+            <span class="endpaper-mark" />
+          </template>
 
-            <template v-else-if="leaf.kind === 'list'">
-              <span class="head">{{ runningHead(leaf) }}<template v-if="leaf.continued"> ({{ t.continued }})</template></span>
-              <ol class="chapters">
-                <li v-for="entry in leaf.entries" :key="entry.href">
-                  <a :href="entry.href">
-                    <span class="num">{{ entry.number }}</span>
-                    <span class="ttl">{{ entry.title }}</span>
-                    <span class="go">→</span>
-                  </a>
-                </li>
-              </ol>
-              <span class="folio">{{ i }}</span>
-            </template>
-
-            <template v-else-if="leaf.kind === 'notes'">
-              <span class="head">{{ t.notes }}</span>
-              <span class="ruled" />
-              <span class="folio">{{ i }}</span>
-            </template>
-
-            <template v-else-if="leaf.kind === 'endpaper'">
-              <span class="endpaper-mark" />
-            </template>
-          </div>
+          <template v-else-if="leaf.kind === 'end'">
+            <span class="title-rule" />
+            <span class="end-title">{{ t.end }}</span>
+            <span class="title-byline">{{ t.endNote }}</span>
+          </template>
         </div>
       </div>
     </div>
-  </Teleport>
+  </div>
 </template>
 
 <style scoped>
-.reader {
-  --paper: #f1e9d6;
+.pages {
+  --paper: #efe7d4;
   --paper-ink: #3b3026;
   --paper-muted: #7a6650;
   --paper-rule: rgb(122 92 58 / 22%);
   --accent: #9d6e4a;
-  --cover: #452c25;
-  --cover-deep: #2a1a15;
   --grain-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 .9 0 0 0 -.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-cloth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  place-items: center;
-  padding: clamp(16px, 4vh, 48px) 16px 18px;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgb(40 28 20 / 72%), rgb(10 7 5 / 94%) 75%);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  animation: reader-in 260ms ease forwards;
 }
 
-@keyframes reader-in {
-  to {
-    opacity: 1;
-  }
+.pages-book {
+  position: relative;
 }
 
-.reader-stage {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
-.reader-book {
-  /* Two pages side by side at 400:556, sized so the spread and the controls under it
-     always fit the viewport height. */
-  width: min(1040px, 94vw, (100dvh - 170px) * 1.44);
-  filter: drop-shadow(0 24px 34px rgb(0 0 0 / 45%));
-}
-
-.reader-close {
-  position: absolute;
-  top: 14px;
-  right: 18px;
-  z-index: 2;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: #efe2c8;
-  font-size: 1.6rem;
-  line-height: 1;
-  background: rgb(255 255 255 / 6%);
-  border: 1px solid rgb(255 240 215 / 18%);
-  cursor: pointer;
-}
-
-.reader-close:hover,
-.reader-bar button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 12%);
-}
-
-.reader-bar {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin-top: 14px;
-  color: #e9dcc2;
-  font-family: var(--sdp-font-ui);
-}
-
-.reader-bar button {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  color: inherit;
-  font-size: 1rem;
-  background: rgb(255 255 255 / 6%);
-  border: 1px solid rgb(255 240 215 / 18%);
-  cursor: pointer;
-}
-
-.reader-bar button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.reader-status {
-  min-width: 16ch;
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.reader-hint {
-  margin: 6px 0 0;
-  color: rgb(233 220 194 / 55%);
-  font-family: var(--sdp-font-ui);
-  font-size: 0.72rem;
-}
-
-.reader-close:focus-visible,
-.reader-bar button:focus-visible {
-  outline: 2px solid #e4ad7b;
-  outline-offset: 2px;
-}
-
-.reader-source {
+.pages-source {
   display: none;
 }
 
-/* ---- leaves (cloned out of Vue's tree, so these rules must not rely on scoping) ---- */
-
-.reader :deep(.leaf) {
-  overflow: hidden;
-  color: var(--paper-ink);
-  background:
-    var(--grain-paper),
-    var(--paper);
-  font-family: var(--sdp-font-reading);
-}
-
-/* The gutter: paper curves into the binding, so each leaf darkens toward it. */
-.reader :deep(.leaf-verso) {
-  background:
-    linear-gradient(270deg, rgb(80 58 34 / 26%), rgb(80 58 34 / 8%) 5%, transparent 13%),
-    var(--grain-paper),
-    var(--paper);
-}
-
-.reader :deep(.leaf-recto) {
-  background:
-    linear-gradient(90deg, rgb(80 58 34 / 26%), rgb(80 58 34 / 8%) 5%, transparent 13%),
-    var(--grain-paper),
-    var(--paper);
-}
-
-.reader :deep(.leaf-inner) {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  height: 100%;
-  padding: 11% 11% 13%;
-}
-
-.reader :deep(.leaf-front),
-.reader :deep(.leaf-back) {
-  color: #f0e5ce;
-  background:
-    var(--grain-cloth),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 2.5px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 2.5px),
-    linear-gradient(90deg, rgb(0 0 0 / 34%), rgb(255 255 255 / 6%) 2.4%, rgb(0 0 0 / 20%) 5%, transparent 10%),
-    var(--cover);
-}
-
-.reader :deep(.leaf-back) {
-  background:
-    var(--grain-cloth),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 2.5px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 2.5px),
-    linear-gradient(270deg, rgb(0 0 0 / 34%), transparent 10%),
-    var(--cover-deep);
-}
-
-.reader :deep(.leaf-front .leaf-inner) {
-  justify-content: center;
-  gap: 22px;
-  padding-left: 15%;
-}
-
-.reader :deep(.front-frame) {
+.pages-bar {
   position: absolute;
-  inset: 14px 14px 14px 24px;
-  box-shadow:
-    inset 1px 1px 0 rgb(0 0 0 / 38%),
-    inset -1px -1px 0 rgb(255 235 205 / 7%),
-    1px 1px 0 rgb(255 235 205 / 7%);
+  top: calc(100% + 18px);
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--vp-c-text-1);
+  font-family: var(--sdp-font-ui);
 }
 
-.reader :deep(.front-kicker),
-.reader :deep(.front-byline) {
-  font-family: var(--sdp-font-ui);
-  font-size: 0.68rem;
-  font-weight: 650;
-  letter-spacing: 0.14em;
+.pages-bar button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  color: inherit;
+  font-size: 0.85rem;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  cursor: pointer;
+}
+
+.pages-bar button:hover:not(:disabled) {
+  border-color: var(--sdp-accent);
+}
+
+.pages-bar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pages-bar button:focus-visible {
+  outline: 2px solid var(--sdp-accent);
+  outline-offset: 2px;
+}
+
+.pages-close {
+  margin-left: auto;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.reader :deep(.front-title) {
-  display: flex;
-  flex-direction: column;
-  font-family: var(--sdp-font-display);
-  font-size: clamp(2rem, 4.4vw, 3rem);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+.pages-status {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--vp-c-text-2);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.reader :deep(.front-title strong) {
-  color: #dca472;
-  font-weight: inherit;
-  font-style: italic;
-}
+/* ---- leaves (cloned out of Vue's tree; scoped attributes survive the clone) ---- */
 
-.reader :deep(.front-rule),
-.reader :deep(.title-rule) {
-  width: 40px;
-  height: 1px;
-  background: #c99462;
-}
-
-.reader :deep(.leaf-endpaper) {
+.pages :deep(.leaf) {
+  overflow: hidden;
+  color: var(--paper-ink);
+  font-family: var(--sdp-font-reading);
+  /* Paper curves into the binding, so each leaf darkens toward the gutter. */
   background:
-    radial-gradient(circle at 50% 50%, rgb(110 80 45 / 20%) 0 1px, transparent 1.5px) 0 0 / 9px 9px,
+    linear-gradient(90deg, rgb(80 58 34 / 24%), rgb(80 58 34 / 7%) 5%, transparent 13%),
     var(--grain-paper),
-    #cdb891;
+    var(--paper);
 }
 
-.reader :deep(.endpaper-mark) {
+.pages :deep(.leaf-verso) {
+  background:
+    linear-gradient(270deg, rgb(80 58 34 / 24%), rgb(80 58 34 / 7%) 5%, transparent 13%),
+    var(--grain-paper),
+    var(--paper);
+}
+
+.pages :deep(.leaf-verso .leaf-inner) {
+  padding: 12% 13% 14% 10%;
+}
+
+.pages :deep(.leaf-verso .folio) {
+  right: auto;
+  left: 10%;
+}
+
+.pages :deep(.leaf-verso .head) {
+  text-align: left;
+}
+
+/* The endpaper matches the inside of the board in BookVolume, which it stands in for. */
+.pages :deep(.leaf-endpaper) {
+  background:
+    linear-gradient(270deg, rgb(70 50 31 / 26%), transparent 12%),
+    var(--grain-paper),
+    radial-gradient(circle at 50% 50%, rgb(110 80 45 / 18%) 0 1px, transparent 1.5px) 0 0 / 9px 9px,
+    #c9b48e;
+}
+
+.pages :deep(.endpaper-mark) {
   position: absolute;
   inset: 12%;
   border: 1px solid rgb(117 88 54 / 18%);
 }
 
-/* Title page. */
-.reader :deep(.leaf-title .leaf-inner) {
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  text-align: center;
+.pages :deep(.ruled) {
+  flex: 1;
+  background: repeating-linear-gradient(180deg, transparent 0 23px, var(--paper-rule) 23px 24px);
 }
 
-.reader :deep(.title-kicker),
-.reader :deep(.title-edition),
-.reader :deep(.opener-label),
-.reader :deep(.opener-count),
-.reader :deep(.head) {
+.pages :deep(.leaf-inner) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12% 10% 14% 13%;
+}
+
+.pages :deep(.title-kicker),
+.pages :deep(.title-edition),
+.pages :deep(.title-turn),
+.pages :deep(.opener-label),
+.pages :deep(.opener-count),
+.pages :deep(.head) {
   color: var(--paper-muted);
   font-family: var(--sdp-font-ui);
-  font-size: 0.62rem;
+  font-size: 0.56rem;
   font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.reader :deep(.title-main) {
+.pages :deep(.leaf-title .leaf-inner),
+.pages :deep(.leaf-end .leaf-inner) {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.pages :deep(.title-main) {
   display: flex;
   flex-direction: column;
   font-family: var(--sdp-font-display);
-  font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+  font-size: 1.9rem;
   font-weight: 540;
   line-height: 1;
   letter-spacing: -0.035em;
 }
 
-.reader :deep(.title-main em) {
+.pages :deep(.title-main em) {
   color: var(--accent);
 }
 
-.reader :deep(.title-byline) {
-  font-size: 0.92rem;
+.pages :deep(.title-rule) {
+  width: 32px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.pages :deep(.title-byline) {
+  font-size: 0.8rem;
   font-style: italic;
 }
 
-.reader :deep(.title-edition) {
-  margin-top: auto;
+.pages :deep(.title-edition) {
+  margin-top: 18px;
 }
 
-/* Running head and folio. */
-.reader :deep(.head) {
-  padding-bottom: 8px;
-  margin-bottom: 18px;
+.pages :deep(.title-turn) {
+  position: absolute;
+  right: 10%;
+  bottom: 6%;
+  color: var(--accent);
+}
+
+.pages :deep(.end-title) {
+  font-family: var(--sdp-font-display);
+  font-size: 1.2rem;
+}
+
+.pages :deep(.head) {
+  padding-bottom: 7px;
+  margin-bottom: 14px;
   border-bottom: 1px solid var(--paper-rule);
-}
-
-.reader :deep(.leaf-recto .head) {
   text-align: right;
 }
 
-.reader :deep(.folio) {
+.pages :deep(.folio) {
   position: absolute;
-  bottom: 5.5%;
+  right: 10%;
+  bottom: 6%;
   color: var(--paper-muted);
   font-family: var(--sdp-font-ui);
-  font-size: 0.66rem;
+  font-size: 0.6rem;
   font-variant-numeric: oldstyle-nums;
 }
 
-.reader :deep(.leaf-verso .folio) {
-  left: 11%;
-}
-
-.reader :deep(.leaf-recto .folio) {
-  right: 11%;
-}
-
-/* Contents. */
-.reader :deep(.contents-title) {
-  margin: 0 0 14px;
+.pages :deep(.contents-title) {
+  margin: 0 0 10px;
   font-family: var(--sdp-font-display);
-  font-size: 1.6rem;
+  font-size: 1.3rem;
   font-weight: 540;
 }
 
-.reader :deep(.contents),
-.reader :deep(.chapters) {
+.pages :deep(.contents),
+.pages :deep(.chapters) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.reader :deep(.contents button),
-.reader :deep(.chapters a) {
+.pages :deep(.contents button),
+.pages :deep(.chapters a) {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: baseline;
   width: 100%;
-  padding: 0.32em 0;
+  padding: 0.26em 0;
   color: inherit;
   font: inherit;
-  font-size: clamp(0.78rem, 1.3vw, 0.92rem);
-  line-height: 1.3;
+  font-size: 0.76rem;
+  line-height: 1.25;
   text-align: left;
   text-decoration: none;
   background: none;
@@ -689,8 +568,8 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.reader :deep(.num) {
-  min-width: 2.4em;
+.pages :deep(.num) {
+  min-width: 2.2em;
   color: var(--accent);
   font-family: var(--sdp-font-ui);
   font-size: 0.82em;
@@ -698,80 +577,68 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.reader :deep(.dots) {
+.pages :deep(.dots) {
   flex: 1;
-  min-width: 12px;
+  min-width: 10px;
   border-bottom: 1px dotted var(--paper-rule);
-  transform: translateY(-4px);
+  transform: translateY(-3px);
 }
 
-.reader :deep(.pg) {
+.pages :deep(.pg) {
   color: var(--paper-muted);
   font-size: 0.85em;
   font-variant-numeric: oldstyle-nums;
 }
 
-.reader :deep(.chapters li) {
+.pages :deep(.chapters li) {
   border-bottom: 1px solid rgb(122 92 58 / 12%);
 }
 
-.reader :deep(.chapters a) {
-  padding: 0.55em 0;
+.pages :deep(.chapters a) {
+  padding: 0.5em 0;
 }
 
-.reader :deep(.chapters .ttl) {
+.pages :deep(.chapters .ttl) {
   flex: 1;
 }
 
-.reader :deep(.go) {
+.pages :deep(.go) {
   color: var(--accent);
   opacity: 0;
   transition: opacity 160ms ease, transform 160ms ease;
 }
 
-.reader :deep(.chapters a:hover .go),
-.reader :deep(.chapters a:focus-visible .go) {
+.pages :deep(.chapters a:hover .go),
+.pages :deep(.chapters a:focus-visible .go) {
   opacity: 1;
   transform: translateX(3px);
 }
 
-.reader :deep(.chapters a:hover .ttl),
-.reader :deep(.contents button:hover .ttl) {
+.pages :deep(.chapters a:hover .ttl),
+.pages :deep(.contents button:hover .ttl) {
   color: var(--accent);
 }
 
-/* Part opener: a big numeral, sunk into the page the way letterpress figures are. */
-.reader :deep(.leaf-opener .leaf-inner) {
+.pages :deep(.leaf-opener .leaf-inner) {
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
 }
 
-.reader :deep(.opener-number) {
+.pages :deep(.opener-number) {
   color: rgb(157 110 74 / 26%);
   font-family: var(--sdp-font-display);
-  font-size: clamp(4.5rem, 10vw, 7rem);
+  font-size: 4.6rem;
   font-weight: 500;
   line-height: 0.9;
   text-shadow: 0 1px 0 rgb(255 255 255 / 50%);
 }
 
-.reader :deep(.opener-title) {
+.pages :deep(.opener-title) {
   margin: 0;
   font-family: var(--sdp-font-display);
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-size: 1.5rem;
   font-weight: 540;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: -0.02em;
-}
-
-/* Notes: a ruled page, the habit of every fieldbook. */
-.reader :deep(.ruled) {
-  flex: 1;
-  background: repeating-linear-gradient(180deg, transparent 0 25px, var(--paper-rule) 25px 26px);
-}
-
-.reader :deep(:lang(ja) .front-title strong),
-.reader:lang(ja) :deep(.front-title strong) {
-  font-style: normal;
 }
 </style>

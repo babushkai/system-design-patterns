@@ -10,6 +10,9 @@ const props = withDefaults(defineProps<{ locale?: Locale }>(), {
   locale: 'en',
 })
 
+// The landing page widens the book's column while it lies open as a spread.
+const emit = defineEmits<{ 'open-change': [open: boolean] }>()
+
 type LocalizedTitle = Record<Locale, string>
 type BookChapter = { route: string; title: LocalizedTitle }
 type BookPart = {
@@ -111,14 +114,67 @@ function onPointerLeave() {
 // target="_self" keeps VitePress's global link handler off this anchor, so the
 // component owns the click: modified clicks fall through to the browser (the first
 // chapter in a new tab), a plain one opens the volume as a book to page through.
-const readerOpen = ref(false)
+type BookState = 'closed' | 'opening' | 'open' | 'closing'
+const state = ref<BookState>('closed')
+const shell = ref<HTMLElement | null>(null)
+const firstPage = ref<HTMLElement | null>(null)
+const pageBox = ref({ left: 0, top: 0, width: 0, height: 0 })
+const spread = ref(false)
+const SPREAD_MIN_VIEWPORT = 760
+const readerOpen = computed(() => state.value !== 'closed')
+let stateTimer: ReturnType<typeof setTimeout> | undefined
+
+/*
+ * Opening happens to this volume, not to a copy of it. The book turns square to the
+ * reader and the front board swings over on its joint until it lies flat as the left
+ * half of a spread, its endpaper up; the book slides one leaf to the right as it does,
+ * so the spread opens inside the column rather than off its edge. Once the board has
+ * landed, the page layer is mounted over both halves at the size they measure on
+ * screen. On a phone there is no room for two leaves, and the board swings away.
+ */
+function openBook() {
+  if (state.value !== 'closed') return
+  onPointerLeave()
+  spread.value = window.innerWidth >= SPREAD_MIN_VIEWPORT
+  if (spread.value) emit('open-change', true)
+  state.value = 'opening'
+  clearTimeout(stateTimer)
+  stateTimer = setTimeout(() => {
+    const outer = shell.value?.getBoundingClientRect()
+    const leaf = firstPage.value?.getBoundingClientRect()
+    if (!outer || !leaf) return
+    pageBox.value = {
+      left: leaf.left - outer.left - (spread.value ? leaf.width : 0),
+      top: leaf.top - outer.top,
+      width: leaf.width,
+      height: leaf.height,
+    }
+    state.value = 'open'
+  }, reducedMotion ? 60 : 900)
+}
+
+function closeBook() {
+  if (state.value !== 'open') return
+  state.value = 'closing'
+  clearTimeout(stateTimer)
+  // Shut the board where the book lies first; only then slide it home and give the
+  // column back, so the closed volume never passes over the index beside it.
+  const swing = reducedMotion ? 30 : 640
+  stateTimer = setTimeout(() => {
+    emit('open-change', false)
+    spread.value = false
+    stateTimer = setTimeout(() => {
+      state.value = 'closed'
+    }, reducedMotion ? 30 : 640)
+  }, spread.value ? swing : 0)
+}
 
 function onClick(event: MouseEvent) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return
   }
   event.preventDefault()
-  readerOpen.value = true
+  openBook()
 }
 
 onMounted(() => {
@@ -128,16 +184,28 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
+  clearTimeout(stateTimer)
 })
 </script>
 
 <template>
+  <div
+    ref="shell"
+    class="book-shell"
+    :class="{
+      'is-opening': state === 'opening' || state === 'open',
+      'is-open': state === 'open',
+      'is-spread': spread && state !== 'closed',
+    }"
+  >
   <a
     class="book-object"
     :href="destination"
     target="_self"
     :lang="locale"
     :aria-label="page.ariaLabel(openingTitle)"
+    :aria-hidden="readerOpen ? 'true' : undefined"
+    :tabindex="readerOpen ? -1 : undefined"
     @click="onClick"
   >
     <span
@@ -163,9 +231,11 @@ onBeforeUnmount(() => {
         <span class="block-head" aria-hidden="true" />
         <span class="block-foot" aria-hidden="true" />
 
-        <span class="book-first-page" aria-hidden="true">
-          <span class="inside-chapter">{{ page.insideLabel(partLabel) }}</span>
-          <strong>{{ openingTitle }}</strong>
+        <!-- The first leaf carries the title page, so the moment the page layer takes
+             over from it nothing on the paper changes. -->
+        <span ref="firstPage" class="book-first-page" aria-hidden="true">
+          <span class="inside-chapter">{{ page.kicker }}</span>
+          <strong>{{ page.titleLead }} <em>{{ page.titleAccent }}</em></strong>
           <span class="inside-rule" />
         </span>
 
@@ -209,10 +279,175 @@ onBeforeUnmount(() => {
       </span>
     </span>
   </a>
-  <BookReader v-if="readerOpen" :locale="locale" @close="readerOpen = false" />
+
+  <!-- A sibling of the cover link, not a child: the pages hold links of their own. -->
+  <BookReader
+    v-if="state === 'open'"
+    class="book-pages"
+    :style="{ left: `${pageBox.left}px`, top: `${pageBox.top}px` }"
+    :locale="locale"
+    :width="pageBox.width"
+    :height="pageBox.height"
+    :spread="spread"
+    @close="closeBook"
+  />
+  </div>
 </template>
 
 <style scoped>
+.book-shell {
+  --leaf-w: 340px;
+  position: relative;
+  width: 100%;
+  max-width: var(--leaf-w);
+  transition:
+    padding-bottom 420ms ease,
+    max-width 620ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* Open as a spread: two leaves wide, the closed volume slid one leaf to the right so
+   its spine lands in the middle of the shell. */
+.book-shell.is-spread {
+  max-width: calc(2 * var(--leaf-w));
+}
+
+.book-shell .book-object {
+  max-width: var(--leaf-w);
+  transition: transform 620ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.book-shell.is-spread .book-object {
+  transform: translateX(100%);
+}
+
+/* Room under the open book for its page controls. */
+.book-shell.is-open {
+  padding-bottom: 58px;
+}
+
+.book-shell.is-opening .book-object {
+  pointer-events: none;
+}
+
+/* Once the page layer has taken over, the 3D volume under it stands down: its flat
+   board, seen in perspective, would otherwise show a sliver past the layer's edges. */
+.book-shell.is-open .book-object {
+  visibility: hidden;
+}
+
+/* Square to the reader while it is open, so the page layer lies flat on the leaf. */
+.book-shell.is-opening .book-volume {
+  --pose-x: 0deg;
+  --pose-y: 0deg;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transition-duration: 620ms;
+}
+
+/* On a phone the board swings back past upright and fades as it leaves the book's
+   footprint, so it never sweeps across the text beside it. */
+.book-shell.is-opening .book-front {
+  opacity: 0;
+  transform: translateZ(calc(var(--depth) / 2)) rotateY(-172deg);
+  transition:
+    transform 760ms cubic-bezier(0.55, 0.05, 0.3, 1),
+    opacity 240ms ease 420ms;
+}
+
+/* In a spread it comes to rest flat, endpaper up, as the left-hand leaf. */
+.book-shell.is-spread.is-opening .book-front {
+  opacity: 1;
+  transform: translateZ(calc(var(--depth) / 2)) rotateY(-180deg);
+  transition: transform 860ms cubic-bezier(0.5, 0.05, 0.25, 1);
+}
+
+.book-shell.is-opening .book-shadow {
+  transform: translate(10px, 14px);
+}
+
+.book-pages {
+  position: absolute;
+  z-index: 4;
+  animation: pages-in 200ms ease both;
+}
+
+/* The open book keeps its binding in view: the boards' cloth standing proud of the
+   leaves all round, and the edges of the leaves still to come stepping out on the
+   right. In a spread the gutter shading on the leaves does the spine's work. */
+.book-pages :deep(.pages-book)::before {
+  position: absolute;
+  inset: -5px -11px -5px -9px;
+  z-index: -1;
+  border-radius: 2px 4px 4px 2px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 45%), rgb(255 255 255 / 6%) 3%, transparent 8%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 2.5px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 2.5px),
+    #3f2822;
+  box-shadow:
+    0 22px 36px rgb(20 12 8 / 42%),
+    0 4px 10px rgb(20 12 8 / 30%);
+  content: '';
+}
+
+.book-pages :deep(.pages-book) {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4;
+}
+
+@keyframes pages-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* While the board swings, the leaf already wears the frame the open book keeps, so
+   the hand-off to the page layer changes nothing the eye can catch. */
+.book-shell.is-opening .book-first-page {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4,
+    0 0 0 5px #3f2822,
+    6px 0 0 5px #3f2822,
+    -4px 0 0 5px #2c1b16;
+  transition: box-shadow 300ms ease 200ms;
+}
+
+/* In a spread the gutter is open paper, so the frame stands proud on the outer
+   three sides only; the board under the left leaf frames that side. */
+.book-shell.is-spread.is-opening .book-first-page {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4,
+    5px 0 0 5px #3f2822;
+}
+
+.book-shell.is-spread .book-pages :deep(.pages-book)::before {
+  inset: -5px -11px -5px -11px;
+}
+
+.book-shell.is-spread .book-pages :deep(.pages-book) {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4,
+    -1px 0 0 #e6dcc6,
+    -3px 1px 0 -1px #d9cdb3,
+    -5px 1px 0 -1px #e2d7bf;
+}
+
+.book-first-page em {
+  color: #9d6e4a;
+}
+
 .book-object {
   /* Board and paper. */
   --cover: #452c25;
@@ -244,7 +479,6 @@ onBeforeUnmount(() => {
 
   display: block;
   width: 100%;
-  max-width: 340px;
   container-type: inline-size;
   color: inherit;
   text-decoration: none;
