@@ -4,6 +4,8 @@ import { withBase } from 'vitepress'
 import BookVolume from './BookVolume.vue'
 import bookManifest from '../../../book.manifest.json'
 
+const bookOpen = ref(false)
+
 type Locale = 'en' | 'ja'
 
 const props = withDefaults(defineProps<{ locale?: Locale }>(), {
@@ -187,9 +189,9 @@ function focusSearch() {
 
 <template>
   <main class="sdp-home sdp-entrance" :lang="locale">
-    <div class="entrance-shell">
+    <div class="entrance-shell" :class="{ 'is-book-open': bookOpen }">
       <header class="entrance-rail">
-        <BookVolume :locale="locale" />
+        <BookVolume :locale="locale" @open-change="bookOpen = $event" />
 
         <p class="entrance-scale">{{ page.scale }}</p>
         <p class="entrance-pitch">{{ page.pitch }}</p>
@@ -272,6 +274,12 @@ function focusSearch() {
   .entrance-shell {
     grid-template-columns: minmax(288px, 356px) minmax(0, 1fr);
     align-items: start;
+    transition: grid-template-columns 620ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  /* An open book lies as a spread, two leaves wide; the index gives it the room. */
+  .entrance-shell.is-book-open {
+    grid-template-columns: minmax(576px, 712px) minmax(0, 1fr);
   }
 
   .entrance-rail {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
+import BookReader from './BookReader.vue'
 import bookManifest from '../../../book.manifest.json'
 
 type Locale = 'en' | 'ja'
@@ -8,6 +9,9 @@ type Locale = 'en' | 'ja'
 const props = withDefaults(defineProps<{ locale?: Locale }>(), {
   locale: 'en',
 })
+
+// The landing page widens the book's column while it lies open as a spread.
+const emit = defineEmits<{ 'open-change': [open: boolean] }>()
 
 type LocalizedTitle = Record<Locale, string>
 type BookChapter = { route: string; title: LocalizedTitle }
@@ -66,161 +70,612 @@ const partLabel = computed(() =>
     ? `第${opening.value.part.number}部`
     : `Part ${opening.value.part.number}`
 )
+
+/*
+ * Handling. The volume leans toward the pointer and its cloth catches the light
+ * where the pointer is; a click swings the front board open before the chapter
+ * loads. Both stay off for reduced motion and for touch, where there is no hover
+ * to lean toward and a delayed tap would only feel slow.
+ */
+const stage = ref<HTMLElement | null>(null)
+let finePointer = false
+let reducedMotion = false
+let frame = 0
+
+function setLight(x: number, y: number) {
+  const el = stage.value
+  if (!el) return
+  el.style.setProperty('--tilt-x', `${(0.5 - y) * 7}deg`)
+  el.style.setProperty('--tilt-y', `${(x - 0.5) * 12}deg`)
+  el.style.setProperty('--light-x', `${x * 100}%`)
+  el.style.setProperty('--light-y', `${y * 100}%`)
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (!finePointer || reducedMotion || readerOpen.value) return
+  const el = stage.value
+  if (!el) return
+  const box = el.getBoundingClientRect()
+  const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width))
+  const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height))
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(() => setLight(x, y))
+}
+
+function onPointerLeave() {
+  cancelAnimationFrame(frame)
+  const el = stage.value
+  if (!el) return
+  for (const name of ['--tilt-x', '--tilt-y', '--light-x', '--light-y']) {
+    el.style.removeProperty(name)
+  }
+}
+
+// target="_self" keeps VitePress's global link handler off this anchor, so the
+// component owns the click: modified clicks fall through to the browser (the first
+// chapter in a new tab), a plain one opens the volume as a book to page through.
+type BookState = 'closed' | 'opening' | 'open' | 'closing'
+const state = ref<BookState>('closed')
+const shell = ref<HTMLElement | null>(null)
+const firstPage = ref<HTMLElement | null>(null)
+const pageBox = ref({ left: 0, top: 0, width: 0, height: 0 })
+const spread = ref(false)
+const SPREAD_MIN_VIEWPORT = 760
+const readerOpen = computed(() => state.value !== 'closed')
+let stateTimer: ReturnType<typeof setTimeout> | undefined
+
+/*
+ * Opening happens to this volume, not to a copy of it. The book turns square to the
+ * reader and the front board swings over on its joint until it lies flat as the left
+ * half of a spread, its endpaper up; the book slides one leaf to the right as it does,
+ * so the spread opens inside the column rather than off its edge. Once the board has
+ * landed, the page layer is mounted over both halves at the size they measure on
+ * screen. On a phone there is no room for two leaves, and the board swings away.
+ */
+function openBook() {
+  if (state.value !== 'closed') return
+  onPointerLeave()
+  spread.value = window.innerWidth >= SPREAD_MIN_VIEWPORT
+  if (spread.value) emit('open-change', true)
+  state.value = 'opening'
+  clearTimeout(stateTimer)
+  stateTimer = setTimeout(() => {
+    const outer = shell.value?.getBoundingClientRect()
+    const leaf = firstPage.value?.getBoundingClientRect()
+    if (!outer || !leaf) return
+    pageBox.value = {
+      left: leaf.left - outer.left - (spread.value ? leaf.width : 0),
+      top: leaf.top - outer.top,
+      width: leaf.width,
+      height: leaf.height,
+    }
+    state.value = 'open'
+  }, reducedMotion ? 60 : 900)
+}
+
+function closeBook() {
+  if (state.value !== 'open') return
+  state.value = 'closing'
+  clearTimeout(stateTimer)
+  // Shut the board where the book lies first; only then slide it home and give the
+  // column back, so the closed volume never passes over the index beside it.
+  const swing = reducedMotion ? 30 : 640
+  stateTimer = setTimeout(() => {
+    emit('open-change', false)
+    spread.value = false
+    stateTimer = setTimeout(() => {
+      state.value = 'closed'
+    }, reducedMotion ? 30 : 640)
+  }, spread.value ? swing : 0)
+}
+
+function onClick(event: MouseEvent) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return
+  }
+  event.preventDefault()
+  openBook()
+}
+
+onMounted(() => {
+  finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+})
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frame)
+  clearTimeout(stateTimer)
+})
 </script>
 
 <template>
+  <div
+    ref="shell"
+    class="book-shell"
+    :class="{
+      'is-opening': state === 'opening' || state === 'open',
+      'is-open': state === 'open',
+      'is-spread': spread && state !== 'closed',
+    }"
+  >
   <a
     class="book-object"
     :href="destination"
+    target="_self"
     :lang="locale"
     :aria-label="page.ariaLabel(openingTitle)"
+    :aria-hidden="readerOpen ? 'true' : undefined"
+    :tabindex="readerOpen ? -1 : undefined"
+    @click="onClick"
   >
-    <span class="book-volume">
-      <span class="book-back-cover" aria-hidden="true" />
+    <span
+      ref="stage"
+      class="book-stage"
+      @pointermove="onPointerMove"
+      @pointerleave="onPointerLeave"
+    >
+      <span class="book-shadow" aria-hidden="true" />
 
-      <span class="book-pages" aria-hidden="true">
-        <span class="book-page-edge book-page-edge-one" />
-        <span class="book-page-edge book-page-edge-two" />
-        <span class="book-first-page">
-          <span class="inside-chapter">{{ page.insideLabel(partLabel) }}</span>
-          <strong>{{ openingTitle }}</strong>
+      <span class="book-volume">
+        <!-- Back board, its cut edge, and the cloth over the spine. -->
+        <span class="book-back" aria-hidden="true" />
+        <span class="board-edge board-edge-back" aria-hidden="true" />
+        <span class="book-spine" aria-hidden="true">
+          <span class="spine-band" />
+          <span class="spine-title">{{ page.titleLead }} <em>{{ page.titleAccent }}</em></span>
+          <span class="spine-band" />
+        </span>
+
+        <!-- The text block: a stack of leaves seen from the fore-edge and the head. -->
+        <span class="block-fore" aria-hidden="true" />
+        <span class="block-head" aria-hidden="true" />
+        <span class="block-foot" aria-hidden="true" />
+
+        <!-- The first leaf carries the title page, so the moment the page layer takes
+             over from it nothing on the paper changes. -->
+        <span ref="firstPage" class="book-first-page" aria-hidden="true">
+          <span class="inside-chapter">{{ page.kicker }}</span>
+          <strong>{{ page.titleLead }} <em>{{ page.titleAccent }}</em></strong>
           <span class="inside-rule" />
         </span>
-      </span>
 
-      <span class="book-front-cover">
-        <span class="cover-face">
-          <span class="cover-kicker">{{ page.kicker }}</span>
-          <h1 class="cover-title">
-            <span>{{ page.titleLead }}</span>
-            <strong>{{ page.titleAccent }}</strong>
-          </h1>
-          <span class="cover-plate">
-            <img
-              :src="withBase('/art/systems-constellation-960.webp')"
-              :srcset="`${withBase('/art/systems-constellation-640.webp')} 640w, ${withBase('/art/systems-constellation-960.webp')} 960w`"
-              sizes="(max-width: 1023px) 300px, 340px"
-              alt=""
-              width="960"
-              height="960"
-              decoding="async"
-              fetchpriority="high"
-            >
+        <span class="book-front">
+          <span class="cover-face">
+            <span class="cover-frame" aria-hidden="true" />
+            <span class="cover-kicker">{{ page.kicker }}</span>
+            <h1 class="cover-title">
+              <span>{{ page.titleLead }}</span>
+              <strong>{{ page.titleAccent }}</strong>
+            </h1>
+            <span class="cover-device" aria-hidden="true">
+              <span class="device-rule" />
+              <svg viewBox="0 0 120 120" class="device-mark">
+                <circle cx="60" cy="60" r="42" class="orbit" />
+                <path d="M60 18 L96.4 39 L96.4 81 L60 102 L23.6 81 L23.6 39 Z M60 18 L60 60 L96.4 81 M60 60 L23.6 81" />
+                <circle class="node" cx="60" cy="18" r="4.5" />
+                <circle class="node" cx="96.4" cy="39" r="4.5" />
+                <circle class="node" cx="96.4" cy="81" r="4.5" />
+                <circle class="node" cx="60" cy="102" r="4.5" />
+                <circle class="node" cx="23.6" cy="81" r="4.5" />
+                <circle class="node" cx="23.6" cy="39" r="4.5" />
+                <circle class="node core" cx="60" cy="60" r="6" />
+              </svg>
+              <span class="device-rule" />
+            </span>
+            <span class="cover-subject">{{ page.subject }}</span>
+            <span class="cover-footer">
+              <span>{{ page.edition }}</span>
+              <span class="cover-open-hint">{{ page.hint }} <b>→</b></span>
+            </span>
+            <span class="cover-light" aria-hidden="true" />
           </span>
-          <span class="cover-subject">{{ page.subject }}</span>
-          <span class="cover-footer">
-            <span>{{ page.edition }}</span>
-            <span class="cover-open-hint">{{ page.hint }} <b>→</b></span>
-          </span>
-        </span>
 
-        <span class="cover-inside" aria-hidden="true">
-          <span class="inside-mark" />
+          <span class="board-edge board-edge-front" aria-hidden="true" />
+
+          <span class="cover-inside" aria-hidden="true">
+            <span class="inside-mark" />
+          </span>
         </span>
       </span>
     </span>
   </a>
+
+  <!-- A sibling of the cover link, not a child: the pages hold links of their own. -->
+  <BookReader
+    v-if="state === 'open'"
+    class="book-pages"
+    :style="{ left: `${pageBox.left}px`, top: `${pageBox.top}px` }"
+    :locale="locale"
+    :width="pageBox.width"
+    :height="pageBox.height"
+    :spread="spread"
+    @close="closeBook"
+  />
+  </div>
 </template>
 
 <style scoped>
+.book-shell {
+  --leaf-w: 340px;
+  position: relative;
+  width: 100%;
+  max-width: var(--leaf-w);
+  transition:
+    padding-bottom 420ms ease,
+    max-width 620ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* Open as a spread: two leaves wide, the closed volume slid one leaf to the right so
+   its spine lands in the middle of the shell. */
+.book-shell.is-spread {
+  max-width: calc(2 * var(--leaf-w));
+}
+
+.book-shell .book-object {
+  max-width: var(--leaf-w);
+  transition: transform 620ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.book-shell.is-spread .book-object {
+  transform: translateX(100%);
+}
+
+/* Room under the open book for its page controls. */
+.book-shell.is-open {
+  padding-bottom: 58px;
+}
+
+.book-shell.is-opening .book-object {
+  pointer-events: none;
+}
+
+/* Once the page layer has taken over, the 3D volume under it stands down: its flat
+   board, seen in perspective, would otherwise show a sliver past the layer's edges. */
+.book-shell.is-open .book-object {
+  visibility: hidden;
+}
+
+/* Square to the reader while it is open, so the page layer lies flat on the leaf. */
+.book-shell.is-opening .book-volume {
+  --pose-x: 0deg;
+  --pose-y: 0deg;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transition-duration: 620ms;
+}
+
+/* On a phone the board swings back past upright and fades as it leaves the book's
+   footprint, so it never sweeps across the text beside it. */
+.book-shell.is-opening .book-front {
+  opacity: 0;
+  transform: translateZ(calc(var(--depth) / 2)) rotateY(-172deg);
+  transition:
+    transform 760ms cubic-bezier(0.55, 0.05, 0.3, 1),
+    opacity 240ms ease 420ms;
+}
+
+/* In a spread it comes to rest flat, endpaper up, as the left-hand leaf. */
+.book-shell.is-spread.is-opening .book-front {
+  opacity: 1;
+  transform: translateZ(calc(var(--depth) / 2)) rotateY(-180deg);
+  transition: transform 860ms cubic-bezier(0.5, 0.05, 0.25, 1);
+}
+
+.book-shell.is-opening .book-shadow {
+  transform: translate(10px, 14px);
+}
+
+.book-pages {
+  position: absolute;
+  z-index: 4;
+  animation: pages-in 200ms ease both;
+}
+
+/* The open book keeps its binding in view: the boards' cloth standing proud of the
+   leaves all round, and the edges of the leaves still to come stepping out on the
+   right. In a spread the gutter shading on the leaves does the spine's work. */
+.book-pages :deep(.pages-book)::before {
+  position: absolute;
+  inset: -5px -11px -5px -9px;
+  z-index: -1;
+  border-radius: 2px 4px 4px 2px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 45%), rgb(255 255 255 / 6%) 3%, transparent 8%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 2.5px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 2.5px),
+    #3f2822;
+  box-shadow:
+    0 22px 36px rgb(20 12 8 / 42%),
+    0 4px 10px rgb(20 12 8 / 30%);
+  content: '';
+}
+
+.book-pages :deep(.pages-book) {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4;
+}
+
+@keyframes pages-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* While the board swings, the leaf already wears the frame the open book keeps, so
+   the hand-off to the page layer changes nothing the eye can catch. */
+.book-shell.is-opening .book-first-page {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4,
+    0 0 0 5px #3f2822,
+    6px 0 0 5px #3f2822,
+    -4px 0 0 5px #2c1b16;
+  transition: box-shadow 300ms ease 200ms;
+}
+
+/* In a spread the gutter is open paper, so the frame stands proud on the outer
+   three sides only; the board under the left leaf frames that side. */
+.book-shell.is-spread.is-opening .book-first-page {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4,
+    5px 0 0 5px #3f2822;
+}
+
+.book-shell.is-spread .book-pages :deep(.pages-book)::before {
+  inset: -5px -11px -5px -11px;
+}
+
+.book-shell.is-spread .book-pages :deep(.pages-book) {
+  box-shadow:
+    1px 0 0 #e6dcc6,
+    3px 1px 0 -1px #d9cdb3,
+    5px 1px 0 -1px #e2d7bf,
+    7px 2px 0 -1px #cfc1a4,
+    -1px 0 0 #e6dcc6,
+    -3px 1px 0 -1px #d9cdb3,
+    -5px 1px 0 -1px #e2d7bf;
+}
+
+.book-first-page em {
+  color: #9d6e4a;
+}
+
 .book-object {
-  --cover: #3f2923;
-  --cover-deep: #281914;
+  /* Board and paper. */
+  --cover: #452c25;
+  --cover-deep: #2a1a15;
   --cover-ink: #f0e5ce;
-  --paper: #eee5d2;
-  --paper-deep: #d6c8ad;
+  --paper: #efe7d4;
+  --paper-deep: #d8cab0;
+  --endpaper: #c9b48e;
+
+  /* Geometry: a 193-chapter volume is a thick one. */
+  --depth: min(46px, 13.5cqi);
+  --board: 3px;
+  --square: 4px;
+
+  /* Pose. Pointer handling nudges the tilt and moves the light. */
+  --pose-x: -1deg;
+  --pose-y: 22deg;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --light-x: 26%;
+  --light-y: 18%;
+
+  /* Grain: fine fibre specks, a lighter fleck, and slow mottling, all as SVG noise
+     so the cloth never shows the repeat of a gradient. */
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -1.8 0 0 0 .6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 .9 0 0 0 -.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0 0 0 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
   display: block;
   width: 100%;
+  container-type: inline-size;
   color: inherit;
   text-decoration: none;
-  perspective: 1800px;
   -webkit-tap-highlight-color: transparent;
 }
 
 :global(.dark) .book-object {
-  --cover: #34231e;
-  --cover-deep: #1d1411;
+  --cover: #3a251f;
+  --cover-deep: #1f1511;
 }
 
 .book-object:focus-visible {
   outline: none;
 }
 
-.book-object:focus-visible .book-volume {
+.book-object:focus-visible .book-stage {
   outline: 3px solid var(--sdp-accent);
-  outline-offset: 8px;
+  outline-offset: 10px;
+  border-radius: 4px;
 }
 
-.book-volume {
+.book-stage {
   position: relative;
   display: block;
   width: 100%;
-  max-width: 340px;
   aspect-ratio: 0.72;
-  border-radius: 3px 10px 10px 3px;
-  transform: rotateX(1.5deg) rotateY(-5deg);
-  transform-style: preserve-3d;
-  transition: transform 460ms cubic-bezier(0.2, 0.72, 0.18, 1);
+  perspective: 1500px;
+  perspective-origin: 42% 18%;
 }
 
-/* The cover cracks open on hover, and the first page underneath names the chapter
-   the link actually opens. */
-.book-object:hover .book-volume,
-.book-object:focus-visible .book-volume {
-  transform: rotateX(1deg) rotateY(-11deg) translate3d(0, -5px, 0);
-}
-
-.book-back-cover,
-.book-pages,
-.book-front-cover,
-.cover-face,
-.cover-inside {
+.book-volume {
   position: absolute;
   inset: 0;
   display: block;
-  border-radius: inherit;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(calc(var(--pose-x) + var(--tilt-x)))
+    rotateY(calc(var(--pose-y) + var(--tilt-y)));
+  transition: transform 520ms cubic-bezier(0.2, 0.72, 0.18, 1);
 }
 
-.book-back-cover {
-  background: var(--cover-deep);
-  box-shadow:
-    4px 20px 38px rgb(28 20 15 / 22%),
-    18px 22px 42px rgb(28 20 15 / 18%);
-  transform: translateZ(-10px);
+.book-stage:hover .book-volume {
+  transition-duration: 160ms;
 }
 
-.book-pages {
-  inset: 5px 5px 5px 9px;
-  overflow: hidden;
-  background: var(--paper);
-  border: 1px solid rgb(84 64 40 / 16%);
-  border-radius: 2px 8px 8px 2px;
-  box-shadow:
-    inset -8px 0 12px rgb(77 57 35 / 8%),
-    3px 3px 0 var(--paper-deep),
-    6px 6px 0 color-mix(in srgb, var(--paper-deep) 75%, #7d6a4b);
-  transform: translateZ(-2px);
+.book-object:focus-visible .book-volume {
+  --pose-y: 19deg;
 }
 
-.book-page-edge {
+/* Every face of the volume is positioned in its own plane. Depth runs from the back
+   board (-depth/2) to the front board (+depth/2). */
+.book-back,
+.book-spine,
+.block-fore,
+.block-head,
+.block-foot,
+.book-first-page,
+.book-front,
+.board-edge,
+.cover-face,
+.cover-inside {
   position: absolute;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background: rgb(95 74 49 / 16%);
+  display: block;
+  box-sizing: border-box;
 }
 
-.book-page-edge-one {
-  top: 34%;
-}
-
-.book-page-edge-two {
-  top: 71%;
-}
-
-.book-first-page {
-  position: absolute;
+.book-back {
   inset: 0;
+  border-radius: 2px 4px 4px 2px;
+  background:
+    var(--grain-dark),
+    linear-gradient(90deg, rgb(0 0 0 / 30%), transparent 12%),
+    var(--cover-deep);
+  transform: translateZ(calc(var(--depth) / -2));
+}
+
+/* The cut edge of a board: grey chipboard under the turned-in cloth. */
+.board-edge {
+  top: 0;
+  bottom: 0;
+  left: calc(100% - var(--board) / 2);
+  width: var(--board);
+  border-radius: 1px;
+  background:
+    linear-gradient(90deg, var(--cover-deep), var(--cover) 40%, var(--cover-deep));
+}
+
+.board-edge-back {
+  transform: translateZ(calc(var(--depth) / -2 + var(--board) / 2)) rotateY(90deg);
+}
+
+.board-edge-front {
+  transform: translateZ(calc(var(--board) / -2)) rotateY(90deg);
+}
+
+/* A rounded spine, read from its shading: dark at the joints, lit along the crown. */
+.book-spine {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--depth) / -2);
+  width: var(--depth);
+  background:
+    var(--grain-dark),
+    linear-gradient(90deg, rgb(0 0 0 / 45%), rgb(255 255 255 / 7%) 45%, rgb(0 0 0 / 40%)),
+    var(--cover);
+  transform: rotateY(-90deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18% 0 12%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.spine-band {
+  width: 70%;
+  height: 4px;
+  border-top: 1px solid #d6a575;
+  border-bottom: 1px solid #d6a575;
+  opacity: 0.8;
+}
+
+/* Spine lettering runs top to bottom, as English-language spines do. */
+.spine-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin: 14px 0;
+  color: #eadbbd;
+  font-family: var(--sdp-font-display);
+  font-size: clamp(0.8rem, 4.6cqi, 1rem);
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 55%);
+}
+
+.spine-title em {
+  margin-top: 0.35em;
+  color: #dca472;
+  font-style: italic;
+}
+
+.book-object:lang(ja) .spine-title {
+  text-orientation: upright;
+  letter-spacing: 0.08em;
+}
+
+.book-object:lang(ja) .spine-title em {
+  font-style: normal;
+}
+
+/* Fore-edge: hundreds of leaves, each a hairline, the stack faintly hollowed where the
+   rounding of the spine pulls the middle leaves back. */
+.block-fore {
+  top: var(--square);
+  bottom: var(--square);
+  left: calc(100% - var(--square) - (var(--depth) - 2 * var(--board)) / 2);
+  width: calc(var(--depth) - 2 * var(--board));
+  background:
+    linear-gradient(90deg, rgb(70 50 28 / 28%), transparent 18%, transparent 82%, rgb(70 50 28 / 22%)),
+    linear-gradient(180deg, rgb(60 44 26 / 14%), transparent 10%, transparent 50%, rgb(60 44 26 / 8%) 75%, rgb(60 44 26 / 20%)),
+    repeating-linear-gradient(90deg, rgb(110 88 58 / 26%) 0 0.5px, transparent 0.5px 1.3px, rgb(110 88 58 / 12%) 1.3px 1.7px, transparent 1.7px 2.4px),
+    var(--grain-paper),
+    var(--paper-deep);
+  transform: rotateY(90deg);
+}
+
+.block-head,
+.block-foot {
+  left: 2px;
+  right: var(--square);
+  height: calc(var(--depth) - 2 * var(--board));
+  background:
+    linear-gradient(90deg, rgb(70 50 28 / 24%), transparent 10%),
+    repeating-linear-gradient(0deg, rgb(110 88 58 / 24%) 0 0.5px, transparent 0.5px 1.3px, rgb(110 88 58 / 10%) 1.3px 1.7px, transparent 1.7px 2.4px),
+    var(--paper-deep);
+}
+
+.block-head {
+  top: calc(var(--square) - (var(--depth) - 2 * var(--board)) / 2);
+  transform: rotateX(90deg);
+}
+
+.block-foot {
+  bottom: calc(var(--square) - (var(--depth) - 2 * var(--board)) / 2);
+  transform: rotateX(-90deg);
+}
+
+/* The leaf under the front board: the half-title of the chapter the link opens. */
+.book-first-page {
+  top: var(--square);
+  right: var(--square);
+  bottom: var(--square);
+  left: 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -230,8 +685,10 @@ const partLabel = computed(() =>
   font-family: var(--sdp-font-reading);
   text-align: center;
   background:
-    linear-gradient(90deg, rgb(94 70 42 / 8%), transparent 11%),
+    linear-gradient(90deg, rgb(94 70 42 / 22%), rgb(94 70 42 / 6%) 7%, transparent 16%),
+    var(--grain-paper),
     var(--paper);
+  transform: translateZ(calc(var(--depth) / 2 - var(--board) - 0.5px));
 }
 
 .inside-chapter {
@@ -259,22 +716,26 @@ const partLabel = computed(() =>
   background: #9d6e4a;
 }
 
-.book-front-cover {
+/* Front board. It hinges at the joint, a few millimetres in from the spine. */
+.book-front {
+  inset: 0;
   z-index: 3;
-  transform: translateZ(2px);
-  transform-origin: left center;
+  transform-origin: 0 50%;
   transform-style: preserve-3d;
-  transition: transform 460ms cubic-bezier(0.2, 0.72, 0.18, 1);
+  transform: translateZ(calc(var(--depth) / 2));
+  transition: transform 520ms cubic-bezier(0.2, 0.72, 0.18, 1);
 }
 
-.book-object:hover .book-front-cover,
-.book-object:focus-visible .book-front-cover {
-  transform: translateZ(2px) rotateY(-14deg);
+.book-object:hover .book-front,
+.book-object:focus-visible .book-front {
+  transform: translateZ(calc(var(--depth) / 2)) rotateY(-16deg);
 }
 
 .cover-face,
 .cover-inside {
+  inset: 0;
   overflow: hidden;
+  border-radius: 2px 4px 4px 2px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -283,31 +744,49 @@ const partLabel = computed(() =>
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto auto;
   gap: clamp(12px, 2vw, 18px);
-  box-sizing: border-box;
-  padding: clamp(24px, 4vw, 36px) clamp(22px, 3.6vw, 32px) clamp(20px, 3.4vw, 28px);
+  padding: clamp(24px, 4vw, 36px) clamp(22px, 3.6vw, 32px) clamp(20px, 3.4vw, 28px) clamp(30px, 4.6vw, 40px);
   color: var(--cover-ink);
-  /* Bookcloth: a fine two-way weave under the board colour, lit from the left. */
+  /* Bookcloth: fibre specks over a tight plain weave, uneven dyeing, the board rubbed
+     paler at its corners, and the round of the spine shading the joint. */
   background:
-    linear-gradient(90deg, rgb(255 255 255 / 5%), transparent 8%, transparent 91%, rgb(0 0 0 / 15%)),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 3.2%) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 7%) 0 1px, transparent 1px 3px),
+    var(--grain-light),
+    var(--grain-dark),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 2.5px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 2.5px),
+    radial-gradient(circle at 100% 0, rgb(240 220 190 / 13%), transparent 9%),
+    radial-gradient(circle at 100% 100%, rgb(240 220 190 / 13%), transparent 9%),
+    linear-gradient(90deg, rgb(0 0 0 / 34%), rgb(255 255 255 / 6%) 2.4%, rgb(0 0 0 / 22%) 5%, rgb(0 0 0 / 4%) 7%, transparent 10%, transparent 94%, rgb(0 0 0 / 18%)),
+    var(--mottle),
     var(--cover);
-  border: 1px solid rgb(239 224 193 / 16%);
   box-shadow:
-    inset 10px 0 18px rgb(0 0 0 / 16%),
-    inset 1px 0 rgb(255 255 255 / 8%),
-    2px 16px 30px rgb(28 20 15 / 24%);
+    inset 0 1px rgb(255 240 215 / 10%),
+    inset 0 -1px rgb(0 0 0 / 30%),
+    inset -1px 0 rgb(255 240 215 / 8%);
 }
 
-.cover-face::before {
+/* A blind-stamped rule: pressed into the cloth, so it is shadow above and light below. */
+.cover-frame {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 16px;
-  width: 1px;
-  background: rgb(237 217 180 / 19%);
-  box-shadow: 4px 0 12px rgb(0 0 0 / 12%);
-  content: '';
+  inset: 12px 12px 12px 22px;
+  border-radius: 1px;
+  box-shadow:
+    inset 1px 1px 0 rgb(0 0 0 / 38%),
+    inset -1px -1px 0 rgb(255 235 205 / 7%),
+    1px 1px 0 rgb(255 235 205 / 7%),
+    -1px -1px 0 rgb(0 0 0 / 22%);
+  pointer-events: none;
+}
+
+/* Raking light that follows the pointer, and a broad sheen that cloth gives back. */
+.cover-light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at var(--light-x) var(--light-y), rgb(255 238 210 / 16%), transparent 45%),
+    linear-gradient(115deg, transparent 30%, rgb(255 240 220 / 5%) 46%, transparent 60%);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 
 .cover-kicker,
@@ -319,6 +798,8 @@ const partLabel = computed(() =>
   font-weight: 650;
   letter-spacing: 0.13em;
   text-transform: uppercase;
+  /* Ink stamped into cloth sits a hair below the surface. */
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 45%), 0 1px 0 rgb(255 240 215 / 6%);
 }
 
 .cover-kicker {
@@ -338,20 +819,27 @@ const partLabel = computed(() =>
   letter-spacing: -0.045em;
 }
 
+.cover-title > span {
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 50%), 0 1px 0 rgb(255 240 215 / 8%);
+}
+
 .cover-title strong {
   color: #dca472;
   font: inherit;
   font-style: italic;
 }
 
-/* The accent word is stamped in foil: a metallic sweep clipped to the letterforms. */
+/* The accent word is stamped in foil: a metallic sweep clipped to the letterforms, its
+   bright band riding with the light. Foil sits in a debossed bed, hence the drop shadow. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .cover-title strong {
     padding: 0 0.08em 0.12em 0;
     color: transparent;
-    background: linear-gradient(102deg, #c98d5a 0%, #f1d2a4 38%, #cf9662 58%, #ecc491 82%, #c58a57 100%);
+    background:
+      linear-gradient(102deg, #b97f4f 0%, #f4d9ad calc(var(--light-x) - 6%), #fff0d4 var(--light-x), #cf9662 calc(var(--light-x) + 18%), #e9c08c 82%, #b98250 100%);
     -webkit-background-clip: text;
     background-clip: text;
+    filter: drop-shadow(0 -0.6px 0 rgb(0 0 0 / 55%)) drop-shadow(0 0.6px 0 rgb(255 230 190 / 10%));
   }
 }
 
@@ -365,31 +853,51 @@ const partLabel = computed(() =>
   font-style: normal;
 }
 
-/* The plate takes its size from the row the title leaves free, so a long title can
-   never push the artwork over the subject line beneath it. */
-.cover-plate {
+/* Where a plate would sit, a small foil-stamped device: concentric orbits and the
+   nodes on them, set between two rules. It takes the free row, centred. */
+.cover-device {
   position: relative;
-  justify-self: center;
-  width: auto;
-  max-width: 100%;
-  height: 100%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.4vw, 18px);
   min-height: 0;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border: 1px solid rgb(239 224 193 / 26%);
-  background: #d8cbae;
-  box-shadow:
-    0 0 0 3px var(--cover),
-    0 0 0 4px rgb(239 224 193 / 14%),
-    inset 0 0 18px rgb(60 40 20 / 22%);
 }
 
-.cover-plate img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: sepia(0.12) saturate(0.72) contrast(1.04);
+.device-rule {
+  width: 46%;
+  height: 4px;
+  border-top: 1px solid #c99462;
+  border-bottom: 1px solid #c99462;
+  opacity: 0.75;
+  filter: drop-shadow(0 -0.6px 0 rgb(0 0 0 / 55%));
+}
+
+.device-mark {
+  width: clamp(70px, 30cqi, 108px);
+  height: auto;
+  fill: none;
+  stroke: #d9a674;
+  stroke-width: 1.4;
+  filter: drop-shadow(0 -0.7px 0 rgb(0 0 0 / 60%)) drop-shadow(0 0.7px 0 rgb(255 230 190 / 10%));
+}
+
+.device-mark .node {
+  fill: #e8bd8a;
+  stroke: none;
+}
+
+.device-mark .orbit {
+  stroke-dasharray: 2 3.2;
+  opacity: 0.7;
+}
+
+.device-mark .core {
+  fill: none;
+  stroke: #f0cf9f;
+  stroke-width: 2;
 }
 
 .cover-subject {
@@ -419,51 +927,66 @@ const partLabel = computed(() =>
   transform: translateX(3px);
 }
 
+/* The inside of the board: a pasted-down endpaper with a quiet printed pattern. */
 .cover-inside {
   background:
-    linear-gradient(90deg, rgb(70 50 31 / 15%), transparent 14%),
-    var(--paper);
-  border: 1px solid rgb(84 64 40 / 18%);
+    linear-gradient(270deg, rgb(70 50 31 / 26%), transparent 12%),
+    var(--grain-paper),
+    radial-gradient(circle at 50% 50%, rgb(110 80 45 / 18%) 0 1px, transparent 1.5px) 0 0 / 9px 9px,
+    var(--endpaper);
+  box-shadow: inset 0 0 0 var(--square) var(--cover);
   transform: rotateY(180deg);
 }
 
 .inside-mark {
   position: absolute;
-  inset: 10%;
-  border: 1px solid rgb(117 88 54 / 14%);
+  inset: 12%;
+  border: 1px solid rgb(117 88 54 / 18%);
+}
+
+/* Contact shadow on the surface the book rests on: tight under the spine edge, soft
+   and wide where the page block throws it. */
+.book-shadow {
+  position: absolute;
+  inset: 4% -2% -3% 6%;
+  display: block;
+  border-radius: 6px;
+  background: rgb(20 12 8 / 46%);
+  filter: blur(18px);
+  transform: translate(calc(22px - var(--tilt-y) * 1.2), 18px) skewX(-6deg);
+  transition: transform 520ms cubic-bezier(0.2, 0.72, 0.18, 1);
+}
+
+:global(.dark) .book-shadow {
+  background: rgb(0 0 0 / 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .book-volume,
-  .book-front-cover,
+  .book-front,
+  .book-shadow,
   .cover-open-hint b {
     transition-duration: 1ms;
   }
 
-  .book-object:hover .book-volume,
-  .book-object:focus-visible .book-volume {
-    transform: rotateX(1.5deg) rotateY(-5deg);
-  }
-
-  .book-object:hover .book-front-cover,
-  .book-object:focus-visible .book-front-cover {
-    transform: translateZ(2px);
+  .book-object:hover .book-front,
+  .book-object:focus-visible .book-front {
+    transform: translateZ(calc(var(--depth) / 2));
   }
 }
 
 @media (forced-colors: active) {
-  .book-object:focus-visible .book-volume {
+  .book-object:focus-visible .book-stage {
     outline-color: Highlight;
   }
 
   .cover-face,
-  .book-pages,
-  .book-back-cover {
+  .book-back {
     border: 2px solid CanvasText;
   }
 
-  .cover-plate img {
-    opacity: 0.3;
+  .device-mark {
+    stroke: CanvasText;
   }
 }
 </style>
