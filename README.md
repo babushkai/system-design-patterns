@@ -1,39 +1,65 @@
-# System Design Patterns
+<div align="center">
 
-A framework-agnostic system design fieldbook built around production contracts, protocol mechanics, failure recovery, capacity models, and evidence from papers and operating systems.
+<a href="https://design.babushkai.com/"><img src="public/favicon-book.svg" width="52" height="52" alt=""></a>
 
-<p align="center">
-  <a href="https://design.babushkai.com/">
-    <img
-      src=".github/assets/system-design-patterns-tour.gif"
-      alt="Animated tour of the System Design Patterns fieldbook, including its domain map, CAP theorem, LSM tree internals, payment architecture, and RAG evidence flow."
-      width="960"
-    />
-  </a>
+<h1>System Design Patterns</h1>
+
+<p><strong>An architecture fieldbook for distributed, data, ML, and AI systems.</strong></p>
+
+<p>Every chapter reads as a production contract: the invariant, the arithmetic behind it,<br>and the evidence that defends it.</p>
+
+<p>
+  <a href="https://design.babushkai.com/"><img alt="Read online" src="https://img.shields.io/badge/read-online-8a5a3b?style=flat-square"></a>
+  <a href="https://github.com/babushkai/system-design-patterns/releases/latest"><img alt="PDF and EPUB" src="https://img.shields.io/github/v/release/babushkai/system-design-patterns?style=flat-square&label=pdf%20%C2%B7%20epub&color=8a5a3b"></a>
+  <img alt="22 parts, 193 chapters" src="https://img.shields.io/badge/22%20parts-193%20chapters-4a3a30?style=flat-square">
+  <a href="https://design.babushkai.com/ja/"><img alt="English and Japanese" src="https://img.shields.io/badge/English-%E6%97%A5%E6%9C%AC%E8%AA%9E-4a3a30?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4a3a30?style=flat-square"></a>
 </p>
 
-<p align="center">
-  <a href="https://design.babushkai.com/"><strong>Read the interactive fieldbook</strong></a>
-  ·
+<br>
+
+<a href="https://design.babushkai.com/">
+  <img
+    src=".github/assets/fieldbook-demo.webp"
+    width="880"
+    alt="The fieldbook's landing page: a cloth-bound volume leans toward the pointer, opens in place into a two-page spread, turns a page by its corner, jumps from the contents to Part 6, and closes again."
+  >
+</a>
+
+<p><sub>The volume on the landing page opens in place. Drag a page corner, use the arrow keys, or jump from the contents.</sub></p>
+
+<p>
+  <a href="https://design.babushkai.com/"><strong>Read the fieldbook</strong></a>
+  &nbsp;&middot;&nbsp;
   <a href="https://github.com/babushkai/system-design-patterns/releases/latest">Download PDF or EPUB</a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://design.babushkai.com/ja/">日本語版</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#table-of-contents">Contents</a>
 </p>
 
-> "Most system design resources are unorganized and overly simple. This repository aims to change that."
+</div>
 
-## Philosophy
+<br>
 
-1. **Contracts before components** - Start with invariants and observable promises
-2. **Depth over breadth** - Follow mechanisms through overload, failure, recovery, and migration
-3. **Single-owner chapters** - Cross-reference neighboring concepts instead of repeating generic checklists
-4. **Framework-agnostic reasoning** - Use products as evidence, not as the architecture
-5. **Quantitative honesty** - Source reported figures and label illustrative assumptions
-6. **Verifiable decisions** - Include failure traces, observability, rollout, and tests
+## Principles
 
-Evidence labels used throughout the fieldbook:
+| | Principle | In practice |
+|---|---|---|
+| I | **Contracts before components** | Start with invariants and observable promises, then choose the parts that keep them. |
+| II | **Depth over breadth** | Follow each mechanism through overload, failure, recovery, and migration. |
+| III | **Single-owner chapters** | Each concept lives in one chapter; neighbors link to it instead of repeating it. |
+| IV | **Framework-agnostic reasoning** | Products appear as evidence, never as the architecture. |
+| V | **Quantitative honesty** | Reported figures are sourced; illustrative numbers are labelled as such. |
+| VI | **Verifiable decisions** | Failure traces, observability, rollout, and tests come with every design. |
 
-- **Documented** - A cited primary source states the behavior for its named version or publication scope.
-- **Inference** - The conclusion follows from stated mechanisms and assumptions; it is not attributed to an undisclosed deployment.
-- **Reference design** - A reusable architecture proposed by this book; thresholds and worked numbers remain illustrative until measured.
+Every claim in the fieldbook carries one of three evidence labels:
+
+| Label | Meaning |
+|---|---|
+| **Documented** | A cited primary source states the behavior for its named version or publication scope. |
+| **Inference** | The conclusion follows from stated mechanisms and assumptions; it is not attributed to an undisclosed deployment. |
+| **Reference design** | A reusable architecture proposed by this book; thresholds and worked numbers remain illustrative until measured. |
 
 ## How to Read This Fieldbook
 
@@ -63,7 +89,12 @@ Every chapter opens the same way, so you can stop as early as the question allow
 
 Chapters own one concept each. Where two designs meet, the boundary is stated in both directions rather than repeated, so read the linked chapter instead of guessing where the other half lives.
 
-### Tracks
+### Reading tracks
+
+Sixteen paths through the book, each following one question from first mechanism to production.
+
+<details>
+<summary><strong>Show the sixteen tracks</strong></summary>
 
 - **Data correctness** - [ACID Transactions](01-foundations/01-acid-transactions.md) and [Isolation Levels](01-foundations/02-isolation-levels.md), then [Consistency Models](01-foundations/04-consistency-models.md), the three [replication](02-distributed-databases/01-single-leader-replication.md) chapters, [Distributed Transactions](02-distributed-databases/07-distributed-transactions.md), and [Consensus Algorithms](02-distributed-databases/08-consensus-algorithms.md). Finish in [Storage Engines](03-storage-engines/01-b-trees.md) to see where durability actually lands.
 - **Traffic that survives its own success** - [Capacity Planning](01-foundations/10-capacity-planning.md), then [Load Balancing](06-scaling/01-load-balancing.md), [Rate Limiting](06-scaling/05-rate-limiting.md), [Circuit Breakers](06-scaling/06-circuit-breakers.md), [Backpressure](06-scaling/07-backpressure.md), [Retries & Hedging](06-scaling/10-retries-timeouts-hedging.md), and [Cell-Based Architecture](06-scaling/11-cell-based-architecture.md).
@@ -73,7 +104,6 @@ Chapters own one concept each. Where two designs meet, the boundary is stated in
 - **Identity and trust** - [Authentication Systems](10-security/01-authentication-fundamentals.md), [OAuth 2.0 and OpenID Connect](10-security/02-oauth2-openid-connect.md), [JOSE and JWT Verification](10-security/03-jwt-tokens.md), [API Threat Boundaries](10-security/04-api-security.md), [Cryptographic Key Architecture](10-security/06-encryption.md), and [Authorization at Scale](10-security/07-authorization-patterns.md), with [DDoS Defense Architecture](10-security/09-ddos-defense.md) for traffic whose only purpose is exhaustion.
 - **Work that outlives the request** - [Workflow Fundamentals](18-workflow-job-systems/01-workflow-system-fundamentals.md), [Background Jobs & Workers](18-workflow-job-systems/02-background-jobs-worker-pools.md), [Durable Execution](18-workflow-job-systems/04-durable-execution-workflow-engines.md), [Effect Commit Protocols](18-workflow-job-systems/06-retry-idempotency-compensation.md), and [Leases, Heartbeats & Recovery](18-workflow-job-systems/08-leases-heartbeats-recovery.md).
 - **AI systems** - [ML System Fundamentals](16-ml-systems/01-ml-system-fundamentals.md), [Feature Stores](16-ml-systems/02-feature-stores.md), [Model Serving](16-ml-systems/03-model-serving.md), and [Offline Evaluation](16-ml-systems/12-offline-evaluation-metrics.md), then [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md), [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [RAG Patterns](17-llm-systems/04-rag-patterns.md), and [LLM Evaluation](17-llm-systems/10-llm-evaluation.md).
-
 - **Reads that stay fast and honest** - [Cache Strategies & Economics](04-caching/01-cache-strategies.md) and [Invalidation & Coherence](04-caching/02-cache-invalidation.md) decide how much staleness you are selling, then [Distributed Cache Internals](04-caching/03-distributed-caching.md) and [Stampede, Cold Start & Warming](04-caching/04-cache-stampede.md) show what happens when the cache leaves, with [CDN Architecture](06-scaling/04-cdn-architecture.md) for the same argument one layer out.
 - **Real-time delivery and collaboration** - [Client Delivery Transports](07-real-time/01-polling.md) picks how a client learns that something changed, [Publish-Subscribe Architecture](05-messaging/02-pub-sub.md) and [Presence](07-real-time/06-presence.md) carry the fan-out, [WebRTC](07-real-time/05-webrtc.md) covers peer media, and [Collaborative Sync & CRDTs](07-real-time/07-crdts-collaborative-editing.md) with [Conflict Resolution](02-distributed-databases/04-conflict-resolution.md) settle two people typing at once.
 - **Service boundaries and API contracts** - [Discovery & Control-Plane State](12-service-mesh/01-service-discovery.md), [Mesh Data & Control Planes](12-service-mesh/03-sidecar-pattern.md), and [Edge Gateway & API Mediation](12-service-mesh/02-api-gateway.md) decide where cross-cutting policy lives, then [API Design & Evolution](12-service-mesh/04-api-design-patterns.md), [API Threat Boundaries](10-security/04-api-security.md), and [Zero-Trust Workload Architecture](10-security/05-zero-trust-architecture.md) decide what each hop is allowed to assume.
@@ -83,9 +113,14 @@ Chapters own one concept each. Where two designs meet, the boundary is stated in
 - **Reference designs for recurring problems** - [URL Shortener](21-reference-designs/01-url-shortener.md) for identifier allocation and cache-bounded revocation, [Notification Delivery Platform](21-reference-designs/02-notification-delivery.md) for consent and irreversible sends, [Web Crawler](21-reference-designs/03-web-crawler.md) for scheduling under politeness, [Ad Click Aggregation](21-reference-designs/04-ad-click-aggregation.md) for event-time counts that are billed, [Ticketing & Inventory Reservation](21-reference-designs/05-ticketing-inventory-reservation.md) for holds under contention, and [Order Matching Engine](21-reference-designs/06-order-matching-engine.md) for a deterministic single-writer core.
 - **From design review to signed-off production** - [Design Documents & ADRs](20-production-readiness/01-design-documents-and-decision-records.md) and [Architecture Review & Governance](20-production-readiness/02-architecture-review-and-governance.md) put the decision on paper and give it a forum, [Third-Party & Supply Chain](20-production-readiness/03-third-party-dependencies-and-supply-chain.md) prices the failure modes that decision inherits, [Verification Strategy](20-production-readiness/04-verification-strategy-for-distributed-systems.md) proves it survives interleavings and injected faults, and [Data Retention & Compliance](20-production-readiness/05-data-retention-and-compliance-engineering.md) keeps it lawful after launch, on top of [Resilience Testing & Fault Injection](11-observability/09-resilience-testing-and-fault-injection.md) and [Progressive Delivery](15-deployment/01-deployment-strategies.md), which supply the two verifiers no pre-production environment can replicate.
 
+</details>
+
 ### Papers next to mechanisms
 
 The whitepaper chapters are analyses of what a paper actually established, so they are most useful paired with the chapter that uses the design. Read the mechanism first when you need a decision; read the paper first when you want to know where the vocabulary came from.
+
+<details>
+<summary><strong>Show the paper pairings</strong></summary>
 
 | Paper | Mechanism chapters it grounds |
 |---|---|
@@ -105,9 +140,14 @@ The whitepaper chapters are analyses of what a paper actually established, so th
 | [DynamoDB (2022)](09-whitepapers/14-dynamodb-2022.md) | [Database Sharding](06-scaling/03-database-sharding.md), [Secondary Indexes](02-distributed-databases/06-secondary-indexes.md) |
 | [The Transformer](09-whitepapers/15-attention-transformers.md) | [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md) |
 
+</details>
+
 ### Products next to mechanisms
 
 Each case study starts from a product you can use today and works back to the mechanism that decided its shape. Read the mechanism chapter first when the design question is already yours; read the case study first when you want to see what the constraint looks like at real scale.
+
+<details>
+<summary><strong>Show the product pairings</strong></summary>
 
 | Product | Mechanism chapters it stresses |
 |---|---|
@@ -125,7 +165,12 @@ Each case study starts from a product you can use today and works back to the me
 | [Cloudflare](08-case-studies/12-cloudflare.md) | [Multi-Region Architecture](06-scaling/09-multi-region-architecture.md), [Multi-Tenant Isolation & Lifecycle](06-scaling/12-multi-tenancy.md), [SLOs & Error-Budget Control](11-observability/05-slos-error-budgets.md) |
 | [LLM Inference Platforms](08-case-studies/13-llm-inference-platforms.md) | [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md), [FinOps & Cost Engineering](11-observability/06-finops-cost-engineering.md) |
 
+</details>
+
 ## Table of Contents
+
+<details open>
+<summary><strong>22 parts, 193 chapters</strong></summary>
 
 <!-- BOOK_TOC:START -->
 
@@ -368,6 +413,8 @@ Each case study starts from a product you can use today and works back to the me
 
 <!-- BOOK_TOC:END -->
 
+</details>
+
 ## Notation
 
 | Symbol | Meaning |
@@ -378,6 +425,11 @@ Each case study starts from a product you can use today and works back to the me
 | f | Failures tolerated |
 
 ## References
+
+The books, papers, engineering blogs, and lectures the fieldbook draws on, beyond the per-chapter references.
+
+<details>
+<summary><strong>Show the full reading list</strong></summary>
 
 ### Books
 
@@ -566,6 +618,14 @@ Each case study starts from a product you can use today and works back to the me
 - [Large-scale cluster management at Google with Borg](https://research.google/pubs/pub43438/) - Verma et al., 2015
 - [Mesos: A Platform for Fine-Grained Resource Sharing in the Data Center](https://people.eecs.berkeley.edu/~alig/papers/mesos.pdf) - Hindman et al., 2011
 
+</details>
+
 ## License
 
-MIT License
+Released under the [MIT License](LICENSE).
+
+<br>
+
+<div align="center">
+<sub><a href="https://design.babushkai.com/">design.babushkai.com</a> &nbsp;&middot;&nbsp; Built with VitePress &nbsp;&middot;&nbsp; Corrections and pull requests welcome</sub>
+</div>
