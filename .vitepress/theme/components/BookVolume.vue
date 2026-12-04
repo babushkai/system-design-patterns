@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter, withBase } from 'vitepress'
+import { withBase } from 'vitepress'
+import BookReader from './BookReader.vue'
 import bookManifest from '../../../book.manifest.json'
 
 type Locale = 'en' | 'ja'
@@ -73,13 +74,10 @@ const partLabel = computed(() =>
  * loads. Both stay off for reduced motion and for touch, where there is no hover
  * to lean toward and a delayed tap would only feel slow.
  */
-const router = useRouter()
 const stage = ref<HTMLElement | null>(null)
-const isOpening = ref(false)
 let finePointer = false
 let reducedMotion = false
 let frame = 0
-let openTimer: ReturnType<typeof setTimeout> | undefined
 
 function setLight(x: number, y: number) {
   const el = stage.value
@@ -91,7 +89,7 @@ function setLight(x: number, y: number) {
 }
 
 function onPointerMove(event: PointerEvent) {
-  if (!finePointer || reducedMotion || isOpening.value) return
+  if (!finePointer || reducedMotion || readerOpen.value) return
   const el = stage.value
   if (!el) return
   const box = el.getBoundingClientRect()
@@ -111,20 +109,16 @@ function onPointerLeave() {
 }
 
 // target="_self" keeps VitePress's global link handler off this anchor, so the
-// component owns the navigation: modified clicks fall through to the browser, plain
-// ones go through the client router, after the board swings open where motion is on.
+// component owns the click: modified clicks fall through to the browser (the first
+// chapter in a new tab), a plain one opens the volume as a book to page through.
+const readerOpen = ref(false)
+
 function onClick(event: MouseEvent) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return
   }
   event.preventDefault()
-  if (isOpening.value) return
-  if (reducedMotion || !finePointer) {
-    router.go(destination.value)
-    return
-  }
-  isOpening.value = true
-  openTimer = setTimeout(() => router.go(destination.value), 620)
+  readerOpen.value = true
 }
 
 onMounted(() => {
@@ -134,14 +128,12 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
-  clearTimeout(openTimer)
 })
 </script>
 
 <template>
   <a
     class="book-object"
-    :class="{ 'is-opening': isOpening }"
     :href="destination"
     target="_self"
     :lang="locale"
@@ -217,6 +209,7 @@ onBeforeUnmount(() => {
       </span>
     </span>
   </a>
+  <BookReader v-if="readerOpen" :locale="locale" @close="readerOpen = false" />
 </template>
 
 <style scoped>
@@ -502,18 +495,6 @@ onBeforeUnmount(() => {
 .book-object:hover .book-front,
 .book-object:focus-visible .book-front {
   transform: translateZ(calc(var(--depth) / 2)) rotateY(-16deg);
-}
-
-.book-object.is-opening .book-volume {
-  --pose-y: 8deg;
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-}
-
-.book-object.is-opening .book-front {
-  transform: translateZ(calc(var(--depth) / 2)) rotateY(-148deg);
-  transition-duration: 640ms;
-  transition-timing-function: cubic-bezier(0.55, 0.05, 0.3, 1);
 }
 
 .cover-face,
