@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import BookReader from './BookReader.vue'
+import BookLeaf from './BookLeaf.vue'
 import bookManifest from '../../../book.manifest.json'
 
 type Locale = 'en' | 'ja'
@@ -120,6 +121,8 @@ const shell = ref<HTMLElement | null>(null)
 const firstPage = ref<HTMLElement | null>(null)
 const pageBox = ref({ left: 0, top: 0, width: 0, height: 0 })
 const spread = ref(false)
+// True once the page layer has painted; only then does the 3D copy under it hide.
+const readerReady = ref(false)
 const SPREAD_MIN_VIEWPORT = 760
 const readerOpen = computed(() => state.value !== 'closed')
 let stateTimer: ReturnType<typeof setTimeout> | undefined
@@ -135,6 +138,10 @@ let stateTimer: ReturnType<typeof setTimeout> | undefined
 function openBook() {
   if (state.value !== 'closed') return
   onPointerLeave()
+  // Fetch page-flip while the board is still swinging, so the page layer is ready
+  // to paint the moment the board lands.
+  void import('page-flip')
+  readerReady.value = false
   spread.value = window.innerWidth >= SPREAD_MIN_VIEWPORT
   if (spread.value) emit('open-change', true)
   state.value = 'opening'
@@ -156,6 +163,7 @@ function openBook() {
 function closeBook() {
   if (state.value !== 'open') return
   state.value = 'closing'
+  readerReady.value = false
   clearTimeout(stateTimer)
   // Shut the board where the book lies first; only then slide it home and give the
   // column back, so the closed volume never passes over the index beside it.
@@ -196,6 +204,7 @@ onBeforeUnmount(() => {
       'is-opening': state === 'opening' || state === 'open',
       'is-open': state === 'open',
       'is-spread': spread && state !== 'closed',
+      'is-handed-off': state === 'open' && readerReady,
     }"
   >
   <a
@@ -234,9 +243,7 @@ onBeforeUnmount(() => {
         <!-- The first leaf carries the title page, so the moment the page layer takes
              over from it nothing on the paper changes. -->
         <span ref="firstPage" class="book-first-page" aria-hidden="true">
-          <span class="inside-chapter">{{ page.kicker }}</span>
-          <strong>{{ page.titleLead }} <em>{{ page.titleAccent }}</em></strong>
-          <span class="inside-rule" />
+          <BookLeaf kind="title" :locale="locale" />
         </span>
 
         <span class="book-front">
@@ -273,7 +280,7 @@ onBeforeUnmount(() => {
           <span class="board-edge board-edge-front" aria-hidden="true" />
 
           <span class="cover-inside" aria-hidden="true">
-            <span class="inside-mark" />
+            <BookLeaf kind="endpaper" :locale="locale" />
           </span>
         </span>
       </span>
@@ -289,6 +296,7 @@ onBeforeUnmount(() => {
     :width="pageBox.width"
     :height="pageBox.height"
     :spread="spread"
+    @ready="readerReady = true"
     @close="closeBook"
   />
   </div>
@@ -320,8 +328,9 @@ onBeforeUnmount(() => {
   transform: translateX(100%);
 }
 
-/* Room under the open book for its page controls. */
-.book-shell.is-open {
+/* Room under the open book for its page controls, made while the board swings so
+   nothing below moves at the hand-off. */
+.book-shell.is-opening {
   padding-bottom: 58px;
 }
 
@@ -329,18 +338,33 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* Once the page layer has taken over, the 3D volume under it stands down: its flat
-   board, seen in perspective, would otherwise show a sliver past the layer's edges. */
-.book-shell.is-open .book-object {
+/* The cover link keeps focus while the book is open; arrow keys would otherwise show
+   its focus ring around pages it no longer controls. */
+.book-shell.is-opening .book-object:focus-visible .book-stage {
+  outline: none;
+}
+
+/* The hand-off. The page layer is mounted when the board lands but stays hidden
+   until page-flip has painted; then, in one frame, it shows and the 3D volume under
+   it hides. Both draw the same leaves at the same size in the same frame, and the
+   volume's own shadow stays, so nothing visible changes. */
+.book-shell:not(.is-handed-off) .book-pages :deep(.pages-book) {
   visibility: hidden;
 }
 
-/* Square to the reader while it is open, so the page layer lies flat on the leaf. */
+.book-shell.is-handed-off .book-volume {
+  visibility: hidden;
+}
+
+/* Square to the reader while it is open, and pushed back half its depth so the open
+   leaves lie in the screen plane itself: perspective then neither enlarges nor
+   shifts them, and the flat page layer can match them pixel for pixel. */
 .book-shell.is-opening .book-volume {
   --pose-x: 0deg;
   --pose-y: 0deg;
   --tilt-x: 0deg;
   --tilt-y: 0deg;
+  transform: translateZ(calc(var(--depth) / -2)) rotateX(0deg) rotateY(0deg);
   transition-duration: 620ms;
 }
 
@@ -365,10 +389,21 @@ onBeforeUnmount(() => {
   transform: translate(10px, 14px);
 }
 
+/* Square to the reader the spine is seen exactly edge-on, a hairline down the gutter
+   the flat page layer does not have; it fades out as the book squares up. */
+.book-shell.is-spread.is-opening .book-spine {
+  opacity: 0;
+  transition: opacity 260ms ease 300ms;
+}
+
+/* In a spread the shadow reaches under the board lying on the left. */
+.book-shell.is-spread.is-opening .book-shadow {
+  inset: 4% -2% -3% -96%;
+}
+
 .book-pages {
   position: absolute;
   z-index: 4;
-  animation: pages-in 200ms ease both;
 }
 
 /* The open book keeps its binding in view: the boards' cloth standing proud of the
@@ -376,17 +411,10 @@ onBeforeUnmount(() => {
    right. In a spread the gutter shading on the leaves does the spine's work. */
 .book-pages :deep(.pages-book)::before {
   position: absolute;
+  /* Must match the frame the 3D leaves wear below, edge for edge. */
   inset: -5px -11px -5px -9px;
   z-index: -1;
-  border-radius: 2px 4px 4px 2px;
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / 45%), rgb(255 255 255 / 6%) 3%, transparent 8%),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 3.5%) 0 1px, transparent 1px 2.5px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 2.5px),
-    #3f2822;
-  box-shadow:
-    0 22px 36px rgb(20 12 8 / 42%),
-    0 4px 10px rgb(20 12 8 / 30%);
+  background: #3f2822;
   content: '';
 }
 
@@ -398,15 +426,11 @@ onBeforeUnmount(() => {
     7px 2px 0 -1px #cfc1a4;
 }
 
-@keyframes pages-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* While the board swings, the leaf already wears the frame the open book keeps, so
-   the hand-off to the page layer changes nothing the eye can catch. */
+/* While the board swings, the leaf already wears the frame the open book keeps, and
+   comes up level with the screen plane, so the hand-off to the page layer changes
+   nothing the eye can catch. */
 .book-shell.is-opening .book-first-page {
+  transform: translateZ(calc(var(--depth) / 2 - 0.5px));
   box-shadow:
     1px 0 0 #e6dcc6,
     3px 1px 0 -1px #d9cdb3,
@@ -414,13 +438,17 @@ onBeforeUnmount(() => {
     7px 2px 0 -1px #cfc1a4,
     0 0 0 5px #3f2822,
     6px 0 0 5px #3f2822,
-    -4px 0 0 5px #2c1b16;
+    -4px 0 0 5px #3f2822;
   transition: box-shadow 300ms ease 200ms;
 }
 
-/* In a spread the gutter is open paper, so the frame stands proud on the outer
-   three sides only; the board under the left leaf frames that side. */
+/* In a spread the right leaf grows to the board's full size and comes up level with
+   it, so the two halves the page layer will replace are the same size and sit in the
+   same plane. The frame stands 5px proud top and bottom and 10px at the outer edges;
+   the half on the board's side is drawn by the board's endpaper face. */
 .book-shell.is-spread.is-opening .book-first-page {
+  inset: 0;
+  transform: translateZ(calc(var(--depth) / 2 - 0.5px));
   box-shadow:
     1px 0 0 #e6dcc6,
     3px 1px 0 -1px #d9cdb3,
@@ -429,23 +457,12 @@ onBeforeUnmount(() => {
     5px 0 0 5px #3f2822;
 }
 
+.book-shell.is-spread.is-opening .cover-inside {
+  box-shadow: -5px 0 0 5px #3f2822;
+}
+
 .book-shell.is-spread .book-pages :deep(.pages-book)::before {
-  inset: -5px -11px -5px -11px;
-}
-
-.book-shell.is-spread .book-pages :deep(.pages-book) {
-  box-shadow:
-    1px 0 0 #e6dcc6,
-    3px 1px 0 -1px #d9cdb3,
-    5px 1px 0 -1px #e2d7bf,
-    7px 2px 0 -1px #cfc1a4,
-    -1px 0 0 #e6dcc6,
-    -3px 1px 0 -1px #d9cdb3,
-    -5px 1px 0 -1px #e2d7bf;
-}
-
-.book-first-page em {
-  color: #9d6e4a;
+  inset: -5px -10px -5px -10px;
 }
 
 .book-object {
@@ -691,30 +708,8 @@ onBeforeUnmount(() => {
   transform: translateZ(calc(var(--depth) / 2 - var(--board) - 0.5px));
 }
 
-.inside-chapter {
-  margin-bottom: 14px;
-  color: #77634b;
-  font-family: var(--sdp-font-ui);
-  font-size: 0.6rem;
-  font-weight: 650;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
 
-.book-first-page strong {
-  max-width: 12ch;
-  font-family: var(--sdp-font-display);
-  font-size: clamp(1.4rem, 3.4vw, 2rem);
-  font-weight: 560;
-  line-height: 1.08;
-}
 
-.inside-rule {
-  width: 32px;
-  height: 1px;
-  margin-top: 22px;
-  background: #9d6e4a;
-}
 
 /* Front board. It hinges at the joint, a few millimetres in from the spine. */
 .book-front {
@@ -938,11 +933,6 @@ onBeforeUnmount(() => {
   transform: rotateY(180deg);
 }
 
-.inside-mark {
-  position: absolute;
-  inset: 12%;
-  border: 1px solid rgb(117 88 54 / 18%);
-}
 
 /* Contact shadow on the surface the book rests on: tight under the spine edge, soft
    and wide where the page block throws it. */
@@ -954,7 +944,9 @@ onBeforeUnmount(() => {
   background: rgb(20 12 8 / 46%);
   filter: blur(18px);
   transform: translate(calc(22px - var(--tilt-y) * 1.2), 18px) skewX(-6deg);
-  transition: transform 520ms cubic-bezier(0.2, 0.72, 0.18, 1);
+  transition:
+    transform 520ms cubic-bezier(0.2, 0.72, 0.18, 1),
+    inset 620ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 :global(.dark) .book-shadow {

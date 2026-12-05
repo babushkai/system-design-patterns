@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import bookManifest from '../../../book.manifest.json'
+import BookLeaf from './BookLeaf.vue'
 
 /*
  * The leaves of the open volume, turned in place over the book itself. BookVolume
@@ -17,7 +18,9 @@ type BookChapter = { route: string; title: LocalizedTitle }
 type BookPart = { number: number; dir: string; title: LocalizedTitle; chapters: BookChapter[] }
 
 const props = defineProps<{ locale: Locale; width: number; height: number; spread: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+// ready fires once page-flip has painted its first spread, so BookVolume can stand
+// its 3D copy down only when there is something identical on top of it.
+const emit = defineEmits<{ close: []; ready: [] }>()
 
 const parts = (bookManifest as unknown as { parts: BookPart[] }).parts
 const CHAPTERS_PER_LEAF = 8
@@ -25,12 +28,8 @@ const PARTS_PER_CONTENTS_LEAF = 11
 
 const copy = {
   en: {
-    kicker: 'Architecture Fieldbook',
     titleLead: 'System Design',
     titleAccent: 'Patterns',
-    byline: 'Distributed systems · Data · ML · AI',
-    edition: (p: number, c: number) => `${p} parts · ${c} chapters`,
-    turn: 'Turn the page',
     contents: 'Contents',
     part: (n: number) => `Part ${n}`,
     chapters: (n: number) => `${n} chapters`,
@@ -43,12 +42,8 @@ const copy = {
     close: 'Close',
   },
   ja: {
-    kicker: 'Architecture Fieldbook',
     titleLead: 'システム設計',
     titleAccent: 'パターン',
-    byline: '分散システム · データ · ML · AI',
-    edition: (p: number, c: number) => `全${p}部 · ${c}章`,
-    turn: 'ページをめくる',
     contents: '目次',
     part: (n: number) => `第${n}部`,
     chapters: (n: number) => `${n}章`,
@@ -62,7 +57,6 @@ const copy = {
   },
 }
 const t = computed(() => copy[props.locale])
-const chapterTotal = parts.reduce((sum, p) => sum + p.chapters.length, 0)
 
 type Entry = { number: string; title: string; href: string }
 type Leaf =
@@ -208,6 +202,7 @@ onMounted(async () => {
   book.on('flip', (e: { data: number }) => {
     current.value = e.data
   })
+  requestAnimationFrame(() => requestAnimationFrame(() => emit('ready')))
 })
 
 onBeforeUnmount(() => {
@@ -245,17 +240,8 @@ onBeforeUnmount(() => {
         data-density="soft"
       >
         <div class="leaf-inner">
-          <template v-if="leaf.kind === 'title'">
-            <span class="title-kicker">{{ t.kicker }}</span>
-            <span class="title-main">
-              <span>{{ t.titleLead }}</span>
-              <em>{{ t.titleAccent }}</em>
-            </span>
-            <span class="title-rule" />
-            <span class="title-byline">{{ t.byline }}</span>
-            <span class="title-edition">{{ t.edition(parts.length, chapterTotal) }}</span>
-            <span class="title-turn">{{ t.turn }} →</span>
-          </template>
+          <!-- The same component the 3D volume shows under its cover. -->
+          <BookLeaf v-if="leaf.kind === 'title'" kind="title" :locale="locale" />
 
           <template v-else-if="leaf.kind === 'contents'">
             <span class="head">{{ t.contents }}</span>
@@ -302,6 +288,7 @@ onBeforeUnmount(() => {
             <span class="folio">{{ i + 1 }}</span>
           </template>
 
+          <BookLeaf v-else-if="leaf.kind === 'endpaper' && i === 0" kind="endpaper" :locale="locale" />
           <template v-else-if="leaf.kind === 'endpaper'">
             <span class="endpaper-mark" />
           </template>
@@ -345,6 +332,17 @@ onBeforeUnmount(() => {
   align-items: center;
   color: var(--vp-c-text-1);
   font-family: var(--sdp-font-ui);
+}
+
+@keyframes pages-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.pages-bar {
+  animation: pages-bar-in 320ms ease both;
 }
 
 .pages-bar button {
