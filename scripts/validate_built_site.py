@@ -30,6 +30,7 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.hrefs: list[str] = []
         self.ids: list[str] = []
+        self.diagrams: list[str] = []
         self.math_errors = 0
         self.math_containers = 0
 
@@ -43,6 +44,9 @@ class PageParser(HTMLParser):
 
         if tag == "a" and values.get("href"):
             self.hrefs.append(values["href"] or "")
+
+        if tag == "img" and (values.get("src") or "").startswith("/diagrams/"):
+            self.diagrams.append(values["src"])
 
         classes = set((values.get("class") or "").split())
         if tag == "mjx-container" and "MathJax" in classes:
@@ -161,13 +165,20 @@ def main() -> int:
 
     for source in sorted(ROOT.rglob("*.md")):
         relative = source.relative_to(ROOT).as_posix()
-        if not ARTICLE_RE.match(relative) or not source_has_math(source):
+        if not ARTICLE_RE.match(relative):
             continue
         output = output_for_source(source).resolve()
         parser = pages.get(output)
         if not parser:
             errors.append(f"{relative}: expected rendered page is missing")
-        elif not parser.math_containers:
+            continue
+        expected = len(re.findall(r"^(?:```|~~~)mermaid\s*$", source.read_text(encoding="utf-8"), re.M))
+        if expected != len(parser.diagrams):
+            errors.append(f"{relative}: expected {expected} static diagrams, found {len(parser.diagrams)}")
+        for src in parser.diagrams:
+            if not src.endswith(".svg") or not (DIST / src.lstrip("/")).is_file():
+                errors.append(f"{relative}: missing static SVG {src}")
+        if source_has_math(source) and not parser.math_containers:
             errors.append(f"{relative}: source math produced no MathJax container")
 
     checked_links: set[tuple[Path, str, Path, str]] = set()
@@ -202,6 +213,7 @@ def main() -> int:
     math_pages = sum(1 for parser in pages.values() if parser.math_containers)
     print(
         f"Built-site validation passed: {len(pages)} HTML pages, "
+        + f"{sum(len(p.diagrams) for p in pages.values())} static diagrams, "
         + f"{math_pages} pages with rendered math."
     )
     return 0

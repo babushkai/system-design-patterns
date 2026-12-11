@@ -5,13 +5,16 @@
   "scripts": {
     "docs:dev": "vitepress dev",
     "docs:build": "vitepress build",
-    "docs:preview": "vitepress preview"
+    "docs:preview": "vitepress preview",
+    "diagrams": "node scripts/render-diagrams.mjs",
+    "predocs:build": "npm run diagrams",
+    "predocs:dev": "npm run diagrams"
   },
   "devDependencies": {
     "markdown-it-mathjax3": "^4.3.2",
     "mermaid": "^10.9.6",
     "page-flip": "^2.0.7",
-    "vitepress": "^1.6.4",
-    "vitepress-plugin-mermaid": "^2.0.17"
+    "playwright-core": "^1.55.0",
+    "vitepress": "^1.6.4"
   }
 }

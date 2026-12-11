@@ -957,45 +957,50 @@ body {
   color: var(--sdp-data);
 }
 
-/* Diagrams keep their coloured nodes; only the plate around them is quiet. */
-.mermaid {
+/* Pass the selected edition's palette into the embedded SVG. */
+.diagram img, .sdp-figure img { color-scheme: light; }
+.dark .diagram img, .dark .sdp-figure img { color-scheme: dark; }
+
+.diagram {
   display: block;
+  width: 100%;
   margin: 1em 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0.5rem 0;
-  overflow-x: auto;
-  background: transparent;
-  box-shadow: none;
+  padding: 0 0 1.25rem;
+  border-bottom: 1px solid var(--sdp-rule);
+  cursor: zoom-in;
 }
 
-.mermaid svg {
+.diagram-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+  padding: 8px 0;
+  border-block: 1px solid var(--sdp-rule);
+  text-align: left;
+  font: 500 0.8rem/1.5 var(--sdp-font-ui);
+  color: var(--sdp-ink-muted);
+}
+
+.diagram-caption b {
+  color: var(--sdp-accent);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.diagram-caption::after {
+  content: '⤢';
+  margin-left: auto;
+  color: var(--sdp-accent);
+}
+
+.diagram img {
   display: block;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
-}
-
-/* The shared theme sets edge labels in ink on a paper chip. On the dark page that chip
-   would glare, so it takes the page's own tones instead. */
-.dark :is(.mermaid, .sdp-figure) .edgeLabel,
-.dark :is(.mermaid, .sdp-figure) .edgeLabel :is(p, span, div),
-.dark :is(.mermaid, .sdp-figure) .label div .edgeLabel {
-  color: var(--vp-c-text-1) !important;
-  background-color: var(--vp-c-bg-soft) !important;
-}
-
-.dark :is(.mermaid, .sdp-figure) :is(.edgeLabel rect, .labelBkg) {
-  fill: var(--vp-c-bg-soft) !important;
-}
-
-.dark :is(.mermaid, .sdp-figure) .edgeLabel :is(text, tspan) {
-  fill: var(--vp-c-text-1) !important;
-}
-
-/* A diagram opens enlarged when clicked (see the theme's layout script). */
-.vp-doc .mermaid:has(svg) {
-  cursor: zoom-in;
 }
 
 .sdp-figure {
@@ -1024,27 +1029,14 @@ body {
 }
 
 .sdp-figure-sheet {
+  max-width: 94vw;
   max-height: 92vh;
   border-radius: 6px;
   padding: 28px;
   overflow: auto;
-  background-color: var(--sdp-paper-raised);
+  background-color: var(--sdp-paper);
   background-image: var(--sdp-grain);
   box-shadow: var(--sdp-shadow), 0 40px 80px -30px rgb(30 22 12 / 55%);
-}
-
-/* Mermaid's base theme otherwise emits near-white sequence signals on paper. */
-.mermaid :is(.messageLine0, .messageLine1) {
-  stroke: var(--sdp-ink-muted) !important;
-}
-
-.mermaid :is(.messageText, .labelText, .loopText) {
-  fill: var(--sdp-ink) !important;
-}
-
-.mermaid marker path {
-  fill: var(--sdp-ink-muted) !important;
-  stroke: var(--sdp-ink-muted) !important;
 }
 
 .vp-doc img:not(.VPImage) {
@@ -1264,8 +1256,7 @@ body {
     border-radius: 0;
   }
 
-  .vp-doc table,
-  .mermaid {
+  .vp-doc table {
     margin-right: 0;
     margin-left: 0;
   }

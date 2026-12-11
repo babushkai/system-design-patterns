@@ -1,0 +1,72 @@
+/* Embedded in each standalone SVG. The host image passes on its color scheme. */
+:root {
+  --paper: #f6f2e8;
+  --leaf: #fdfaf3;
+  --wash: #ede6d8;
+  --ink: #23201a;
+  --muted: #554e43;
+  --rule: #a69881;
+  --accent: #8a4b37;
+  --stream: #416258;
+  --sage: #e0e9df;
+  --rose: #f3e0d6;
+  --gold: #f3e7c9;
+  --blue: #dde8eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171612;
+    --leaf: #26241e;
+    --wash: #201e19;
+    --ink: #ece6da;
+    --muted: #c1b6a2;
+    --rule: #756958;
+    --accent: #e0a080;
+    --stream: #94beab;
+    --sage: #223b32;
+    --rose: #442c24;
+    --gold: #40341e;
+    --blue: #243941;
+  }
+}
+text, tspan {
+  fill: var(--ink) !important;
+  font-family: Charter, Georgia, 'Noto Serif JP', serif !important;
+}
+.node > .label-container, rect.actor, rect.labelBox, .node > circle {
+  fill: var(--tint, var(--leaf)) !important;
+  stroke: var(--rule) !important;
+  stroke-width: 1 !important;
+}
+.statediagram-note > rect, .node > polygon, rect.note {
+  fill: var(--tint, var(--gold)) !important;
+  stroke: var(--accent) !important;
+}
+.node > path.label-container { fill: var(--tint, var(--blue)) !important; }
+.cluster rect, .statediagram-cluster rect, .quadrant rect {
+  fill: var(--wash) !important;
+  stroke: var(--rule) !important;
+  stroke-width: 0.8 !important;
+}
+.quadrant:nth-child(1) rect { fill: var(--sage) !important; }
+.quadrant:nth-child(2) rect { fill: var(--blue) !important; }
+.quadrant:nth-child(3) rect { fill: var(--rose) !important; }
+.quadrant:nth-child(4) rect { fill: var(--gold) !important; }
+.cluster-label tspan, .actor tspan, text.actor, .title text {
+  fill: var(--accent) !important;
+  font-weight: bold !important;
+}
+.edgeLabel rect { opacity: 1 !important; fill: var(--paper) !important; }
+.edgeLabel tspan, .messageText, .noteText tspan { font-style: italic; }
+.flowchart-link, .transition, .messageLine0, .messageLine1, .border line {
+  stroke: var(--stream) !important;
+  stroke-width: 1.5 !important;
+}
+marker path, marker circle, marker polygon, .node .state-start, .state-end, .data-point circle {
+  fill: var(--stream) !important;
+  stroke: var(--stream) !important;
+}
+line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-dasharray: 4 4; }
+.sequenceNumber { fill: var(--paper) !important; }
+.folio-rule { stroke: var(--accent) !important; stroke-width: 3 !important; }
+.quadrant text { font-size: 15px; font-weight: bold; }
