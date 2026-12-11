@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { withBase } from 'vitepress'
+import { chapterHref } from '../chapterHref'
 import bookManifest from '../../../book.manifest.json'
 import BookLeaf from './BookLeaf.vue'
 
@@ -85,7 +85,7 @@ const leaves = computed<Leaf[]>(() => {
     const entries = part.chapters.map((c, i) => ({
       number: `${part.number}.${i + 1}`,
       title: c.title[props.locale],
-      href: withBase(`/${c.route}`),
+      href: chapterHref(c.route, props.locale),
     }))
     for (let i = 0; i < entries.length; i += CHAPTERS_PER_LEAF) {
       out.push({ kind: 'list', part, entries: entries.slice(i, i + CHAPTERS_PER_LEAF), continued: i > 0 })

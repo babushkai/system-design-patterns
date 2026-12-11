@@ -475,7 +475,8 @@ body {
   border-left-color: var(--sdp-rule);
 }
 
-.VPDocAsideOutline .outline-title {
+.VPDocAsideOutline .outline-title,
+.running-head {
   color: var(--sdp-ink-muted);
   font-family: var(--sdp-font-ui);
   font-size: 0.66rem;
@@ -502,24 +503,19 @@ body {
   background-color: var(--sdp-accent);
 }
 
-/* ───────────────────────────── Chapter opener ─────────────────────────────
- * Rendered by ChapterOpener.vue above every chapter title: a running head with the part
- * on the left and the chapter's place in it on the right, closed by a double rule. */
-.chapter-opener {
+/* Running heads on the index and chapter pages. */
+.running-head {
   display: flex;
   gap: 16px;
   align-items: baseline;
   justify-content: space-between;
-  margin: 0 0 clamp(20px, 3vw, 30px);
   border-bottom: 3px double var(--sdp-rule-strong);
   padding-bottom: 9px;
-  color: var(--sdp-ink-muted);
-  font-family: var(--sdp-font-ui);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
   line-height: 1.5;
-  text-transform: uppercase;
+}
+
+.chapter-opener {
+  margin: 0 0 clamp(20px, 3vw, 30px);
 }
 
 .chapter-opener a {
@@ -549,7 +545,7 @@ body {
   white-space: nowrap;
 }
 
-.chapter-opener:lang(ja) {
+.running-head:lang(ja) {
   letter-spacing: 0.1em;
 }
 
@@ -1274,8 +1270,8 @@ body {
     margin-left: 0;
   }
 
-  .chapter-opener {
-    font-size: 0.6rem;
+  .running-head {
+    font-size: 0.64rem;
     letter-spacing: 0.12em;
   }
 }
@@ -1302,7 +1298,7 @@ body {
   .vp-doc table th,
   .vp-doc table td,
   .vp-doc .custom-block,
-  .chapter-opener {
+  .running-head {
     border-color: CanvasText;
   }
 
