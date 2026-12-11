@@ -33,25 +33,15 @@ text, tspan {
   fill: var(--ink) !important;
   font-family: Charter, Georgia, 'Noto Serif JP', serif !important;
 }
-.node > .label-container, rect.actor, rect.labelBox, .node > circle {
-  fill: var(--tint, var(--leaf)) !important;
-  stroke: var(--rule) !important;
-  stroke-width: 1 !important;
-}
-.statediagram-note > rect, .node > polygon, rect.note {
+rect.labelBox, .statediagram-note > rect, rect.note {
   fill: var(--tint, var(--gold)) !important;
   stroke: var(--accent) !important;
 }
-.node > path.label-container { fill: var(--tint, var(--blue)) !important; }
-.cluster rect, .statediagram-cluster rect, .quadrant rect {
+.cluster rect, .statediagram-cluster rect {
   fill: var(--wash) !important;
   stroke: var(--rule) !important;
   stroke-width: 0.8 !important;
 }
-.quadrant:nth-child(1) rect { fill: var(--sage) !important; }
-.quadrant:nth-child(2) rect { fill: var(--blue) !important; }
-.quadrant:nth-child(3) rect { fill: var(--rose) !important; }
-.quadrant:nth-child(4) rect { fill: var(--gold) !important; }
 .cluster-label tspan, .actor tspan, text.actor, .title text {
   fill: var(--accent) !important;
   font-weight: bold !important;
@@ -62,11 +52,30 @@ text, tspan {
   stroke: var(--stream) !important;
   stroke-width: 1.5 !important;
 }
-marker path, marker circle, marker polygon, .node .state-start, .state-end, .data-point circle {
+marker path, marker circle, marker polygon, .node .state-start, .state-end {
   fill: var(--stream) !important;
   stroke: var(--stream) !important;
 }
 line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-dasharray: 4 4; }
 .sequenceNumber { fill: var(--paper) !important; }
-.folio-rule { stroke: var(--accent) !important; stroke-width: 3 !important; }
-.quadrant text { font-size: 15px; font-weight: bold; }
+
+/* The drawings use a constant pen width at their native scale. */
+:root { color-scheme: light dark; }
+.engraving {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.engraving .hair { fill: none; stroke-width: .85; }
+.engraving .green-line, .engraving .accent-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--stream);
+}
+.engraving .accent-line { stroke: var(--accent); }
+.node .label .row:not(:first-child) { fill: var(--muted) !important; }
+.strip .step { fill: var(--accent) !important; font: bold 16px Georgia, serif; }
+.strip .row:first-child { font-weight: 600; }
+.strip .row:not(:first-child) { fill: var(--muted) !important; }

@@ -129,6 +129,7 @@ For a single-organization data service, Byzantine consensus may add cost without
 Redundancy protects only against failures that do not affect all the copies at once. Every component sits inside a nest of failure domains, and a fault in an enclosing domain takes out everything beneath it.
 
 ```mermaid
+%% illustration: failure-domains
 flowchart TD
     ORG[Organization and operator control] --> CLOUD[Cloud account / identity / policy]
     CLOUD --> REG[Region]

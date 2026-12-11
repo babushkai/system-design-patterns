@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
@@ -124,6 +125,30 @@ def resolve_html_target(source: Path, raw_href: str) -> tuple[Path, str] | None:
     return DIST / Path(normalized.as_posix()), fragment
 
 
+def check_diagram(path: Path) -> list[str]:
+    """Catch missing artwork and broken local SVG references even on cached builds."""
+    name = path.relative_to(DIST)
+    try:
+        svg = ET.parse(path).getroot()
+    except ET.ParseError as error:
+        return [f"{name}: invalid SVG: {error}"]
+
+    errors = []
+    ids = {node.get("id") for node in svg.iter() if node.get("id")}
+    if svg.tag != "{http://www.w3.org/2000/svg}svg" or not svg.get("viewBox"):
+        errors.append(f"{name}: expected an SVG with a viewBox")
+    if svg.get("aria-roledescription") and svg.find(".//*[@data-drawing]") is None:
+        errors.append(f"{name}: missing diagram artwork")
+    for node in svg.iter():
+        if node.tag.endswith(("}script", "}foreignObject")):
+            errors.append(f"{name}: non-static diagram element {node.tag}")
+        if node.tag.endswith("}use"):
+            ref = node.get("href") or node.get("{http://www.w3.org/1999/xlink}href", "")
+            if not ref.startswith("#") or ref[1:] not in ids:
+                errors.append(f"{name}: missing illustration reference {ref}")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     if not DIST.exists():
@@ -163,6 +188,7 @@ def main() -> int:
     if retired_logo.exists():
         errors.append("retired visual identity was copied to the built site: logo.svg")
 
+    checked_diagrams: set[Path] = set()
     for source in sorted(ROOT.rglob("*.md")):
         relative = source.relative_to(ROOT).as_posix()
         if not ARTICLE_RE.match(relative):
@@ -176,8 +202,12 @@ def main() -> int:
         if expected != len(parser.diagrams):
             errors.append(f"{relative}: expected {expected} static diagrams, found {len(parser.diagrams)}")
         for src in parser.diagrams:
-            if not src.endswith(".svg") or not (DIST / src.lstrip("/")).is_file():
+            diagram = DIST / src.lstrip("/")
+            if not src.endswith(".svg") or not diagram.is_file():
                 errors.append(f"{relative}: missing static SVG {src}")
+            elif diagram not in checked_diagrams:
+                errors.extend(check_diagram(diagram))
+                checked_diagrams.add(diagram)
         if source_has_math(source) and not parser.math_containers:
             errors.append(f"{relative}: source math produced no MathJax container")
 
