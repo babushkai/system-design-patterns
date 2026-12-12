@@ -8,11 +8,19 @@ const version = createHash('sha256').update([...modules.values()].join('\n')).di
 export const styles = read('diagram.css')
 export const theme = JSON.parse(read('mermaid-theme.json'))
 theme.themeVariables.fontFamily = "Charter, Georgia, 'Noto Serif JP', serif"
-theme.themeCSS = ''
+theme.themeVariables.fontSize = '18px'
+// Measure group headings at the weight used by the final SVG.
+theme.themeCSS = '.cluster-label tspan { font-weight: bold; }'
 theme.quadrantChart = { width: 720, height: 680, pointTextPadding: 8 }
 theme.flowchart = { htmlLabels: false, curve: 'linear', nodeSpacing: 38, rankSpacing: 54 }
-theme.sequence = { actorFontFamily: theme.themeVariables.fontFamily,
-  messageFontFamily: theme.themeVariables.fontFamily, noteFontFamily: theme.themeVariables.fontFamily }
+theme.sequence = {
+  actorFontFamily: theme.themeVariables.fontFamily,
+  messageFontFamily: theme.themeVariables.fontFamily,
+  noteFontFamily: theme.themeVariables.fontFamily,
+  actorFontSize: 18,
+  messageFontSize: 18,
+  noteFontSize: 18,
+}
 
 // An illustrated plate can replace the web rendering while preserving the book source.
 export function illustration(source) {

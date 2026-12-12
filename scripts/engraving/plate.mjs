@@ -171,7 +171,7 @@ export async function renderPlate({ id, source, styles }) {
   }
   if (!root.querySelector('[data-drawing]')) throw Error('No illustrations: ' + type)
   const style = element('style')
-  style.textContent = styles
+  style.textContent = styles.replaceAll('#plate', '#' + root.id)
   root.append(style)
   root.removeAttribute('style')
   const { width, height } = root.viewBox.baseVal

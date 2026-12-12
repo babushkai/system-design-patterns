@@ -27,28 +27,45 @@ export function drawChain(root, element) {
   if (order.length !== nodes.length || current) return
   const widths = nodes.map(node => +node.dataset.captionWidth)
   if (widths.some(width => !width)) return
-  const width = Math.max(430, ...widths.map(width => width + 210))
+  // Measure the final caption style. A bold serif title can be considerably
+  // wider than the regular face used for routing the original graph.
+  const ruler = element('svg', {width: 0, height: 0})
+  document.body.append(ruler)
+  const metrics = order.map(node => {
+    const caption = node.querySelector('.label')
+    const lines = [...caption.querySelectorAll('tspan')]
+    lines.forEach((line, i) => {
+      line.style.font = (i ? '18px' : 'bold 21px') + " Charter, Georgia, 'Noto Serif JP', serif"
+      line.setAttribute('dy', i ? '1.35em' : '1em')
+    })
+    const probe = caption.cloneNode(true)
+    ruler.append(probe)
+    const {width, height} = probe.getBBox()
+    return {width: Math.ceil(width), height: Math.ceil(height)}
+  })
+  ruler.remove()
+  const width = Math.max(430, ...metrics.map(m => m.width + 188))
   const strip = element('g', {class:'strip'})
   let y = 0
   for (const [index, node] of order.entries()) {
-    const height = Math.max(108, +node.dataset.captionHeight + 20)
+    const height = Math.max(108, metrics[index].height + 24)
     const top = y + height / 2
     const illustration = node.querySelector('[data-drawing]')
     const caption = node.querySelector('.label')
-    const n = element('text', {x: 4, y: top + 5, class: 'step'})
+    const n = element('text', {x: 9, y: top + 6, class: 'step'})
     n.textContent = String(index + 1).padStart(2, '0')
     strip.append(n)
     illustration.setAttribute('transform', `translate(46 ${top - 44})`)
-    caption.setAttribute('transform', `translate(177 ${top - node.dataset.captionHeight / 2})`)
+    caption.setAttribute('transform', `translate(162 ${top - metrics[index].height / 2})`)
     for (const t of caption.querySelectorAll('text,tspan')) t.setAttribute('text-anchor','start')
     strip.append(illustration, caption)
     y += height
     if (index < order.length - 1) {
       strip.append(element('path', {
-        d:`M2 ${y}H72M128 ${y}H${width}`, stroke:'var(--rule)', 'stroke-width':0.7,
+        d:`M2 ${y}H72M128 ${y}H${width}`, stroke:'var(--rule)', 'stroke-width':1.2,
       }))
       strip.append(element('path', {
-        d:`M100 ${y-12}v23m-6-7l6 7 6-7`, stroke:'var(--stream)', 'stroke-width':1.7, fill:'none',
+        d:`M100 ${y-12}v23m-6-7l6 7 6-7`, stroke:'var(--stream)', 'stroke-width':2.3, fill:'none',
       }))
     }
   }

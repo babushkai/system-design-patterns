@@ -1,5 +1,7 @@
 /* Embedded in each standalone SVG. The host image passes on its color scheme. */
 :root {
+  color-scheme: light dark;
+  background-color: var(--paper);
   --paper: #f6f2e8;
   --leaf: #fdfaf3;
   --wash: #ede6d8;
@@ -16,13 +18,13 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #171612;
-    --leaf: #26241e;
-    --wash: #201e19;
-    --ink: #ece6da;
-    --muted: #c1b6a2;
-    --rule: #756958;
-    --accent: #e0a080;
-    --stream: #94beab;
+    --leaf: #302d26;
+    --wash: #23211c;
+    --ink: #fff5e3;
+    --muted: #e1d6c3;
+    --rule: #a89b84;
+    --accent: #ffb38b;
+    --stream: #a6dbc4;
     --sage: #223b32;
     --rose: #442c24;
     --gold: #40341e;
@@ -40,7 +42,7 @@ rect.labelBox, .statediagram-note > rect, rect.note {
 .cluster rect, .statediagram-cluster rect {
   fill: var(--wash) !important;
   stroke: var(--rule) !important;
-  stroke-width: 0.8 !important;
+  stroke-width: 1.2 !important;
 }
 .cluster-label tspan, .actor tspan, text.actor, .title text {
   fill: var(--accent) !important;
@@ -50,17 +52,16 @@ rect.labelBox, .statediagram-note > rect, rect.note {
 .edgeLabel tspan, .messageText, .noteText tspan { font-style: italic; }
 .flowchart-link, .transition, .messageLine0, .messageLine1, .border line {
   stroke: var(--stream) !important;
-  stroke-width: 1.5 !important;
+  stroke-width: 1.9 !important;
 }
 marker path, marker circle, marker polygon, .node .state-start, .state-end {
   fill: var(--stream) !important;
   stroke: var(--stream) !important;
 }
-line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-dasharray: 4 4; }
+line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-width: 1.35 !important; stroke-dasharray: 4 4; }
 .sequenceNumber { fill: var(--paper) !important; }
 
 /* The drawings use a constant pen width at their native scale. */
-:root { color-scheme: light dark; }
 .engraving {
   fill: var(--leaf);
   stroke: var(--ink);
@@ -68,14 +69,14 @@ line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stro
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.engraving .hair { fill: none; stroke-width: .85; }
+.engraving .hair { fill: none; stroke-width: 1; }
 .engraving .green-line, .engraving .accent-line {
   fill: none;
   stroke-width: 2;
   stroke: var(--stream);
 }
 .engraving .accent-line { stroke: var(--accent); }
-.node .label .row:not(:first-child) { fill: var(--muted) !important; }
-.strip .step { fill: var(--accent) !important; font: bold 16px Georgia, serif; }
-.strip .row:first-child { font-weight: 600; }
-.strip .row:not(:first-child) { fill: var(--muted) !important; }
+/* Scope these rules to the diagram ID to outrank Mermaid's classDef colors. */
+#plate :is(.node, .strip) .label tspan { fill: var(--ink) !important; }
+#plate :is(.node, .strip) .label .row:not(:first-child) { fill: var(--muted) !important; }
+.strip .step { fill: var(--accent) !important; font: bold 18px Georgia, serif; }
