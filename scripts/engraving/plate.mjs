@@ -1,3 +1,4 @@
+import { drawLayout } from './layouts.mjs'
 import { drawChain } from './chains.mjs'
 import { cuts, textures } from './artwork.mjs'
 import { subject } from './subjects.mjs'
@@ -163,7 +164,9 @@ export async function renderPlate({ id, source, styles }) {
   else if (type === 'quadrantChart') drawMatrix(root, element)
   else {
     drawNodes(root, cut)
-    if (type === 'flowchart-v2') drawChain(root, element)
+    const layoutName = source.match(/^%% layout: (\w+)$/m)?.[1]
+    if (layoutName) drawLayout(root, element, layoutName)
+    else if (type === 'flowchart-v2') drawChain(root, element)
     for (const node of root.querySelectorAll('[data-caption-width]')) {
       delete node.dataset.captionHeight
       delete node.dataset.captionWidth

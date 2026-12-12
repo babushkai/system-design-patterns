@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const read = file => readFileSync(new URL('../.vitepress/' + file, import.meta.url), 'utf8')
-export const modules = new Map(['artwork', 'chains', 'subjects', 'plate', 'quadrants'].map(name =>
+export const modules = new Map(['artwork', 'chains', 'subjects', 'plate', 'quadrants', 'layouts'].map(name =>
   [name + '.mjs', readFileSync(new URL('./engraving/' + name + '.mjs', import.meta.url), 'utf8')]))
 const version = createHash('sha256').update([...modules.values()].join('\n')).digest('hex')
 export const styles = read('diagram.css')

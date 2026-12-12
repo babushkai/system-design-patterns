@@ -79,6 +79,7 @@ S3, Google Cloud Storage, Azure Blob, Swift, Ceph RGW, and compatible gateways a
 ## Planes and Internal Architecture
 
 ```mermaid
+%% layout: storage
 flowchart LR
     C[Client / SDK] --> FE[Front end<br/>auth, quotas, request parsing]
     FE --> META[Metadata and namespace plane]
