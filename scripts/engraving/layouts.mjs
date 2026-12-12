@@ -61,17 +61,20 @@ const layouts = {
 
 export function drawLayout(root, element, name) {
   const { height, nodes, paths, headings = {} } = layouts[name]
-  const group = element('g', {class: 'routed'})
+  // At native size the 20-unit labels match the chapter's 17px body text.
+  const scale = 17 / 20
+  const group = element('g', {class: 'routed', transform: 'scale(' + scale + ')'})
   const addText = (x, y, value, color = 'var(--ink)') => {
     const label = element('text', {x, y, 'text-anchor': 'middle',
-      style: 'font-size:23px;font-weight:bold;fill:' + color + ' !important'})
+      'font-size': 20, style: 'fill:' + color + ' !important'})
     label.textContent = value
     group.append(label)
+    return label
   }
   for (const cluster of root.querySelectorAll('.cluster')) {
     const x = headings[cluster.id]
     if (!x) throw Error('Missing heading ' + cluster.id)
-    addText(x, 26, cluster.querySelector('.cluster-label').textContent, 'var(--accent)')
+    addText(x, 26, cluster.querySelector('.cluster-label').textContent, 'var(--accent)').setAttribute('font-weight', 'bold')
     group.append(element('path', {d: 'M' + (x-90) + ' 38h180', stroke: 'var(--rule)'}))
   }
   const edges = root.querySelectorAll('.flowchart-link')
@@ -83,12 +86,12 @@ export function drawLayout(root, element, name) {
     const feedback = key === 'T-U' || key === 'SCRUB-OBS' || key.endsWith('-STATUS') || key === 'STATUS-COMP'
     const color = feedback ? 'var(--accent)' : 'var(--stream)'
     group.append(element('path', {d: paths[key], stroke: color, fill: 'none',
-      'stroke-width': 2.6, 'stroke-linejoin': 'round'}))
+      'stroke-width': 2.1, 'stroke-linejoin': 'round'}))
     const path = group.lastElementChild
     const end = path.getPointAtLength(path.getTotalLength())
     const prev = path.getPointAtLength(path.getTotalLength() - 1)
     const angle = Math.atan2(end.y-prev.y, end.x-prev.x) * 180 / Math.PI
-    group.append(element('path', {d: 'M0 0l-12 -6v12Z', fill: color,
+    group.append(element('path', {d: 'M0 0l-10 -5v10Z', fill: color,
       transform: `translate(${end.x} ${end.y}) rotate(${angle})`}))
   }
   for (const node of root.querySelectorAll('.node[data-id]')) {
@@ -98,9 +101,9 @@ export function drawLayout(root, element, name) {
     group.append(art)
     const words = [...node.querySelectorAll('.label tspan')].map(t => t.textContent).join(' ').split(/\s+/)
     for (const [i, length] of [...breaks, words.length].entries()) {
-      addText(x, y + 57 + 26*i, words.splice(0, length).join(' '))
+      addText(x, y + 56 + 24*i, words.splice(0, length).join(' '))
     }
   }
   root.querySelector('g.root').replaceWith(group)
-  root.setAttribute('viewBox', '0 0 640 ' + height)
+  root.setAttribute('viewBox', [0, 0, 640 * scale, height * scale].join(' '))
 }
