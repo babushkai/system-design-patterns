@@ -1,66 +1,69 @@
-// Fixed routes for dense graphs. Coordinates refer to the centre of each
-// engraving. Word counts specify line breaks in the original node labels.
+// Fixed routes for dense graphs. Positions centre either a label or its
+// illustration. Word counts specify line breaks in the original node labels.
 const layouts = {
   capacity: {
-    height: 1002,
+    height: 600,
+    illustrated: ['M'],
     nodes: {
-      B: [110, 42, 2], L: [523, 42, 1],
-      F: [110, 217, 1], Q: [315, 217, 2], U: [523, 217, 1],
-      M: [315, 395, 2], P: [315, 580], V: [315, 730, 3],
-      S: [315, 897], T: [523, 897, 1],
+      B: [110, 30, 2], L: [515, 30],
+      F: [110, 128, 1], Q: [315, 128, 2], U: [515, 128, 1],
+      M: [315, 230], P: [315, 364], V: [315, 453, 3],
+      S: [315, 558], T: [515, 558, 1],
     },
     paths: {
-      'B-F': 'M110 138V172', 'L-U': 'M523 138V172',
-      'F-M': 'M110 312V395H256', 'Q-M': 'M315 312V350',
-      'U-M': 'M523 312V395H374', 'M-P': 'M315 490V535',
-      'P-V': 'M315 651V685', 'V-S': 'M315 826V852',
-      'S-T': 'M374 897H464', 'T-U': 'M580 897H612V217H580',
+      'B-F': 'M110 64V94', 'L-U': 'M515 54V94',
+      'F-M': 'M110 161V230H260', 'Q-M': 'M315 161V190',
+      'U-M': 'M515 161V230H370', 'M-P': 'M315 300V340',
+      'P-V': 'M315 387V419', 'V-S': 'M315 487V535',
+      'S-T': 'M389 558H451', 'T-U': 'M582 558H620V128H578',
     },
   },
   storage: {
-    height: 1055,
+    height: 696,
+    illustrated: ['META', 'DATA'],
     nodes: {
-      C: [320, 40], FE: [320, 191, 2, 2], LIFE: [99, 157, 2, 2, 1],
-      OBS: [535, 191, 2, 1], META: [137, 396, 2], DATA: [445, 396, 1],
-      CAT: [83, 570, 1], EV: [254, 570, 1, 1], PLACE: [445, 570, 1],
-      FD1: [111, 766, 1], FD2: [320, 766, 1], FD3: [529, 766, 1],
-      SCRUB: [320, 950, 2],
+      C: [320, 24], FE: [320, 130, 2, 2], LIFE: [90, 130, 2, 2],
+      OBS: [544, 130, 2, 1], META: [137, 263, 2], DATA: [445, 263, 1],
+      CAT: [83, 446, 1], EV: [254, 446, 1, 1], PLACE: [445, 446, 1],
+      FD1: [111, 554, 1], FD2: [320, 554, 1], FD3: [529, 554, 1],
+      SCRUB: [320, 664],
     },
     paths: {
-      'C-FE': 'M320 111V146', 'FE-OBS': 'M378 191H477',
-      'FE-META': 'M320 310V328H164V351', 'LIFE-META': 'M99 301V351',
-      'FE-DATA': 'M320 310V328H445V351', 'DATA-PLACE': 'M445 492V525',
-      'META-CAT': 'M137 492V504H83V525', 'META-EV': 'M137 492V504H254V525',
-      'PLACE-FD1': 'M445 665V696H111V721', 'PLACE-FD2': 'M445 665V696H320V721',
-      'PLACE-FD3': 'M445 665V696H529V721',
-      'SCRUB-FD1': 'M320 909V880H111V862', 'SCRUB-FD2': 'M320 909V862',
-      'SCRUB-FD3': 'M320 909V880H529V862', 'SCRUB-OBS': 'M379 950H627V327H535V310',
+      'C-FE': 'M320 46V85', 'FE-OBS': 'M408 130H466',
+      'FE-META': 'M320 174V194H164V221', 'LIFE-META': 'M90 174V221',
+      'FE-DATA': 'M320 174V194H445V221', 'DATA-PLACE': 'M445 356V412',
+      'META-CAT': 'M137 356V380H83V412', 'META-EV': 'M137 356V380H254V401',
+      'PLACE-FD1': 'M445 480V502H111V520', 'PLACE-FD2': 'M445 480V502H320V520',
+      'PLACE-FD3': 'M445 480V502H529V520',
+      'SCRUB-FD1': 'M320 642V615H111V588', 'SCRUB-FD2': 'M320 642V588',
+      'SCRUB-FD3': 'M320 642V615H529V588', 'SCRUB-OBS': 'M451 664H627V194H544V174',
     },
   },
   sidecar: {
-    height: 1070,
+    height: 730,
+    illustrated: ['PEP', 'OUT'],
     headings: { ControlPlane: 126, DataPlane: 390 },
     nodes: {
-      INTENT: [126, 91, 2, 2], COMP: [126, 290, 1], DIST: [126, 489, 1],
-      STATUS: [126, 688, 2, 2], IN: [390, 91], PEP: [390, 246, 1, 1],
-      APP: [390, 450], OUT: [390, 605, 1], DISC: [390, 780, 2, 1],
-      REMOTE: [390, 990], ID: [555, 425, 1, 1],
+      INTENT: [126, 91, 2, 2], COMP: [126, 232, 1], DIST: [126, 350, 1],
+      STATUS: [126, 500, 2, 2], IN: [390, 91], PEP: [390, 184, 1, 1],
+      APP: [390, 358], OUT: [390, 450, 1], DISC: [390, 603, 2, 1],
+      REMOTE: [390, 705], ID: [555, 330, 1, 1],
     },
     paths: {
-      'INTENT-COMP': 'M126 212V245', 'COMP-DIST': 'M126 386V444',
-      'STATUS-COMP': 'M68 688H10V290H68',
-      'IN-PEP': 'M390 162V201', 'PEP-APP': 'M390 367V405',
-      'APP-OUT': 'M390 521V560', 'OUT-DISC': 'M390 701V735',
-      'DISC-REMOTE': 'M390 901V945',
-      'DIST-PEP': 'M184 489H267V229H332', 'DIST-OUT': 'M184 489H267V589H332',
-      'PEP-STATUS': 'M332 263H233V688H184', 'OUT-STATUS': 'M332 622H233V688H184',
-      'ID-PEP': 'M555 382V246H448', 'ID-OUT': 'M555 546V605H448',
+      'INTENT-COMP': 'M126 136V198', 'COMP-DIST': 'M126 266V316',
+      'STATUS-COMP': 'M55 500H10V232H49',
+      'IN-PEP': 'M390 113V144', 'PEP-APP': 'M390 300V336',
+      'APP-OUT': 'M390 380V410', 'OUT-DISC': 'M390 542V558',
+      'DISC-REMOTE': 'M390 648V683',
+      'DIST-PEP': 'M195 350H266V167H335', 'DIST-OUT': 'M195 350H266V434H335',
+      'PEP-STATUS': 'M335 201H231V500H200', 'OUT-STATUS': 'M335 467H231V500H200',
+      'ID-PEP': 'M555 285V184H445', 'ID-OUT': 'M555 375V450H445',
     },
   },
 }
 
 export function drawLayout(root, element, name) {
-  const { height, nodes, paths, headings = {} } = layouts[name]
+  const { height, illustrated, nodes, paths, headings = {} } = layouts[name]
   // At native size the 20-unit labels match the chapter's 17px body text.
   const scale = 17 / 20
   const group = element('g', {class: 'routed', transform: 'scale(' + scale + ')'})
@@ -96,12 +99,16 @@ export function drawLayout(root, element, name) {
   }
   for (const node of root.querySelectorAll('.node[data-id]')) {
     const [x, y, ...breaks] = nodes[node.dataset.id]
-    const art = node.querySelector('[data-drawing]')
-    art.setAttribute('transform', `translate(${x-43.2} ${y-35.2}) scale(.8)`)
-    group.append(art)
+    let baseline = y + 7 - 12 * breaks.length
+    if (illustrated.includes(node.dataset.id)) {
+      const art = node.querySelector('[data-drawing]')
+      art.setAttribute('transform', `translate(${x-43.2} ${y-35.2}) scale(.8)`)
+      group.append(art)
+      baseline = y + 56
+    }
     const words = [...node.querySelectorAll('.label tspan')].map(t => t.textContent).join(' ').split(/\s+/)
     for (const [i, length] of [...breaks, words.length].entries()) {
-      addText(x, y + 56 + 24*i, words.splice(0, length).join(' '))
+      addText(x, baseline + 24*i, words.splice(0, length).join(' '))
     }
   }
   root.querySelector('g.root').replaceWith(group)
