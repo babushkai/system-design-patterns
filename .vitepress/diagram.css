@@ -79,3 +79,17 @@ line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stro
 #plate :is(.node, .strip) .label tspan { fill: var(--ink) !important; }
 #plate :is(.node, .strip) .label .row:not(:first-child) { fill: var(--muted) !important; }
 .strip .step { fill: var(--accent) !important; font: bold 18px Georgia, serif; }
+
+/* An SVG viewer can put a transparent figure on a canvas opposite to its
+   advertised color scheme. Keep the letterforms intact over a narrow rim. */
+.routed text {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+/* Both arrow colors contrast with either paper, including standalone views. */
+.routed > path {
+  --stream: #568e7a;
+  --accent: #bc7451;
+}
