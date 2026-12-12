@@ -1,7 +1,6 @@
 /* Embedded in each standalone SVG. The host image passes on its color scheme. */
 :root {
   color-scheme: light dark;
-  background-color: var(--paper);
   --paper: #f6f2e8;
   --leaf: #fdfaf3;
   --wash: #ede6d8;
@@ -40,7 +39,7 @@ rect.labelBox, .statediagram-note > rect, rect.note {
   stroke: var(--accent) !important;
 }
 .cluster rect, .statediagram-cluster rect {
-  fill: var(--wash) !important;
+  fill: none !important;
   stroke: var(--rule) !important;
   stroke-width: 1.2 !important;
 }

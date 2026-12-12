@@ -17,9 +17,18 @@ async function inspect({ name, source }) {
   await ready
   try {
     const doc = frame.contentDocument
-    const paper = getComputedStyle(doc.documentElement).backgroundColor
-    const bounds = doc.querySelector('svg').getBoundingClientRect()
+    const svg = doc.querySelector('svg')
+    const bounds = svg.getBoundingClientRect()
     const issues = []
+    // In srcdoc, :root targets the HTML wrapper. Check both surfaces, then
+    // use the page's paper color as the backdrop for the contrast calculation.
+    for (const surface of [doc.documentElement, svg]) {
+      if (getComputedStyle(surface).backgroundColor !== 'rgba(0, 0, 0, 0)') {
+        issues.push(`${name} has an opaque background`)
+      }
+    }
+    doc.body.style.backgroundColor = 'var(--paper)'
+    const paper = getComputedStyle(doc.body).backgroundColor
     let count = 0
 
     function luminance(color) {

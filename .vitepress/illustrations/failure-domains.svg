@@ -3,7 +3,7 @@
   <desc id="description">An organization controls a cloud account and a deployment pipeline. Within one region, zones A and B have separate switches, racks and hosts. The same configuration reaches a process in each zone, so a bad rollout can disable both replicas.</desc>
   <style>
     :root {
-      color-scheme:light dark; background-color:var(--paper);
+      color-scheme:light dark;
       --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
       --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
     }
