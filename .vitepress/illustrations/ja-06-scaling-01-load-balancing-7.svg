@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
+  <title id="title">障害後は待機系が転送を引き継ぐ。</title>
+  <desc id="description">旧主系 · 停止 · 通信 · 昇格した待機系</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+<path d="M331 93L433 93" fill="none" stroke="var(--copper)" stroke-width="2"/>
+<path d="M467 93L569 93" fill="none" stroke="var(--copper)" stroke-width="2"/>
+<path d="M455 34l-16 51 20-6-16 71" fill="none" stroke="var(--copper)" stroke-width="3"/>
+  <g aria-label="旧主系">
+<g transform="translate(235 93) scale(1.28)">
+<path d="M-40 24V-7a40 40 0 0 1 80 0V24Z" fill="var(--wash)" stroke="var(--copper)" stroke-width="1.6"/>
+<path d="M-30 24V-7q0-24 21-30M-48-36l-11-12M48-36l11-12M-48-14h-17M48-14h17" fill="none" stroke="var(--copper)" stroke-width="3"/>
+<rect x="-52" y="24" width="104" height="23" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M-44 32v8M-40 32v8M-36 32v8M-32 32v8M-28 32v8M-24 32v8M-20 32v8M-16 32v8M-12 32v8M-8 32v8M-4 32v8M0 32v8M4 32v8M8 32v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="39" cy="35" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M0 -28V0M0 7v7" fill="none" stroke="var(--copper)" stroke-width="6"/>
+</g>
+<text x="235" y="202" style="font-size:27px;fill:var(--copper);">旧主系</text>
+</g>
+  <g aria-label="停止">
+<g transform="translate(665 93) scale(1.28)">
+<g transform="translate(-47 -26) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 20) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 40) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-32-14C-41 22 17-28 15 5M-22-14C-22 26 40-3 32 25" fill="none" stroke="var(--green)" stroke-width="3"/>
+</g>
+<text x="665" y="202" style="font-size:27px;fill:var(--copper);">停止</text>
+</g>
+<path d="M66 257L834 257" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M331 387L569 387" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(569 387) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="通信">
+<g transform="translate(235 387) scale(1.28)">
+<ellipse cx="0" cy="0" rx="52" ry="52" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="52" fill="none" stroke="var(--soft)"/>
+<ellipse cx="0" cy="0" rx="26" ry="52" fill="none" stroke="var(--soft)"/>
+<ellipse cx="0" cy="0" rx="40" ry="52" fill="none" stroke="var(--soft)"/>
+<path d="M-52 0H52M-45-25Q0-8 45-25M-45 25Q0 8 45 25" fill="none" stroke="var(--soft)" stroke-width="1"/>
+<path d="M-35-32Q6 26 44-18L-6 39Z" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="-35" cy="-32" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="44" cy="-18" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="-6" cy="39" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<text x="235" y="496" style="font-size:27px;fill:var(--ink);">通信</text>
+</g>
+  <g aria-label="昇格した待機系">
+<g transform="translate(665 387) scale(1.28)">
+<g transform="translate(-47 -26) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 20) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 40) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-32-14C-41 22 17-28 15 5M-22-14C-22 26 40-3 32 25" fill="none" stroke="var(--green)" stroke-width="3"/>
+</g>
+<text x="665" y="496" style="font-size:27px;fill:var(--ink);">昇格した待機系</text>
+</g>
+  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="624" style="font-size:29px;fill:var(--ink);">障害後は待機系が転送を引き継ぐ。</text>
+  </g>
+</svg>

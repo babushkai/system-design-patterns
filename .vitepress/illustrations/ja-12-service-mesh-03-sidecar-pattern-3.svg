@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="368" viewBox="0 0 900 368" role="img" aria-labelledby="title description">
+  <title id="title">転送規則によりアプリの手前でプロキシを通る。</title>
+  <desc id="description">外部 · 転送規則 · ポート 15001 · ポート 8080</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+<path d="M199 93L273 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(273 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="外部">
+<g transform="translate(128 93) scale(0.94)">
+<ellipse cx="0" cy="0" rx="52" ry="52" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="52" fill="none" stroke="var(--soft)"/>
+<ellipse cx="0" cy="0" rx="26" ry="52" fill="none" stroke="var(--soft)"/>
+<ellipse cx="0" cy="0" rx="40" ry="52" fill="none" stroke="var(--soft)"/>
+<path d="M-52 0H52M-45-25Q0-8 45-25M-45 25Q0 8 45 25" fill="none" stroke="var(--soft)" stroke-width="1"/>
+<path d="M-35-32Q6 26 44-18L-6 39Z" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="-35" cy="-32" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="44" cy="-18" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="-6" cy="39" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<text x="128" y="181" style="font-size:27px;fill:var(--ink);">外部</text>
+</g>
+<path d="M414 93L488 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(488 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="転送規則">
+<g transform="translate(343 93) scale(0.94)">
+<g transform="translate(-47 -26) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 20) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 40) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-32-14C-41 22 17-28 15 5M-22-14C-22 26 40-3 32 25" fill="none" stroke="var(--green)" stroke-width="3"/>
+</g>
+<text x="343" y="181" style="font-size:27px;fill:var(--ink);">転送規則</text>
+</g>
+<path d="M629 93L703 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(703 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="ポート 15001">
+<g transform="translate(558 93) scale(0.94)">
+<g transform="translate(-34 -33) scale(1)">
+<path d="M0 0l-22 -11h90l22 11Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M0 0l-22 -11v81l22 11Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<g transform="skewY(-7)">
+<rect x="0" y="0" width="90" height="81" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="6" y="5" width="78" height="43" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="20" ry="20" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="17" ry="17" fill="var(--face)" stroke="var(--ink)"/>
+<g transform="rotate(-120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(0 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<path d="M45 26l11 -8.4" fill="none" stroke="var(--copper)" stroke-width="2"/>
+<ellipse cx="45" cy="26" rx="2" ry="2" fill="var(--ink)" stroke="var(--ink)"/>
+<path d="M7 61v8M11 61v8M15 61v8M19 61v8M23 61v8M27 61v8M31 61v8M35 61v8M39 61v8M43 61v8M47 61v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="72" cy="64" rx="7" ry="7" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-65 39h15v-22h-15M56 19h12v18H56" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+</g>
+<text x="558" y="181" style="font-size:27px;fill:var(--ink);">ポート 15001</text>
+</g>
+  <g aria-label="ポート 8080">
+<g transform="translate(773 93) scale(0.94)">
+<g transform="translate(-38 -31) scale(0.93)">
+<g transform="translate(0 0) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 20) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 40) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 60) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<g transform="translate(-33 12) scale(0.86)">
+<g transform="translate(0 0) scale(1)">
+<g transform="rotate(0)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(30)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(60)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(90)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(120)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(150)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(180)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(210)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(240)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(270)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(300)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(330)">
+<rect x="-5" y="-38" width="10" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<ellipse cx="0" cy="0" rx="31" ry="31" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="25" ry="25" fill="url(#hatch)" stroke="var(--ink)"/>
+<g transform="rotate(0)">
+<rect x="-3" y="-25" width="6" height="25" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(60)">
+<rect x="-3" y="-25" width="6" height="25" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(120)">
+<rect x="-3" y="-25" width="6" height="25" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(180)">
+<rect x="-3" y="-25" width="6" height="25" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(240)">
+<rect x="-3" y="-25" width="6" height="25" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(300)">
+<rect x="-3" y="-25" width="6" height="25" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+</g>
+<ellipse cx="0" cy="0" rx="11" ry="11" fill="var(--wash)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="5" ry="5" fill="var(--face)" stroke="var(--ink)"/>
+</g>
+</g>
+</g>
+<text x="773" y="181" style="font-size:27px;fill:var(--ink);">ポート 8080</text>
+</g>
+  <path d="M52 280L414 280" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 280L848 280" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 280l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="330" style="font-size:29px;fill:var(--ink);">転送規則によりアプリの手前でプロキシを通る。</text>
+  </g>
+</svg>

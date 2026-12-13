@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
+  <title id="title">The model sees a selected view of a larger history.</title>
+  <desc id="description">Session · Memory · Evidence · Token budget · Context</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+  <g aria-label="Session">
+<g transform="translate(163 93) scale(1.12)">
+<g transform="rotate(-10)">
+<rect x="-45" y="-49" width="84" height="108" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<rect x="-40" y="-53" width="84" height="104" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-35" y="-53" width="79" height="99" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-23 -26h59M-23 -20h53M-23 -14h47M-23 -8h59M-23 -2h53M-23 4h47M-23 10h59M-23 16h53M-23 22h47M-23 28h59M-23 34h53" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<rect x="-23" y="-44" width="55" height="10" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="-46" y="-43" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-30" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-17" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-4" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="9" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="22" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="35" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="163" y="192" style="font-size:27px;fill:var(--ink);">Session</text>
+</g>
+  <g aria-label="Memory">
+<g transform="translate(450 93) scale(1.12)">
+<g transform="translate(-34 -34) scale(1)">
+<path d="M0 0l-22 -11h88l22 11Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M0 0l-22 -11v87l22 11Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<g transform="skewY(-7)">
+<rect x="0" y="0" width="88" height="87" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<g transform="translate(4 4) scale(1)">
+<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+<g transform="translate(4 31) scale(1)">
+<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+<g transform="translate(4 58) scale(1)">
+<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+</g>
+</g>
+</g>
+<text x="450" y="192" style="font-size:27px;fill:var(--ink);">Memory</text>
+</g>
+  <g aria-label="Evidence">
+<g transform="translate(737 93) scale(1.12)">
+<g transform="rotate(-9)">
+<g transform="translate(-6 2) scale(1)">
+<path d="M-39-51H19L39-31V51H-39Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M19-51V-31H39" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-30" y="-40" width="35" height="7" rx="1" fill="var(--green)" stroke="none"/>
+<path d="M-30 -23h60M-30 -17h54M-30 -11h48M-30 -5h60M-30 1h54M-30 7h48M-30 13h60M-30 19h54M-30 25h48M-30 31h60" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+</g>
+</g>
+<g transform="translate(8 3) scale(1)">
+<path d="M-39-51H19L39-31V51H-39Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M19-51V-31H39" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-30" y="-40" width="35" height="7" rx="1" fill="var(--green)" stroke="none"/>
+<path d="M-30 -23h60M-30 -17h54M-30 -11h48M-30 -5h60M-30 1h54M-30 7h48M-30 13h60M-30 19h54M-30 25h48M-30 31h60" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+</g>
+</g>
+<text x="737" y="192" style="font-size:27px;fill:var(--ink);">Evidence</text>
+</g>
+<path d="M163 267L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M163 253L163 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="163" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M450 253L450 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="450" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M737 253L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="737" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M235 267L235 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(235 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M331 387L569 387" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(569 387) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Token budget">
+<g transform="translate(235 387) scale(1.28)">
+<path d="M-36 49H36L7 38V-22H-7V38Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-48-28H48M-48-28l-19 46h38ZM48-28L29 18h38Z" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="0" cy="-28" rx="8" ry="8" fill="var(--wash)" stroke="var(--ink)"/>
+<path d="M-67 18a19 14 0 0 0 38 0ZM29 18a19 14 0 0 0 38 0Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-60" y="6" width="24" height="12" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="37" y="-5" width="22" height="23" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<text x="235" y="496" style="font-size:27px;fill:var(--ink);">Token budget</text>
+</g>
+  <g aria-label="Context">
+<g transform="translate(665 387) scale(1.28)">
+<path d="M-60-30L13-54 62-27-8 0Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-44" y="-43" width="88" height="87" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<g transform="rotate(0)">
+<rect x="-39" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-31" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-23" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-15" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-7" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="1" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="9" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="17" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="25" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="33" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(90)">
+<rect x="-39" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-31" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-23" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-15" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-7" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="1" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="9" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="17" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="25" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="33" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(180)">
+<rect x="-39" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-31" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-23" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-15" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-7" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="1" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="9" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="17" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="25" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="33" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<g transform="rotate(270)">
+<rect x="-39" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-31" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-23" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-15" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-7" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="1" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="9" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="17" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="25" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="33" y="-55" width="5" height="15" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<rect x="-34" y="-34" width="68" height="68" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="-26" y="-26" width="52" height="52" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="-22" y="-22" width="8" height="8" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-22" y="-10" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="-22" y="2" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="-22" y="14" width="8" height="8" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-10" y="-22" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="-10" y="-10" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="-10" y="2" width="8" height="8" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-10" y="14" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="2" y="-22" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="2" y="-10" width="8" height="8" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="2" y="2" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="2" y="14" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="14" y="-22" width="8" height="8" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="14" y="-10" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="14" y="2" width="8" height="8" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="14" y="14" width="8" height="8" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<text x="665" y="496" style="font-size:27px;fill:var(--ink);">Context</text>
+</g>
+  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="624" style="font-size:29px;fill:var(--ink);">The model sees a selected view of a larger history.</text>
+  </g>
+</svg>

@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="368" viewBox="0 0 900 368" role="img" aria-labelledby="title description">
+  <title id="title">ログを受信しても再生が終わるまでは値に反映されない。</title>
+  <desc id="description">WAL · 送信 · 受信 · 再生</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+<path d="M199 93L273 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(273 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="WAL">
+<g transform="translate(128 93) scale(0.94)">
+<g transform="rotate(-10)">
+<rect x="-45" y="-49" width="84" height="108" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<rect x="-40" y="-53" width="84" height="104" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-35" y="-53" width="79" height="99" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-23 -26h59M-23 -20h53M-23 -14h47M-23 -8h59M-23 -2h53M-23 4h47M-23 10h59M-23 16h53M-23 22h47M-23 28h59M-23 34h53" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<rect x="-23" y="-44" width="55" height="10" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="-46" y="-43" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-30" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-17" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-4" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="9" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="22" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="35" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="128" y="181" style="font-size:27px;fill:var(--ink);">WAL</text>
+</g>
+<path d="M414 93L488 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(488 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="送信">
+<g transform="translate(343 93) scale(0.94)">
+<g transform="translate(-47 -26) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 20) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 40) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-32-14C-41 22 17-28 15 5M-22-14C-22 26 40-3 32 25" fill="none" stroke="var(--green)" stroke-width="3"/>
+</g>
+<text x="343" y="181" style="font-size:27px;fill:var(--ink);">送信</text>
+</g>
+<path d="M629 93L703 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(703 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="受信">
+<g transform="translate(558 93) scale(0.94)">
+<rect x="-65" y="-24" width="130" height="49" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-60" y="-19" width="120" height="39" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<g transform="translate(-55 0) scale(1)">
+<rect x="0" y="-14" width="18" height="29" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M3 -9h14M3 -3h8M3 3h2M3 9h14" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<ellipse cx="10" cy="9" rx="2" ry="2" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(-32 0) scale(1)">
+<rect x="0" y="-14" width="18" height="29" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M3 -9h14M3 -3h8M3 3h2M3 9h14" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<ellipse cx="10" cy="9" rx="2" ry="2" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(-9 0) scale(1)">
+<rect x="0" y="-14" width="18" height="29" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M3 -9h14M3 -3h8M3 3h2M3 9h14" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<ellipse cx="10" cy="9" rx="2" ry="2" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(14 0) scale(1)">
+<rect x="0" y="-14" width="18" height="29" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M3 -9h14M3 -3h8M3 3h2M3 9h14" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<ellipse cx="10" cy="9" rx="2" ry="2" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(37 0) scale(1)">
+<rect x="0" y="-14" width="18" height="29" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<path d="M3 -9h14M3 -3h8M3 3h2M3 9h14" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<ellipse cx="10" cy="9" rx="2" ry="2" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<path d="M-44 36H47l-11-6M47 36l-11 6" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M-55-31v-6H55v6" fill="none" stroke="var(--soft)" stroke-width="1.6"/>
+</g>
+<text x="558" y="181" style="font-size:27px;fill:var(--ink);">受信</text>
+</g>
+  <g aria-label="再生">
+<g transform="translate(773 93) scale(0.94)">
+<g transform="translate(0 -39) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 28) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 56) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<ellipse cx="0" cy="0" rx="52" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="41" ry="11" fill="url(#hatch)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="5" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="773" y="181" style="font-size:27px;fill:var(--ink);">再生</text>
+</g>
+  <path d="M52 280L414 280" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 280L848 280" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 280l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="330" style="font-size:29px;fill:var(--ink);">ログを受信しても再生が終わるまでは値に反映されない。</text>
+  </g>
+</svg>

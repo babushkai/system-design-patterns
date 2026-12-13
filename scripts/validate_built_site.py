@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -188,6 +189,12 @@ def main() -> int:
     if retired_logo.exists():
         errors.append("retired visual identity was copied to the built site: logo.svg")
 
+    # The main image must be an illustration from the repository. The
+    # generated technical view is available separately for full detail.
+    illustrations = {
+        "/diagrams/" + hashlib.sha256(path.read_bytes()).hexdigest()[:20] + ".svg"
+        for path in (ROOT / ".vitepress" / "illustrations").glob("*.svg")
+    }
     checked_diagrams: set[Path] = set()
     for source in sorted(ROOT.rglob("*.md")):
         relative = source.relative_to(ROOT).as_posix()
@@ -202,6 +209,10 @@ def main() -> int:
         if expected != len(parser.diagrams):
             errors.append(f"{relative}: expected {expected} static diagrams, found {len(parser.diagrams)}")
         for src in parser.diagrams:
+            if src not in illustrations:
+                errors.append(f"{relative}: missing checked-in illustration for {src}")
+        details = [href for href in parser.hrefs if href.startswith("/diagrams/")]
+        for src in parser.diagrams + details:
             diagram = DIST / src.lstrip("/")
             if not src.endswith(".svg") or not diagram.is_file():
                 errors.append(f"{relative}: missing static SVG {src}")

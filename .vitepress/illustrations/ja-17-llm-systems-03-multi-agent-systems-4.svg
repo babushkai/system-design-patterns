@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
+  <title id="title">反論を検討した上で判断の理由をまとめる。</title>
+  <desc id="description">提案 · 反論 · 判定 · 統合した回答</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+<path d="M331 93L569 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(569 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<g transform="translate(331 93) scale(1)">
+<g transform="rotate(180)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="提案">
+<g transform="translate(235 93) scale(1.28)">
+<g transform="rotate(-9)">
+<g transform="translate(-6 2) scale(1)">
+<path d="M-39-51H19L39-31V51H-39Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M19-51V-31H39" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-30" y="-40" width="35" height="7" rx="1" fill="var(--green)" stroke="none"/>
+<path d="M-30 -23h60M-30 -17h54M-30 -11h48M-30 -5h60M-30 1h54M-30 7h48M-30 13h60M-30 19h54M-30 25h48M-30 31h60" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+</g>
+</g>
+<g transform="translate(8 3) scale(1)">
+<path d="M-39-51H19L39-31V51H-39Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M19-51V-31H39" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-30" y="-40" width="35" height="7" rx="1" fill="var(--green)" stroke="none"/>
+<path d="M-30 -23h60M-30 -17h54M-30 -11h48M-30 -5h60M-30 1h54M-30 7h48M-30 13h60M-30 19h54M-30 25h48M-30 31h60" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+</g>
+</g>
+<text x="235" y="202" style="font-size:27px;fill:var(--ink);">提案</text>
+</g>
+  <g aria-label="反論">
+<g transform="translate(665 93) scale(1.28)">
+<g transform="rotate(-8)">
+<rect x="-57" y="-35" width="114" height="75" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M-57 40L0-10 57 40Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-57-35L0 12 57-35Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="0" cy="8" rx="10" ry="10" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="8" rx="6" ry="6" fill="var(--wash)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="665" y="202" style="font-size:27px;fill:var(--ink);">反論</text>
+</g>
+<path d="M235 267L665 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M235 253L235 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="235" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M665 253L665 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="665" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M235 267L235 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(235 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M331 387L569 387" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(569 387) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="判定">
+<g transform="translate(235 387) scale(1.28)">
+<path d="M-36 49H36L7 38V-22H-7V38Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-48-28H48M-48-28l-19 46h38ZM48-28L29 18h38Z" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="0" cy="-28" rx="8" ry="8" fill="var(--wash)" stroke="var(--ink)"/>
+<path d="M-67 18a19 14 0 0 0 38 0ZM29 18a19 14 0 0 0 38 0Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-60" y="6" width="24" height="12" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="37" y="-5" width="22" height="23" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+<text x="235" y="496" style="font-size:27px;fill:var(--ink);">判定</text>
+</g>
+  <g aria-label="統合した回答">
+<g transform="translate(665 387) scale(1.28)">
+<g transform="rotate(-10)">
+<rect x="-45" y="-49" width="84" height="108" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<rect x="-40" y="-53" width="84" height="104" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-35" y="-53" width="79" height="99" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-23 -26h59M-23 -20h53M-23 -14h47M-23 -8h59M-23 -2h53M-23 4h47M-23 10h59M-23 16h53M-23 22h47M-23 28h59M-23 34h53" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<rect x="-23" y="-44" width="55" height="10" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="-46" y="-43" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-30" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-17" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-4" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="9" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="22" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="35" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="665" y="496" style="font-size:27px;fill:var(--ink);">統合した回答</text>
+</g>
+  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="624" style="font-size:29px;fill:var(--ink);">反論を検討した上で判断の理由をまとめる。</text>
+  </g>
+</svg>

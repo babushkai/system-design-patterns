@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="956" viewBox="0 0 900 956" role="img" aria-labelledby="title description">
+  <title id="title">Search and live delivery follow the committed message.</title>
+  <desc id="description">Client · Authorize · Conversation · Event log · Search · Live delivery</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+<path d="M247 93L366 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(366 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Client">
+<g transform="translate(163 93) scale(1.12)">
+<rect x="-59" y="-51" width="118" height="84" rx="5" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-54" y="-46" width="108" height="66" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="-23" y="33" width="46" height="9" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M-24 42h48l13 7h-74Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="48" cy="26" rx="2" ry="2" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-49 22v8M-45 22v8M-41 22v8M-37 22v8M-33 22v8M-29 22v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<rect x="-54" y="-46" width="108" height="11" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="-48" cy="-41" rx="1.8" ry="1.8" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="-41" cy="-41" rx="1.8" ry="1.8" fill="var(--ink)" stroke="var(--ink)"/>
+<ellipse cx="-34" cy="-41" rx="1.8" ry="1.8" fill="var(--ink)" stroke="var(--ink)"/>
+<rect x="-46" y="-29" width="26" height="41" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M-13 -25h60M-13 -19h54M-13 -13h48M-13 -7h60M-13 -1h54M-13 5h48M-13 11h60" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+</g>
+<text x="163" y="192" style="font-size:27px;fill:var(--ink);">Client</text>
+</g>
+<path d="M534 93L653 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(653 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Authorize">
+<g transform="translate(450 93) scale(1.12)">
+<path d="M-24-7v-17a24 24 0 1 1 48 0v17" fill="none" stroke="var(--ink)" stroke-width="13"/>
+<path d="M-24-7v-17a24 24 0 1 1 48 0v17" fill="none" stroke="var(--shade)" stroke-width="9"/>
+<rect x="-42" y="-11" width="84" height="63" rx="7" fill="url(#hatch)" stroke="var(--ink)"/>
+<rect x="-37" y="-6" width="74" height="52" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="15" rx="9" ry="9" fill="var(--ink)" stroke="var(--ink)"/>
+<path d="M0 17v18" fill="none" stroke="var(--ink)" stroke-width="6"/>
+<ellipse cx="-30" cy="1" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M-31 2l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="30" cy="38" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M29 39l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+<text x="450" y="192" style="font-size:27px;fill:var(--ink);">Authorize</text>
+</g>
+  <g aria-label="Conversation">
+<g transform="translate(737 93) scale(1.12)">
+<g transform="translate(0 -39) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 28) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 56) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<ellipse cx="0" cy="0" rx="52" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="41" ry="11" fill="url(#hatch)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="5" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="737" y="192" style="font-size:27px;fill:var(--ink);">Conversation</text>
+</g>
+<path d="M450 267L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M737 253L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="737" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M450 267L450 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(450 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Event log">
+<g transform="translate(450 387) scale(1.38)">
+<g transform="rotate(-10)">
+<rect x="-45" y="-49" width="84" height="108" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<rect x="-40" y="-53" width="84" height="104" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-35" y="-53" width="79" height="99" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-23 -26h59M-23 -20h53M-23 -14h47M-23 -8h59M-23 -2h53M-23 4h47M-23 10h59M-23 16h53M-23 22h47M-23 28h59M-23 34h53" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<rect x="-23" y="-44" width="55" height="10" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="-46" y="-43" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-30" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-17" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="-4" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="9" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="22" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+<rect x="-46" y="35" width="15" height="4" rx="1" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="450" y="502" style="font-size:27px;fill:var(--ink);">Event log</text>
+</g>
+<path d="M235 561L665 561" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M450 547L450 561" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="450" cy="561" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M235 561L235 589" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(235 589) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M665 561L665 589" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(665 589) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Search">
+<g transform="translate(235 681) scale(1.28)">
+<g transform="translate(-15 0) scale(1)">
+<path d="M-39-51H19L39-31V51H-39Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M19-51V-31H39" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x="-30" y="-40" width="35" height="7" rx="1" fill="var(--green)" stroke="none"/>
+<path d="M-30 -23h60M-30 -17h54M-30 -11h48M-30 -5h60M-30 1h54M-30 7h48M-30 13h60M-30 19h54M-30 25h48M-30 31h60" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+</g>
+<g transform="translate(15 -3) scale(1)">
+<ellipse cx="0" cy="0" rx="26" ry="26" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="23" ry="23" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-14 -10h31M-14 -4h25M-14 2h19M-14 8h31M-14 14h25" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+<path d="M17 19l21 24" fill="none" stroke="var(--ink)" stroke-width="9"/>
+<path d="M17 19l21 24" fill="none" stroke="var(--copper)" stroke-width="4"/>
+</g>
+</g>
+<text x="235" y="790" style="font-size:27px;fill:var(--ink);">Search</text>
+</g>
+  <g aria-label="Live delivery">
+<g transform="translate(665 681) scale(1.28)">
+<g transform="translate(-47 -26) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 20) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<g transform="translate(0 40) scale(1)">
+<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-32-14C-41 22 17-28 15 5M-22-14C-22 26 40-3 32 25" fill="none" stroke="var(--green)" stroke-width="3"/>
+</g>
+<text x="665" y="790" style="font-size:27px;fill:var(--ink);">Live delivery</text>
+</g>
+  <path d="M52 868L414 868" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 868L848 868" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 868l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="918" style="font-size:29px;fill:var(--ink);">Search and live delivery follow the committed message.</text>
+  </g>
+</svg>

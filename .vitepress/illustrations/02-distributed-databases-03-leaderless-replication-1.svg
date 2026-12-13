@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
+  <title id="title">With W = 2 the client can succeed before C replies.</title>
+  <desc id="description">Coordinator, put(k, value) · Replica A, durable · Replica B, durable · Replica C, pending</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    <g id="drive">
+      <rect width="22" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+      <path d="M3 3H19V9H3Z M6 4V8M9 4V8M12 4V8M15 4V8" class="fine"/>
+      <path d="M3 11H9" stroke="var(--green)" stroke-width="1.5"/>
+    </g>
+    <g id="host">
+      <rect width="144" height="25" rx="1" class="metal"/>
+      <path d="M3 3H141M3 22H141" class="fine"/>
+      <use xlink:href="#drive" x="6" y="6"/>
+      <use xlink:href="#drive" x="31" y="6"/>
+      <use xlink:href="#drive" x="56" y="6"/>
+      <use xlink:href="#drive" x="81" y="6"/>
+      <rect x="110" y="6" width="19" height="13" fill="url(#grille)"/>
+      <circle cx="136" cy="12" r="3" fill="var(--green)"/>
+    </g>
+    <g id="port">
+      <path d="M0 0H10V7H7V9H3V7H0Z" fill="var(--ink)"/>
+      <path d="M2 2H8" stroke="var(--paper)" stroke-width="1.5"/>
+    </g>
+    <g id="bank">
+      <use xlink:href="#port"/>
+      <use xlink:href="#port" x="13"/>
+      <use xlink:href="#port" x="26"/>
+      <use xlink:href="#port" x="39"/>
+    </g>
+    <g id="rack">
+      <!-- The base, side and lid share the same two receding axes. -->
+      <path d="M-82 194L109 152L190 199L-1 242Z" fill="url(#hatch)" opacity=".6" transform="translate(-9 9)"/>
+      <path d="M-76 186L108 145L177 185V196L-7 237L-76 197Z" class="metal"/>
+      <path d="M-76 186L-7 226L177 185M-7 226V237" class="fine"/>
+      <path d="M-60-34L0 0V214L-60 180Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="2"/>
+      <g transform="matrix(1 .5667 0 1 -60 -34)">
+        <rect width="60" height="214" fill="url(#hatch)"/>
+        <rect x="6" y="9" width="48" height="195" class="metal"/>
+        <rect x="9" y="12" width="42" height="189" fill="url(#hatch)"/>
+        <rect x="14" y="24" width="32" height="38" fill="url(#vents)"/>
+        <rect x="14" y="151" width="32" height="38" fill="url(#vents)"/>
+        <path d="M3 5V209M57 5V209" class="fine"/>
+      </g>
+      <path d="M-60-34L100-69L160-35L0 0Z" class="metal"/>
+      <path d="M-46-33L99-64L146-37L1-6Z" fill="url(#hatch)" stroke="var(--soft)"/>
+      <path d="M-18-33L80-54L110-37L12-16Z" class="metal"/>
+      <path d="M-7-33L79-51M0-29L86-47M7-25L93-43M14-21L100-39" class="fine"/>
+      <g transform="matrix(1 -.21875 0 1 0 0)">
+        <rect width="160" height="214" class="metal"/>
+        <rect x="4" y="5" width="152" height="204" fill="var(--shade)" stroke="var(--ink)"/>
+        <rect x="8" y="9" width="144" height="23" class="metal"/>
+        <use xlink:href="#bank" x="14" y="16"/>
+        <use xlink:href="#bank" x="69" y="16"/>
+        <path d="M125 14H146V27H125Z" fill="url(#grille)"/>
+        <path d="M22 23C19 52 108 27 109 52M36 23C32 50 131 26 132 51" fill="none" stroke="var(--green)" stroke-width="2.2"/>
+        <use xlink:href="#host" x="8" y="45"/>
+        <use xlink:href="#host" x="8" y="72"/>
+        <use xlink:href="#host" x="8" y="99"/>
+        <use xlink:href="#host" x="8" y="126"/>
+        <use xlink:href="#host" x="8" y="153"/>
+        <rect x="8" y="180" width="144" height="24" fill="url(#vents)" stroke="var(--ink)"/>
+        <rect x="8" y="126" width="144" height="25" fill="var(--wash)" stroke="var(--copper)" stroke-width="2.5"/>
+        <path d="M15 132H104V145H15Z" fill="url(#grille)"/>
+        <circle cx="126" cy="138" r="7" fill="var(--copper)"/>
+        <circle cx="126" cy="138" r="3" fill="var(--face)"/>
+      </g>
+    </g>
+  </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+  <g aria-label="Coordinator">
+<g transform="translate(450 93) scale(1.38)">
+<g transform="translate(-34 -33) scale(1)">
+<path d="M0 0l-22 -11h90l22 11Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M0 0l-22 -11v81l22 11Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<g transform="skewY(-7)">
+<rect x="0" y="0" width="90" height="81" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="6" y="5" width="78" height="43" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="20" ry="20" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="17" ry="17" fill="var(--face)" stroke="var(--ink)"/>
+<g transform="rotate(-120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(0 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<path d="M45 26l11 -8.4" fill="none" stroke="var(--copper)" stroke-width="2"/>
+<ellipse cx="45" cy="26" rx="2" ry="2" fill="var(--ink)" stroke="var(--ink)"/>
+<path d="M7 61v8M11 61v8M15 61v8M19 61v8M23 61v8M27 61v8M31 61v8M35 61v8M39 61v8M43 61v8M47 61v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="72" cy="64" rx="7" ry="7" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-65 39h15v-22h-15M56 19h12v18H56" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+</g>
+<text x="450" y="208" style="font-size:27px;fill:var(--ink);">Coordinator</text>
+<text x="450" y="236" style="font-size:22px;fill:var(--soft);font-style:italic">put(k, value)</text>
+</g>
+<path d="M163 267L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M450 253L450 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="450" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M163 267L163 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(163 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M450 267L450 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(450 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M737 267L737 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(737 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Replica A">
+<g transform="translate(163 387) scale(1.12)">
+<use xlink:href="#rack" transform="translate(-20 -29) scale(.40)"/>
+</g>
+<text x="163" y="486" style="font-size:27px;fill:var(--ink);">Replica A</text>
+<text x="163" y="514" style="font-size:22px;fill:var(--soft);font-style:italic">durable</text>
+</g>
+  <g aria-label="Replica B">
+<g transform="translate(450 387) scale(1.12)">
+<use xlink:href="#rack" transform="translate(-20 -29) scale(.40)"/>
+</g>
+<text x="450" y="486" style="font-size:27px;fill:var(--ink);">Replica B</text>
+<text x="450" y="514" style="font-size:22px;fill:var(--soft);font-style:italic">durable</text>
+</g>
+  <g aria-label="Replica C">
+<g transform="translate(737 387) scale(1.12)">
+<use xlink:href="#rack" transform="translate(-20 -29) scale(.40)"/>
+</g>
+<text x="737" y="486" style="font-size:27px;fill:var(--ink);">Replica C</text>
+<text x="737" y="514" style="font-size:22px;fill:var(--soft);font-style:italic">pending</text>
+</g>
+  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="624" style="font-size:29px;fill:var(--ink);">With W = 2 the client can succeed before C replies.</text>
+  </g>
+</svg>

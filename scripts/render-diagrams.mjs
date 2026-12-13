@@ -3,7 +3,7 @@
 // Mermaid sources or the embedded theme so new asset URLs are generated.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
-import { diagramId, illustration, modules, styles, theme } from './diagram-id.mjs'
+import { diagramId, illustration, plateFor, modules, styles, theme } from './diagram-id.mjs'
 
 const output = 'public/diagrams'
 mkdirSync(output, { recursive: true })
@@ -23,7 +23,15 @@ for (const prefix of ['', 'ja/']) {
       const source = match[2].trim()
       const id = diagramId(source)
       const path = `${output}/${id}.svg`
-      if (file === '04-caching/01-cache-strategies.md' && !cacheDiagram) cacheDiagram = path
+      const plate = plateFor(source)
+      if (plate) {
+        const { name, id } = plate
+        const asset = id + '.svg'
+        const target = output + '/' + asset
+        stale.delete(asset)
+        if (!existsSync(target)) copyFileSync('.vitepress/illustrations/' + name + '.svg', target)
+        if (name === 'cache-tiers') cacheDiagram = target
+      }
       stale.delete(id + '.svg')
       if (existsSync(path)) continue
       const svg = illustration(source)

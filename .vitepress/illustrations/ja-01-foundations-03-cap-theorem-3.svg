@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
+  <title id="title">PACELC は分断時と平常時を分けて考える。</title>
+  <desc id="description">Cassandra · DynamoDB · Redis · MongoDB majority · Spanner · CockroachDB · etcd · ZooKeeper</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+<rect x="94" y="71" width="390" height="390" rx="1" fill="var(--face)" stroke="var(--line)"/>
+<rect x="94" y="71" width="195" height="195" rx="1" fill="var(--wash)" stroke="var(--line)"/>
+<rect x="289" y="266" width="195" height="195" rx="1" fill="var(--shade)" stroke="var(--line)"/>
+<path d="M94 266L484 266" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M289 71L289 461" fill="none" stroke="var(--green)" stroke-width="2"/>
+<text x="130" y="496" style="font-size:22px;fill:var(--ink);">可用性</text>
+<text x="443" y="496" style="font-size:22px;fill:var(--ink);">整合性</text>
+<text x="151" y="50" style="font-size:22px;fill:var(--ink);">低遅延</text>
+<text x="151" y="544" style="font-size:22px;fill:var(--ink);">整合性</text>
+<path d="M73 80V458" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(73 80) scale(1)">
+<g transform="rotate(-90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M97 513H480" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(480 513) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<text x="191" y="249" style="font-size:19px;fill:var(--soft);">PA / EL</text>
+<text x="386" y="249" style="font-size:19px;fill:var(--soft);">PC / EL</text>
+<text x="191" y="445" style="font-size:19px;fill:var(--soft);">PA / EC</text>
+<text x="386" y="445" style="font-size:19px;fill:var(--soft);">PC / EC</text>
+<ellipse cx="191.5" cy="168.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="191.5" y="174.5" style="font-size:17px;fill:var(--copper);">1</text>
+<text x="544" y="73" style="font-size:20px;fill:var(--copper);">1</text>
+<text x="713" y="73" style="font-size:23px;fill:var(--ink);">Cassandra</text>
+<ellipse cx="191.5" cy="207.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="191.5" y="213.5" style="font-size:17px;fill:var(--copper);">2</text>
+<text x="544" y="118" style="font-size:20px;fill:var(--copper);">2</text>
+<text x="713" y="118" style="font-size:23px;fill:var(--ink);">DynamoDB</text>
+<ellipse cx="191.5" cy="129.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="191.5" y="135.5" style="font-size:17px;fill:var(--copper);">3</text>
+<text x="544" y="163" style="font-size:20px;fill:var(--copper);">3</text>
+<text x="713" y="163" style="font-size:23px;fill:var(--ink);">Redis</text>
+<ellipse cx="191.5" cy="324.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="191.5" y="330.5" style="font-size:17px;fill:var(--copper);">4</text>
+<text x="544" y="208" style="font-size:20px;fill:var(--copper);">4</text>
+<text x="713" y="208" style="font-size:23px;fill:var(--ink);">MongoDB majority</text>
+<ellipse cx="386.5" cy="324.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="386.5" y="330.5" style="font-size:17px;fill:var(--copper);">5</text>
+<text x="544" y="253" style="font-size:20px;fill:var(--copper);">5</text>
+<text x="713" y="253" style="font-size:23px;fill:var(--ink);">Spanner</text>
+<ellipse cx="386.5" cy="363.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="386.5" y="369.5" style="font-size:17px;fill:var(--copper);">6</text>
+<text x="544" y="298" style="font-size:20px;fill:var(--copper);">6</text>
+<text x="713" y="298" style="font-size:23px;fill:var(--ink);">CockroachDB</text>
+<ellipse cx="386.5" cy="402.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="386.5" y="408.5" style="font-size:17px;fill:var(--copper);">7</text>
+<text x="544" y="343" style="font-size:20px;fill:var(--copper);">7</text>
+<text x="713" y="343" style="font-size:23px;fill:var(--ink);">etcd</text>
+<ellipse cx="386.5" cy="422" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
+<text x="386.5" y="428" style="font-size:17px;fill:var(--copper);">8</text>
+<text x="544" y="388" style="font-size:20px;fill:var(--copper);">8</text>
+<text x="713" y="388" style="font-size:23px;fill:var(--ink);">ZooKeeper</text>
+  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="624" style="font-size:29px;fill:var(--ink);">PACELC は分断時と平常時を分けて考える。</text>
+  </g>
+</svg>

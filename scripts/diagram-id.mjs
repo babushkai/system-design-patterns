@@ -35,3 +35,20 @@ export function diagramId(source) {
   else hash.update(version).update(JSON.stringify(theme)).update(styles).update(source.trim())
   return hash.digest('hex').slice(0, 20)
 }
+
+// Look up the editorial drawing by source, independent of the technical
+// renderer's theme and version. Identical diagrams share one drawing.
+const plates = JSON.parse(read('illustrations/index.json'))
+function plateName(source) {
+  const key = createHash('sha256').update(source.trim()).digest('hex').slice(0, 20)
+  return plates[key]
+}
+
+export function plateFor(source) {
+  const name = plateName(source)
+  if (!name) return
+  const svg = read('illustrations/' + name + '.svg')
+  const id = createHash('sha256').update(svg).digest('hex').slice(0, 20)
+  const title = svg.match(/<title[^>]*>([^<]+)<\/title>/)?.[1]
+  return { id, name, title }
+}

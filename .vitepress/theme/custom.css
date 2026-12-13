@@ -1003,6 +1003,13 @@ body {
   margin-inline: auto;
 }
 
+.vp-doc a.diagram-detail {
+  display: block;
+  width: fit-content;
+  margin: -0.45rem 0 1.5rem auto;
+  font: 500 0.8rem/1.5 var(--sdp-font-ui);
+}
+
 .sdp-figure {
   max-width: none;
   max-height: none;

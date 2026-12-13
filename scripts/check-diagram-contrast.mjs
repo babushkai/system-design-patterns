@@ -66,21 +66,24 @@ const browser = await chromium.launch(process.env.CHROME_PATH
   ? { executablePath: process.env.CHROME_PATH }
   : { channel: 'chrome' })
 try {
-  const page = await browser.newPage({ colorScheme: 'dark' })
-  await page.route('**/*', route => route.abort())
-  let count = 0
-  for (let i = 0; i < files.length; i += 12) {
-    const results = await Promise.all(files.slice(i, i + 12).map(name =>
-      page.evaluate(inspect, { name, source: readFileSync(new URL(name, folder), 'utf8') })))
-    for (const result of results) {
-      count += result.count
-      if (result.issues.length) {
-        console.error(result.issues.join('\n'))
-        process.exitCode = 1
+  for (const colorScheme of ['light', 'dark']) {
+    const page = await browser.newPage({ colorScheme })
+    await page.route('**/*', route => route.abort())
+    let count = 0
+    for (let i = 0; i < files.length; i += 12) {
+      const results = await Promise.all(files.slice(i, i + 12).map(name =>
+        page.evaluate(inspect, { name, source: readFileSync(new URL(name, folder), 'utf8') })))
+      for (const result of results) {
+        count += result.count
+        if (result.issues.length) {
+          console.error(result.issues.join('\n'))
+          process.exitCode = 1
+        }
       }
     }
+    console.log(`Checked ${count} labels on ${files.length} ${colorScheme} diagrams`)
+    await page.close()
   }
-  console.log(`Checked ${count} labels on ${files.length} dark diagrams`)
 } finally {
   await browser.close()
 }

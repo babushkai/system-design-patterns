@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
+  <title id="title">受信者ごとに異なる情報が届くと合意が難しくなる。</title>
+  <desc id="description">送信者 · 受信者 1, 指示 A · 受信者 2, 矛盾する報告</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+  <g aria-label="送信者">
+<g transform="translate(450 93) scale(1.38)">
+<ellipse cx="0" cy="-26" rx="22" ry="22" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M-54 46q0-52 54-45 54-7 54 45Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-24 2L0 46 24 2 0 14Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M0 14v32" fill="none" stroke="var(--copper)" stroke-width="4"/>
+</g>
+<text x="450" y="208" style="font-size:27px;fill:var(--ink);">送信者</text>
+</g>
+<path d="M235 267L665 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M450 253L450 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="450" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M235 267L235 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(235 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M665 267L665 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(665 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="受信者 1">
+<g transform="translate(235 387) scale(1.28)">
+<g transform="rotate(-8)">
+<rect x="-57" y="-35" width="114" height="75" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M-57 40L0-10 57 40Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-57-35L0 12 57-35Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="0" cy="8" rx="10" ry="10" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="8" rx="6" ry="6" fill="var(--wash)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="235" y="496" style="font-size:27px;fill:var(--ink);">受信者 1</text>
+<text x="235" y="524" style="font-size:22px;fill:var(--soft);font-style:italic">指示 A</text>
+</g>
+  <g aria-label="受信者 2">
+<g transform="translate(665 387) scale(1.28)">
+<g transform="rotate(-8)">
+<rect x="-57" y="-35" width="114" height="75" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M-57 40L0-10 57 40Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-57-35L0 12 57-35Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="0" cy="8" rx="10" ry="10" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="8" rx="6" ry="6" fill="var(--wash)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="665" y="496" style="font-size:27px;fill:var(--ink);">受信者 2</text>
+<text x="665" y="524" style="font-size:22px;fill:var(--soft);font-style:italic">矛盾する報告</text>
+</g>
+  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="624" style="font-size:29px;fill:var(--ink);">受信者ごとに異なる情報が届くと合意が難しくなる。</text>
+  </g>
+</svg>

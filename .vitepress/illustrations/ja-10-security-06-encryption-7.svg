@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="956" viewBox="0 0 900 956" role="img" aria-labelledby="title description">
+  <title id="title">一つの鍵暗号化鍵で複数のデータ鍵を保護する。</title>
+  <desc id="description">KEK · DEK 1 · DEK 2 · DEK 3 · 顧客 A · 顧客 B · 顧客 C</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+  <g aria-label="KEK">
+<g transform="translate(450 93) scale(1.38)">
+<path d="M-24-7v-17a24 24 0 1 1 48 0v17" fill="none" stroke="var(--ink)" stroke-width="13"/>
+<path d="M-24-7v-17a24 24 0 1 1 48 0v17" fill="none" stroke="var(--shade)" stroke-width="9"/>
+<rect x="-42" y="-11" width="84" height="63" rx="7" fill="url(#hatch)" stroke="var(--ink)"/>
+<rect x="-37" y="-6" width="74" height="52" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="15" rx="9" ry="9" fill="var(--ink)" stroke="var(--ink)"/>
+<path d="M0 17v18" fill="none" stroke="var(--ink)" stroke-width="6"/>
+<ellipse cx="-30" cy="1" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M-31 2l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="30" cy="38" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M29 39l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+<text x="450" y="208" style="font-size:27px;fill:var(--ink);">KEK</text>
+</g>
+<path d="M163 267L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M450 253L450 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="450" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M163 267L163 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(163 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M450 267L450 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(450 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M737 267L737 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(737 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="DEK 1">
+<g transform="translate(163 387) scale(1.12)">
+<g transform="rotate(-32)">
+<ellipse cx="-32" cy="0" rx="28" ry="28" fill="var(--wash)" stroke="var(--ink)"/>
+<ellipse cx="-34" cy="0" rx="15" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-6-6H62V17H52V8H43V21H32V6H-6Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M2-2H56" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+</g>
+</g>
+<text x="163" y="486" style="font-size:27px;fill:var(--ink);">DEK 1</text>
+</g>
+  <g aria-label="DEK 2">
+<g transform="translate(450 387) scale(1.12)">
+<g transform="rotate(-32)">
+<ellipse cx="-32" cy="0" rx="28" ry="28" fill="var(--wash)" stroke="var(--ink)"/>
+<ellipse cx="-34" cy="0" rx="15" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-6-6H62V17H52V8H43V21H32V6H-6Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M2-2H56" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+</g>
+</g>
+<text x="450" y="486" style="font-size:27px;fill:var(--ink);">DEK 2</text>
+</g>
+  <g aria-label="DEK 3">
+<g transform="translate(737 387) scale(1.12)">
+<g transform="rotate(-32)">
+<ellipse cx="-32" cy="0" rx="28" ry="28" fill="var(--wash)" stroke="var(--ink)"/>
+<ellipse cx="-34" cy="0" rx="15" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M-6-6H62V17H52V8H43V21H32V6H-6Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M2-2H56" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+</g>
+</g>
+<text x="737" y="486" style="font-size:27px;fill:var(--ink);">DEK 3</text>
+</g>
+<path d="M163 552L163 589" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(163 589) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M450 552L450 589" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(450 589) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M737 552L737 589" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(737 589) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="顧客 A">
+<g transform="translate(163 681) scale(1.12)">
+<g transform="translate(0 -39) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 28) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 56) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<ellipse cx="0" cy="0" rx="52" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="41" ry="11" fill="url(#hatch)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="5" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="163" y="780" style="font-size:27px;fill:var(--ink);">顧客 A</text>
+</g>
+  <g aria-label="顧客 B">
+<g transform="translate(450 681) scale(1.12)">
+<g transform="translate(0 -39) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 28) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 56) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<ellipse cx="0" cy="0" rx="52" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="41" ry="11" fill="url(#hatch)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="5" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="450" y="780" style="font-size:27px;fill:var(--ink);">顧客 B</text>
+</g>
+  <g aria-label="顧客 C">
+<g transform="translate(737 681) scale(1.12)">
+<g transform="translate(0 -39) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 28) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 56) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<ellipse cx="0" cy="0" rx="52" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="41" ry="11" fill="url(#hatch)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="5" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="737" y="780" style="font-size:27px;fill:var(--ink);">顧客 C</text>
+</g>
+  <path d="M52 868L414 868" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 868L848 868" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 868l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="918" style="font-size:29px;fill:var(--ink);">一つの鍵暗号化鍵で複数のデータ鍵を保護する。</text>
+  </g>
+</svg>

@@ -1,0 +1,310 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="956" viewBox="0 0 900 956" role="img" aria-labelledby="title description">
+  <title id="title">Traffic routing and write authority can change independently.</title>
+  <desc id="description">Global routing · Region A, edge service · Region B, edge service · Writer, authority · Replica, local view</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+  <g aria-label="Global routing">
+<g transform="translate(450 93) scale(1.38)">
+<ellipse cx="0" cy="0" rx="52" ry="52" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="52" fill="none" stroke="var(--soft)"/>
+<ellipse cx="0" cy="0" rx="26" ry="52" fill="none" stroke="var(--soft)"/>
+<ellipse cx="0" cy="0" rx="40" ry="52" fill="none" stroke="var(--soft)"/>
+<path d="M-52 0H52M-45-25Q0-8 45-25M-45 25Q0 8 45 25" fill="none" stroke="var(--soft)" stroke-width="1"/>
+<path d="M-35-32Q6 26 44-18L-6 39Z" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="-35" cy="-32" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="44" cy="-18" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="-6" cy="39" rx="5" ry="5" fill="var(--copper)" stroke="var(--ink)"/>
+</g>
+<text x="450" y="208" style="font-size:27px;fill:var(--ink);">Global routing</text>
+</g>
+<path d="M235 267L665 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<path d="M450 253L450 267" fill="none" stroke="var(--green)" stroke-width="2"/>
+<ellipse cx="450" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
+<path d="M235 267L235 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(235 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M665 267L665 295" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(665 295) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Region A">
+<g transform="translate(235 387) scale(1.28)">
+<g transform="translate(-34 -33) scale(1)">
+<path d="M0 0l-22 -11h90l22 11Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M0 0l-22 -11v81l22 11Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<g transform="skewY(-7)">
+<rect x="0" y="0" width="90" height="81" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="6" y="5" width="78" height="43" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="20" ry="20" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="17" ry="17" fill="var(--face)" stroke="var(--ink)"/>
+<g transform="rotate(-120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(0 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<path d="M45 26l11 -8.4" fill="none" stroke="var(--copper)" stroke-width="2"/>
+<ellipse cx="45" cy="26" rx="2" ry="2" fill="var(--ink)" stroke="var(--ink)"/>
+<path d="M7 61v8M11 61v8M15 61v8M19 61v8M23 61v8M27 61v8M31 61v8M35 61v8M39 61v8M43 61v8M47 61v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="72" cy="64" rx="7" ry="7" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-65 39h15v-22h-15M56 19h12v18H56" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+</g>
+<text x="235" y="496" style="font-size:27px;fill:var(--ink);">Region A</text>
+<text x="235" y="524" style="font-size:22px;fill:var(--soft);font-style:italic">edge service</text>
+</g>
+  <g aria-label="Region B">
+<g transform="translate(665 387) scale(1.28)">
+<g transform="translate(-34 -33) scale(1)">
+<path d="M0 0l-22 -11h90l22 11Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M0 0l-22 -11v81l22 11Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<g transform="skewY(-7)">
+<rect x="0" y="0" width="90" height="81" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="6" y="5" width="78" height="43" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="20" ry="20" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="45" cy="26" rx="17" ry="17" fill="var(--face)" stroke="var(--ink)"/>
+<g transform="rotate(-120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(-12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(0 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(12 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(24 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(36 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(48 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(60 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(72 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(84 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(96 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(108 45 26)">
+<path d="M45 10v2" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<g transform="rotate(120 45 26)">
+<path d="M45 10v5" fill="none" stroke="var(--ink)" stroke-width="1"/>
+</g>
+<path d="M45 26l11 -8.4" fill="none" stroke="var(--copper)" stroke-width="2"/>
+<ellipse cx="45" cy="26" rx="2" ry="2" fill="var(--ink)" stroke="var(--ink)"/>
+<path d="M7 61v8M11 61v8M15 61v8M19 61v8M23 61v8M27 61v8M31 61v8M35 61v8M39 61v8M43 61v8M47 61v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<ellipse cx="72" cy="64" rx="7" ry="7" fill="var(--green)" stroke="var(--ink)"/>
+</g>
+</g>
+<path d="M-65 39h15v-22h-15M56 19h12v18H56" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+</g>
+<text x="665" y="496" style="font-size:27px;fill:var(--ink);">Region B</text>
+<text x="665" y="524" style="font-size:22px;fill:var(--soft);font-style:italic">edge service</text>
+</g>
+<path d="M235 552L235 589" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(235 589) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M665 552L665 589" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(665 589) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="Writer">
+<g transform="translate(235 681) scale(1.28)">
+<g transform="translate(0 -39) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 28) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 56) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<ellipse cx="0" cy="0" rx="52" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="41" ry="11" fill="url(#hatch)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="5" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="235" y="790" style="font-size:27px;fill:var(--ink);">Writer</text>
+<text x="235" y="818" style="font-size:22px;fill:var(--soft);font-style:italic">authority</text>
+</g>
+  <g aria-label="Replica">
+<g transform="translate(665 681) scale(1.28)">
+<g transform="translate(0 -39) scale(1)">
+<g transform="translate(0 0) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 28) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<g transform="translate(0 56) scale(1)">
+<path d="M-52 0a52 15 0 0 0 104 0v23a52 15 0 0 1-104 0Z" fill="var(--face)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M-51 1q8 8 28 12v22q-24-5-28-12Z" fill="url(#hatch)" stroke="none" stroke-width="1.6"/>
+<ellipse cx="36" cy="21" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-12 21H17M-12 25H8" fill="none" stroke="var(--soft)" stroke-width="1"/>
+</g>
+<ellipse cx="0" cy="0" rx="52" ry="15" fill="var(--face)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="41" ry="11" fill="url(#hatch)" stroke="var(--ink)"/>
+<ellipse cx="0" cy="0" rx="12" ry="5" fill="var(--shade)" stroke="var(--ink)"/>
+</g>
+</g>
+<text x="665" y="790" style="font-size:27px;fill:var(--ink);">Replica</text>
+<text x="665" y="818" style="font-size:22px;fill:var(--soft);font-style:italic">local view</text>
+</g>
+  <path d="M52 868L414 868" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 868L848 868" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 868l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="918" style="font-size:28px;fill:var(--ink);">Traffic routing and write authority can change independently.</text>
+  </g>
+</svg>

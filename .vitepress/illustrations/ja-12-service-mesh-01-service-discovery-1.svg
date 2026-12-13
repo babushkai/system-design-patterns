@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="368" viewBox="0 0 900 368" role="img" aria-labelledby="title description">
+  <title id="title">提供側が登録し、利用側が接続先を探す。</title>
+  <desc id="description">提供側 · サービス台帳 · 利用側</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
+      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
+        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
+      }
+    }
+    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
+    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
+    .accent { fill:var(--copper) }
+    .wire { fill:none; stroke:var(--green); stroke-width:2 }
+    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
+    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
+    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
+    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
+  </style>
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
+    </pattern>
+    <g id="drive">
+      <rect width="22" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+      <path d="M3 3H19V9H3Z M6 4V8M9 4V8M12 4V8M15 4V8" class="fine"/>
+      <path d="M3 11H9" stroke="var(--green)" stroke-width="1.5"/>
+    </g>
+    <g id="host">
+      <rect width="144" height="25" rx="1" class="metal"/>
+      <path d="M3 3H141M3 22H141" class="fine"/>
+      <use xlink:href="#drive" x="6" y="6"/>
+      <use xlink:href="#drive" x="31" y="6"/>
+      <use xlink:href="#drive" x="56" y="6"/>
+      <use xlink:href="#drive" x="81" y="6"/>
+      <rect x="110" y="6" width="19" height="13" fill="url(#grille)"/>
+      <circle cx="136" cy="12" r="3" fill="var(--green)"/>
+    </g>
+    <g id="port">
+      <path d="M0 0H10V7H7V9H3V7H0Z" fill="var(--ink)"/>
+      <path d="M2 2H8" stroke="var(--paper)" stroke-width="1.5"/>
+    </g>
+    <g id="bank">
+      <use xlink:href="#port"/>
+      <use xlink:href="#port" x="13"/>
+      <use xlink:href="#port" x="26"/>
+      <use xlink:href="#port" x="39"/>
+    </g>
+    <g id="rack">
+      <!-- The base, side and lid share the same two receding axes. -->
+      <path d="M-82 194L109 152L190 199L-1 242Z" fill="url(#hatch)" opacity=".6" transform="translate(-9 9)"/>
+      <path d="M-76 186L108 145L177 185V196L-7 237L-76 197Z" class="metal"/>
+      <path d="M-76 186L-7 226L177 185M-7 226V237" class="fine"/>
+      <path d="M-60-34L0 0V214L-60 180Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="2"/>
+      <g transform="matrix(1 .5667 0 1 -60 -34)">
+        <rect width="60" height="214" fill="url(#hatch)"/>
+        <rect x="6" y="9" width="48" height="195" class="metal"/>
+        <rect x="9" y="12" width="42" height="189" fill="url(#hatch)"/>
+        <rect x="14" y="24" width="32" height="38" fill="url(#vents)"/>
+        <rect x="14" y="151" width="32" height="38" fill="url(#vents)"/>
+        <path d="M3 5V209M57 5V209" class="fine"/>
+      </g>
+      <path d="M-60-34L100-69L160-35L0 0Z" class="metal"/>
+      <path d="M-46-33L99-64L146-37L1-6Z" fill="url(#hatch)" stroke="var(--soft)"/>
+      <path d="M-18-33L80-54L110-37L12-16Z" class="metal"/>
+      <path d="M-7-33L79-51M0-29L86-47M7-25L93-43M14-21L100-39" class="fine"/>
+      <g transform="matrix(1 -.21875 0 1 0 0)">
+        <rect width="160" height="214" class="metal"/>
+        <rect x="4" y="5" width="152" height="204" fill="var(--shade)" stroke="var(--ink)"/>
+        <rect x="8" y="9" width="144" height="23" class="metal"/>
+        <use xlink:href="#bank" x="14" y="16"/>
+        <use xlink:href="#bank" x="69" y="16"/>
+        <path d="M125 14H146V27H125Z" fill="url(#grille)"/>
+        <path d="M22 23C19 52 108 27 109 52M36 23C32 50 131 26 132 51" fill="none" stroke="var(--green)" stroke-width="2.2"/>
+        <use xlink:href="#host" x="8" y="45"/>
+        <use xlink:href="#host" x="8" y="72"/>
+        <use xlink:href="#host" x="8" y="99"/>
+        <use xlink:href="#host" x="8" y="126"/>
+        <use xlink:href="#host" x="8" y="153"/>
+        <rect x="8" y="180" width="144" height="24" fill="url(#vents)" stroke="var(--ink)"/>
+        <rect x="8" y="126" width="144" height="25" fill="var(--wash)" stroke="var(--copper)" stroke-width="2.5"/>
+        <path d="M15 132H104V145H15Z" fill="url(#grille)"/>
+        <circle cx="126" cy="138" r="7" fill="var(--copper)"/>
+        <circle cx="126" cy="138" r="3" fill="var(--face)"/>
+      </g>
+    </g>
+  </defs>
+  <g stroke-width="1.5" stroke-linejoin="round">
+<path d="M247 93L366 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(366 93) scale(1)">
+<g transform="rotate(0)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="提供側">
+<g transform="translate(163 93) scale(1.12)">
+<use xlink:href="#rack" transform="translate(-20 -29) scale(.40)"/>
+</g>
+<text x="163" y="192" style="font-size:27px;fill:var(--ink);">提供側</text>
+</g>
+<path d="M534 93L653 93" fill="none" stroke="var(--green)" stroke-width="2"/>
+<g transform="translate(534 93) scale(1)">
+<g transform="rotate(180)">
+<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+</g>
+</g>
+  <g aria-label="サービス台帳">
+<g transform="translate(450 93) scale(1.12)">
+<g transform="translate(-34 -34) scale(1)">
+<path d="M0 0l-22 -11h88l22 11Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M0 0l-22 -11v87l22 11Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
+<g transform="skewY(-7)">
+<rect x="0" y="0" width="88" height="87" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<g transform="translate(4 4) scale(1)">
+<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
+<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+<g transform="translate(4 31) scale(1)">
+<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+<g transform="translate(4 58) scale(1)">
+<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
+<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
+</g>
+</g>
+</g>
+</g>
+<text x="450" y="192" style="font-size:27px;fill:var(--ink);">サービス台帳</text>
+</g>
+  <g aria-label="利用側">
+<g transform="translate(737 93) scale(1.12)">
+<rect x="-59" y="-51" width="118" height="84" rx="5" fill="var(--shade)" stroke="var(--ink)"/>
+<rect x="-54" y="-46" width="108" height="66" rx="1" fill="var(--face)" stroke="var(--ink)"/>
+<rect x="-23" y="33" width="46" height="9" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M-24 42h48l13 7h-74Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
+<ellipse cx="48" cy="26" rx="2" ry="2" fill="var(--green)" stroke="var(--ink)"/>
+<path d="M-49 22v8M-45 22v8M-41 22v8M-37 22v8M-33 22v8M-29 22v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<rect x="-54" y="-46" width="108" height="11" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
+<ellipse cx="-48" cy="-41" rx="1.8" ry="1.8" fill="var(--copper)" stroke="var(--ink)"/>
+<ellipse cx="-41" cy="-41" rx="1.8" ry="1.8" fill="var(--ink)" stroke="var(--ink)"/>
+<ellipse cx="-34" cy="-41" rx="1.8" ry="1.8" fill="var(--ink)" stroke="var(--ink)"/>
+<rect x="-46" y="-29" width="26" height="41" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
+<path d="M-13 -25h60M-13 -19h54M-13 -13h48M-13 -7h60M-13 -1h54M-13 5h48M-13 11h60" fill="none" stroke="var(--soft)" stroke-width="1.25"/>
+</g>
+<text x="737" y="192" style="font-size:27px;fill:var(--ink);">利用側</text>
+</g>
+  <path d="M52 280L414 280" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M486 280L848 280" fill="none" stroke="var(--line)" stroke-width="2"/>
+<path d="M440 280l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
+<text x="450" y="330" style="font-size:29px;fill:var(--ink);">提供側が登録し、利用側が接続先を探す。</text>
+  </g>
+</svg>
