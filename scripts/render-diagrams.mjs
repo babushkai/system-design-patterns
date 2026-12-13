@@ -1,13 +1,16 @@
 // npm run docs:dev and docs:build generate missing SVGs using installed Chrome.
 // Set CHROME_PATH for another Chromium binary. Restart the dev server after editing
 // Mermaid sources or the embedded theme so new asset URLs are generated.
-import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { diagramId, illustration, modules, styles, theme } from './diagram-id.mjs'
 
 const output = 'public/diagrams'
 mkdirSync(output, { recursive: true })
 const jobs = new Map()
+// Keep shared links to the cache hierarchy working when the rendering theme changes.
+const cacheLinks = ['cache-tiers.svg', 'eb64ae72f2224699b50c.svg']
+let cacheDiagram
 const stale = new Set(readdirSync(output).filter(name => /^[a-f0-9]{20}\.svg$/.test(name)))
 const { parts } = JSON.parse(readFileSync('book.manifest.json'))
 for (const prefix of ['', 'ja/']) {
@@ -20,6 +23,7 @@ for (const prefix of ['', 'ja/']) {
       const source = match[2].trim()
       const id = diagramId(source)
       const path = `${output}/${id}.svg`
+      if (file === '04-caching/01-cache-strategies.md' && !cacheDiagram) cacheDiagram = path
       stale.delete(id + '.svg')
       if (existsSync(path)) continue
       const svg = illustration(source)
@@ -31,11 +35,18 @@ for (const prefix of ['', 'ja/']) {
 }
 
 // Only remove obsolete, generated filenames in the ignored diagram cache.
-const prune = () => {
+const finish = () => {
+  if (cacheDiagram) {
+    for (const name of cacheLinks) {
+      const target = output + '/' + name
+      if (target !== cacheDiagram) copyFileSync(cacheDiagram, target)
+      stale.delete(name)
+    }
+  }
   for (const name of stale) unlinkSync(output + '/' + name)
 }
 if (!jobs.size) {
-  prune()
+  finish()
   process.exit(0)
 }
 const browser = await chromium.launch(process.env.CHROME_PATH
@@ -78,5 +89,5 @@ try {
   await browser.close()
 }
 if (errors.length) throw Error(`${errors.length} diagrams failed`)
-prune()
+finish()
 console.log('Rendered', jobs.size, 'unique SVGs')
