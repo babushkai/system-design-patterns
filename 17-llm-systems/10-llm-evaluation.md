@@ -42,14 +42,13 @@ The **unit of analysis** matters. Repeated prompts from one customer, issues fro
 
 ## The Evaluator Ladder
 
-```mermaid
-graph TD
-    L1["LEVEL 1: programmatic (run on everything)<br/>schema validates · regex/contains · exact match ·<br/>code compiles, tests pass · latency/cost bounds"]
-    L2["LEVEL 2: model-graded (run on the suite + samples)<br/>rubric-per-criterion judges · pairwise comparison ·<br/>groundedness vs retrieved context"]
-    L3["LEVEL 3: human (run on disagreements + high stakes)<br/>domain review · preference labels →<br/>which become judge calibration data"]
-    L1 --> L2 --> L3
-    L3 -.->|"labels calibrate"| L2
-```
+| Evaluator | Run it on | Example failure it can catch |
+|---|---|---|
+| Executable check | Every result | A response cites a document ID absent from the retrieved set. |
+| Model judge | The evaluation suite and sampled traffic | The document exists, but the quoted passage contradicts the answer. |
+| Domain reviewer | Disagreements and high-impact decisions | The passage supports the answer under a policy that has expired. |
+
+Keep adjudicated cases as calibration examples. When the judge changes, measure whether it agrees with reviewers on held-out cases before comparing its scores across releases.
 
 **Level 1: assertions and executable verifiers.** Structured-output validity, invariants, policy decisions, tool-call preconditions, compilation, tests, database state, and simulation outcomes can provide deterministic evidence. A passing test proves only the asserted behavior under that environment; coverage, test quality, nondeterminism, and specification errors remain. Move claims here when an independent executable contract exists, not merely because a regex is cheap.
 

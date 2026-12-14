@@ -1,401 +1,401 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
-  <title id="title">Allow existing calls to finish after withdrawal.</title>
-  <desc id="description">Endpoint · Withdraw · Stop new calls · Grace period · Terminate</desc>
-  <style>
-    :root {
-      color-scheme:light dark;
-      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
-      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
-        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
-      }
-    }
-    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
-    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
-    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
-    .accent { fill:var(--copper) }
-    .wire { fill:none; stroke:var(--green); stroke-width:2 }
-    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
-    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
-    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
-    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
-  </style>
-  <defs>
-    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
-      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
-    </pattern>
-    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
-    </pattern>
-    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
-      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
-    </pattern>
-    <g id="drive">
-      <rect width="22" height="13" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
-      <path d="M3 3H19V9H3Z M6 4V8M9 4V8M12 4V8M15 4V8" class="fine"/>
-      <path d="M3 11H9" stroke="var(--green)" stroke-width="1.5"/>
-    </g>
-    <g id="host">
-      <rect width="144" height="25" rx="1" class="metal"/>
-      <path d="M3 3H141M3 22H141" class="fine"/>
-      <use xlink:href="#drive" x="6" y="6"/>
-      <use xlink:href="#drive" x="31" y="6"/>
-      <use xlink:href="#drive" x="56" y="6"/>
-      <use xlink:href="#drive" x="81" y="6"/>
-      <rect x="110" y="6" width="19" height="13" fill="url(#grille)"/>
-      <circle cx="136" cy="12" r="3" fill="var(--green)"/>
-    </g>
-    <g id="port">
-      <path d="M0 0H10V7H7V9H3V7H0Z" fill="var(--ink)"/>
-      <path d="M2 2H8" stroke="var(--paper)" stroke-width="1.5"/>
-    </g>
-    <g id="bank">
-      <use xlink:href="#port"/>
-      <use xlink:href="#port" x="13"/>
-      <use xlink:href="#port" x="26"/>
-      <use xlink:href="#port" x="39"/>
-    </g>
-    <g id="rack">
-      <!-- The base, side and lid share the same two receding axes. -->
-      <path d="M-82 194L109 152L190 199L-1 242Z" fill="url(#hatch)" opacity=".6" transform="translate(-9 9)"/>
-      <path d="M-76 186L108 145L177 185V196L-7 237L-76 197Z" class="metal"/>
-      <path d="M-76 186L-7 226L177 185M-7 226V237" class="fine"/>
-      <path d="M-60-34L0 0V214L-60 180Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="2"/>
-      <g transform="matrix(1 .5667 0 1 -60 -34)">
-        <rect width="60" height="214" fill="url(#hatch)"/>
-        <rect x="6" y="9" width="48" height="195" class="metal"/>
-        <rect x="9" y="12" width="42" height="189" fill="url(#hatch)"/>
-        <rect x="14" y="24" width="32" height="38" fill="url(#vents)"/>
-        <rect x="14" y="151" width="32" height="38" fill="url(#vents)"/>
-        <path d="M3 5V209M57 5V209" class="fine"/>
-      </g>
-      <path d="M-60-34L100-69L160-35L0 0Z" class="metal"/>
-      <path d="M-46-33L99-64L146-37L1-6Z" fill="url(#hatch)" stroke="var(--soft)"/>
-      <path d="M-18-33L80-54L110-37L12-16Z" class="metal"/>
-      <path d="M-7-33L79-51M0-29L86-47M7-25L93-43M14-21L100-39" class="fine"/>
-      <g transform="matrix(1 -.21875 0 1 0 0)">
-        <rect width="160" height="214" class="metal"/>
-        <rect x="4" y="5" width="152" height="204" fill="var(--shade)" stroke="var(--ink)"/>
-        <rect x="8" y="9" width="144" height="23" class="metal"/>
-        <use xlink:href="#bank" x="14" y="16"/>
-        <use xlink:href="#bank" x="69" y="16"/>
-        <path d="M125 14H146V27H125Z" fill="url(#grille)"/>
-        <path d="M22 23C19 52 108 27 109 52M36 23C32 50 131 26 132 51" fill="none" stroke="var(--green)" stroke-width="2.2"/>
-        <use xlink:href="#host" x="8" y="45"/>
-        <use xlink:href="#host" x="8" y="72"/>
-        <use xlink:href="#host" x="8" y="99"/>
-        <use xlink:href="#host" x="8" y="126"/>
-        <use xlink:href="#host" x="8" y="153"/>
-        <rect x="8" y="180" width="144" height="24" fill="url(#vents)" stroke="var(--ink)"/>
-        <rect x="8" y="126" width="144" height="25" fill="var(--wash)" stroke="var(--copper)" stroke-width="2.5"/>
-        <path d="M15 132H104V145H15Z" fill="url(#grille)"/>
-        <circle cx="126" cy="138" r="7" fill="var(--copper)"/>
-        <circle cx="126" cy="138" r="3" fill="var(--face)"/>
-      </g>
-    </g>
-  </defs>
-  <g stroke-width="1.5" stroke-linejoin="round">
-<path d="M247 93L366 93" fill="none" stroke="var(--green)" stroke-width="2"/>
-<g transform="translate(366 93) scale(1)">
-<g transform="rotate(0)">
-<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
-</g>
-</g>
-  <g aria-label="Endpoint">
-<g transform="translate(163 93) scale(1.12)">
-<use xlink:href="#rack" transform="translate(-20 -29) scale(.40)"/>
-</g>
-<text x="163" y="192" style="font-size:27px;fill:var(--ink);">Endpoint</text>
-</g>
-<path d="M534 93L653 93" fill="none" stroke="var(--green)" stroke-width="2"/>
-<g transform="translate(653 93) scale(1)">
-<g transform="rotate(0)">
-<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
-</g>
-</g>
-  <g aria-label="Withdraw">
-<g transform="translate(450 93) scale(1.12)">
-<g transform="translate(-34 -34) scale(1)">
-<path d="M0 0l-22 -11h88l22 11Z" fill="var(--shade)" stroke="var(--ink)" stroke-width="1.6"/>
-<path d="M0 0l-22 -11v87l22 11Z" fill="url(#hatch)" stroke="var(--ink)" stroke-width="1.6"/>
-<g transform="skewY(-7)">
-<rect x="0" y="0" width="88" height="87" rx="1" fill="var(--face)" stroke="var(--ink)"/>
-<g transform="translate(4 4) scale(1)">
-<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
-<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
-<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
-<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
-<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
-<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
-<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
-</g>
-<g transform="translate(4 31) scale(1)">
-<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
-<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
-<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
-<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
-<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
-<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
-<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
-</g>
-<g transform="translate(4 58) scale(1)">
-<rect x="0" y="0" width="80" height="24" rx="1" fill="var(--shade)" stroke="var(--ink)"/>
-<rect x="18" y="4" width="44" height="9" rx="1" fill="var(--face)" stroke="var(--ink)"/>
-<path d="M28 16v4h24v-4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
-<ellipse cx="6" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
-<path d="M5 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
-<ellipse cx="74" cy="12" rx="2" ry="2" fill="var(--shade)" stroke="var(--ink)"/>
-<path d="M73 13l2 -2" fill="none" stroke="var(--ink)" stroke-width="0.8"/>
-</g>
-</g>
-</g>
-</g>
-<text x="450" y="192" style="font-size:27px;fill:var(--ink);">Withdraw</text>
-</g>
-  <g aria-label="Stop new calls">
-<g transform="translate(737 93) scale(1.12)">
-<g transform="translate(-47 -26) scale(1)">
-<g transform="translate(0 0) scale(1)">
-<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
-<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
-<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
-<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
-</g>
-<g transform="translate(0 20) scale(1)">
-<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--wash)" stroke="var(--ink)"/>
-<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
-<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
-<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--copper)" stroke="var(--ink)"/>
-</g>
-<g transform="translate(0 40) scale(1)">
-<rect x="0" y="0" width="94" height="19" rx="1" fill="var(--face)" stroke="var(--ink)"/>
-<rect x="5" y="4" width="43" height="11" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
-<path d="M53 5v8M57 5v8M61 5v8M65 5v8M69 5v8M73 5v8" fill="none" stroke="var(--ink)" stroke-width="2"/>
-<ellipse cx="85" cy="10" rx="3" ry="3" fill="var(--green)" stroke="var(--ink)"/>
-</g>
-</g>
-<path d="M-32-14C-41 22 17-28 15 5M-22-14C-22 26 40-3 32 25" fill="none" stroke="var(--green)" stroke-width="3"/>
-</g>
-<text x="737" y="192" style="font-size:27px;fill:var(--ink);">Stop new calls</text>
-</g>
-<path d="M235 267L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
-<path d="M737 253L737 267" fill="none" stroke="var(--green)" stroke-width="2"/>
-<ellipse cx="737" cy="267" rx="3" ry="3" fill="var(--green)" stroke="var(--green)"/>
-<path d="M235 267L235 295" fill="none" stroke="var(--green)" stroke-width="2"/>
-<g transform="translate(235 295) scale(1)">
-<g transform="rotate(90)">
-<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
-</g>
-</g>
-<path d="M331 387L569 387" fill="none" stroke="var(--green)" stroke-width="2"/>
-<g transform="translate(569 387) scale(1)">
-<g transform="rotate(0)">
-<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
-</g>
-</g>
-  <g aria-label="Grace period">
-<g transform="translate(235 387) scale(1.28)">
-<rect x="-9" y="-59" width="18" height="10" rx="1" fill="url(#hatch)" stroke="var(--ink)"/>
-<ellipse cx="0" cy="1" rx="51" ry="51" fill="var(--shade)" stroke="var(--ink)"/>
-<ellipse cx="0" cy="1" rx="46" ry="46" fill="var(--face)" stroke="var(--ink)"/>
-<g transform="rotate(0 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(6 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(12 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(18 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(24 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(30 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(36 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(42 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(48 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(54 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(60 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(66 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(72 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(78 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(84 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(90 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(96 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(102 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(108 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(114 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(120 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(126 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(132 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(138 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(144 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(150 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(156 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(162 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(168 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(174 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(180 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(186 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(192 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(198 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(204 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(210 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(216 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(222 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(228 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(234 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(240 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(246 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(252 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(258 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(264 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(270 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(276 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(282 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(288 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(294 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(300 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(306 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(312 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(318 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(324 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(330 0 1)">
-<path d="M0 -43v9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-</g>
-<g transform="rotate(336 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(342 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(348 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<g transform="rotate(354 0 1)">
-<path d="M0 -43v4" fill="none" stroke="var(--ink)" stroke-width="1"/>
-</g>
-<path d="M-20-18L0 1 31-14" fill="none" stroke="var(--ink)" stroke-width="3"/>
-<path d="M-8-10L20 30" fill="none" stroke="var(--copper)" stroke-width="2"/>
-<ellipse cx="0" cy="1" rx="4" ry="4" fill="var(--copper)" stroke="var(--ink)"/>
-</g>
-<text x="235" y="496" style="font-size:27px;fill:var(--ink);">Grace period</text>
-</g>
-  <g aria-label="Terminate">
-<g transform="translate(665 387) scale(1.28)">
-<use xlink:href="#rack" transform="translate(-20 -29) scale(.40)"/>
-</g>
-<text x="665" y="496" style="font-size:27px;fill:var(--ink);">Terminate</text>
-</g>
-  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
-<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
-<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
-<text x="450" y="624" style="font-size:29px;fill:var(--ink);">Allow existing calls to finish after withdrawal.</text>
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-61b9fd1e7de65f85c774" width="1166" viewBox="-50 -64 1165.5 699" role="graphics-document document" aria-roledescription="sequence" height="699">
+<defs>
+  <pattern id="cut-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+    <path d="M0 3.2L3.2 0" fill="none" stroke="var(--muted)" stroke-width=".65"/>
+  </pattern>
+  <pattern id="cut-grid" width="3" height="3" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r=".82" stroke="none" fill="var(--ink)"/>
+  </pattern>
+<g id="cut-terminal" class="engraving">
+  <path d="M6 73L77 60L104 73L38 86Z" fill="url(#cut-hatch)" stroke="none"/>
+  <path d="M42 54L41 64L28 69L51 75L79 69L63 65V54Z"/>
+  <path d="M42 57L42 65L62 69V55Z" fill="url(#cut-hatch)"/>
+  <path d="M10 9L18 6L97 12V59L90 63L10 56Z"/>
+  <path d="M10 9L90 15V63L97 59V12L90 15" fill="url(#cut-hatch)"/>
+  <g transform="matrix(1 .08 0 1 15 14)">
+    <rect width="70" height="34" fill="var(--wash)"/>
+    <path d="M5 6L10 10L5 14M14 14H24" class="accent-line"/>
+    <path d="M6 21H40M6 25H32M6 29H45" class="hair"/>
+    <path d="M49 22L54 15L58 17L65 6" class="green-line"/>
+    <circle cx="66" cy="38" r="1.6" fill="var(--stream)" stroke="none"/>
   </g>
+  <path d="M17 65L77 71L88 81L25 76Z" fill="url(#cut-grid)"/> </g>
+<g id="cut-database" class="engraving">
+    <ellipse cx="57" cy="73" rx="40" ry="10" fill="url(#cut-hatch)" stroke="none"/>
+    <g transform="translate(0 0)">
+<path d="M19 52V69A35 10 0 0 0 89 69V52Z"/>
+      <path d="M19 52V69Q20 75 37 78V60Z" fill="url(#cut-hatch)" stroke="none"/>
+      <ellipse cx="54" cy="52" rx="35" ry="10" fill="var(--wash)"/>
+      <path d="M42 70Q55 72 66 70" class="hair"/>
+      <circle cx="78" cy="68" r="2.4" fill="var(--accent)" stroke="none"/>
+</g>
+<g transform="translate(0 -18)">
+<path d="M19 52V69A35 10 0 0 0 89 69V52Z"/>
+      <path d="M19 52V69Q20 75 37 78V60Z" fill="url(#cut-hatch)" stroke="none"/>
+      <ellipse cx="54" cy="52" rx="35" ry="10" fill="var(--wash)"/>
+      <path d="M42 70Q55 72 66 70" class="hair"/>
+      <circle cx="78" cy="68" r="2.4" fill="var(--accent)" stroke="none"/>
+</g>
+<g transform="translate(0 -36)">
+<path d="M19 52V69A35 10 0 0 0 89 69V52Z"/>
+      <path d="M19 52V69Q20 75 37 78V60Z" fill="url(#cut-hatch)" stroke="none"/>
+      <ellipse cx="54" cy="52" rx="35" ry="10" fill="var(--wash)"/>
+      <path d="M42 70Q55 72 66 70" class="hair"/>
+      <circle cx="78" cy="68" r="2.4" fill="var(--accent)" stroke="none"/>
+</g>
+    <ellipse cx="54" cy="16" rx="25" ry="6" fill="url(#cut-hatch)"/>
+    <ellipse cx="54" cy="16" rx="9" ry="2.8"/>
+</g>
+<g id="cut-rack" class="engraving">
+  <path d="M8 71L72 58L103 69L38 85Z" fill="url(#cut-hatch)" stroke="none"/>
+  <path d="M16 14L74 4L94 14V69L36 81L16 70Z"/>
+  <path d="M16 14L36 25V81L16 70Z" fill="url(#cut-hatch)"/>
+  <path d="M36 25L94 14M19 20L32 27V75L19 68Z" class="hair"/>
+  <path d="M28 15L71 7L83 13L40 21Z" fill="url(#cut-hatch)"/>
+  <path d="M21 25L30 30V42L21 37Z" fill="url(#cut-grid)"/>
+  <g transform="matrix(1 -.2 0 1 36 25)">
+    <path d="M3 3H55V52H3Z" fill="var(--wash)"/>
+    <g transform="translate(0 0)">
+<rect x="5" y="5" width="48" height="8" rx=".8"/>
+      <path d="M8 7H36V11H8Z" fill="url(#cut-grid)" stroke-width=".6"/>
+      <path d="M40 9H44" stroke="var(--stream)" stroke-width="2"/>
+<circle cx="49" cy="9" r="1.5" stroke="none" fill="var(--accent)"/>
+</g>
+<g transform="translate(0 9.5)">
+<rect x="5" y="5" width="48" height="8" rx=".8"/>
+      <path d="M8 7H36V11H8Z" fill="url(#cut-grid)" stroke-width=".6"/>
+      <path d="M40 9H44" stroke="var(--stream)" stroke-width="2"/>
+<circle cx="49" cy="9" r="1.5" stroke="none" fill="var(--accent)"/>
+</g>
+<g transform="translate(0 19)">
+<rect x="5" y="5" width="48" height="8" rx=".8"/>
+      <path d="M8 7H36V11H8Z" fill="url(#cut-grid)" stroke-width=".6"/>
+      <path d="M40 9H44" stroke="var(--stream)" stroke-width="2"/>
+<circle cx="49" cy="9" r="1.5" stroke="none" fill="var(--accent)"/>
+</g>
+<g transform="translate(0 28.5)">
+<rect x="5" y="5" width="48" height="8" rx=".8"/>
+      <path d="M8 7H36V11H8Z" fill="url(#cut-grid)" stroke-width=".6"/>
+      <path d="M40 9H44" stroke="var(--stream)" stroke-width="2"/>
+<circle cx="49" cy="9" r="1.5" stroke="none" fill="var(--accent)"/>
+</g>
+<g transform="translate(0 38)">
+<rect x="5" y="5" width="48" height="8" rx=".8"/>
+      <path d="M8 7H36V11H8Z" fill="url(#cut-grid)" stroke-width=".6"/>
+      <path d="M40 9H44" stroke="var(--stream)" stroke-width="2"/>
+<circle cx="49" cy="9" r="1.5" stroke="none" fill="var(--accent)"/>
+</g>
+  </g>
+</g>
+<g id="cut-journal" class="engraving">
+  <path d="M11 22L67 7L97 24V65L42 81L11 63Z" fill="url(#cut-hatch)"/>
+  <path d="M11 22L67 7L97 24L41 39Z" fill="var(--wash)"/>
+  <path d="M41 39L97 24V65L41 81Z"/>
+  <g transform="matrix(1 -.28 0 1 41 39)">
+    <g transform="translate(0 0)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 8)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 16)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 24)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 32)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+    <path d="M39 0H47V27L43 22L39 27Z" fill="var(--accent)"/>
+  </g>
+  <path d="M28 22L65 12L77 18L40 29Z"/>
+</g>
+<g id="cut-gear" class="engraving">
+  <g stroke="var(--ink)" transform="translate(54 44)">
+    <g transform="rotate(0)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(30)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(60)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(90)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(120)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(150)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(180)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(210)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(240)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(270)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(300)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(330)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+    <circle r="29" fill="url(#cut-hatch)"/>
+<circle r="24"/>
+    <g transform="rotate(0)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(60)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(120)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(180)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(240)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(300)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+    <circle r="9" fill="var(--accent)"/>
+<circle r="4"/>
+  </g>
+</g>
+<g id="cut-codebook" class="engraving">
+<use href="#cut-journal" transform="translate(-6 -1) scale(.9)"/>
+<use href="#cut-gear" transform="translate(48 38) scale(.51)"/>
+</g>
+</defs>
+<g>
+<path d="M858 568h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="928" y="591.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="928" dy="0">Clients/proxies</tspan>
+</text>
+</g>
+<g>
+<path d="M575 568h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="645" y="591.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="645" dy="0">Registry</tspan>
+</text>
+</g>
+<g>
+<path d="M266 568h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="336" y="591.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="336" dy="0">Endpoint</tspan>
+</text>
+</g>
+<g>
+<path d="M5 568h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="75" y="591.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="75" dy="0">Orchestrator</tspan>
+</text>
+</g>
+<g>
+<line id="actor36" x1="928" y1="56" x2="928" y2="559" class="200" stroke-width="0.5px" stroke="#999"/>
+<g id="root-36">
+<use href="#cut-terminal" data-drawing="terminal" transform="translate(901 -43) scale(0.5)"/>
+<path d="M858 56h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="928" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="928" dy="0">Clients/proxies</tspan>
+</text>
+</g>
+</g>
+<g>
+<line id="actor35" x1="645" y1="56" x2="645" y2="559" class="200" stroke-width="0.5px" stroke="#999"/>
+<g id="root-35">
+<use href="#cut-database" data-drawing="database" transform="translate(618 -43) scale(0.5)"/>
+<path d="M575 56h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="645" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="645" dy="0">Registry</tspan>
+</text>
+</g>
+</g>
+<g>
+<line id="actor34" x1="336" y1="56" x2="336" y2="559" class="200" stroke-width="0.5px" stroke="#999"/>
+<g id="root-34">
+<use href="#cut-rack" data-drawing="rack" transform="translate(309 -43) scale(0.5)"/>
+<path d="M266 56h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="336" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="336" dy="0">Endpoint</tspan>
+</text>
+</g>
+</g>
+<g>
+<line id="actor33" x1="75" y1="56" x2="75" y2="559" class="200" stroke-width="0.5px" stroke="#999"/>
+<g id="root-33">
+<use href="#cut-codebook" data-drawing="codebook" transform="translate(48 -43) scale(0.5)"/>
+<path d="M5 56h140" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="75" y="32.5" dominant-baseline="central" alignment-baseline="central" class="actor" style="text-anchor: middle; font-size: 16px; font-weight: 400;">
+<tspan x="75" dy="0">Orchestrator</tspan>
+</text>
+</g>
+</g>
+<style>#diagram-61b9fd1e7de65f85c774{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;fill:#FFFDF8;}#diagram-61b9fd1e7de65f85c774 .error-icon{fill:#F2E6CF;}#diagram-61b9fd1e7de65f85c774 .error-text{fill:#0d1930;stroke:#0d1930;}#diagram-61b9fd1e7de65f85c774 .edge-thickness-normal{stroke-width:2px;}#diagram-61b9fd1e7de65f85c774 .edge-thickness-thick{stroke-width:3.5px;}#diagram-61b9fd1e7de65f85c774 .edge-pattern-solid{stroke-dasharray:0;}#diagram-61b9fd1e7de65f85c774 .edge-pattern-dashed{stroke-dasharray:3;}#diagram-61b9fd1e7de65f85c774 .edge-pattern-dotted{stroke-dasharray:2;}#diagram-61b9fd1e7de65f85c774 .marker{fill:#47675E;stroke:#47675E;}#diagram-61b9fd1e7de65f85c774 .marker.cross{stroke:#47675E;}#diagram-61b9fd1e7de65f85c774 svg{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;}#diagram-61b9fd1e7de65f85c774 .actor{stroke:#653427;fill:#8A4B37;}#diagram-61b9fd1e7de65f85c774 text.actor&gt;tspan{fill:#FFFDF8;stroke:none;}#diagram-61b9fd1e7de65f85c774 .actor-line{stroke:grey;}#diagram-61b9fd1e7de65f85c774 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#FFFDF8;}#diagram-61b9fd1e7de65f85c774 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#FFFDF8;}#diagram-61b9fd1e7de65f85c774 #arrowhead path{fill:#FFFDF8;stroke:#FFFDF8;}#diagram-61b9fd1e7de65f85c774 .sequenceNumber{fill:#b898a1;}#diagram-61b9fd1e7de65f85c774 #sequencenumber{fill:#FFFDF8;}#diagram-61b9fd1e7de65f85c774 #crosshead path{fill:#FFFDF8;stroke:#FFFDF8;}#diagram-61b9fd1e7de65f85c774 .messageText{fill:#FFFDF8;stroke:none;}#diagram-61b9fd1e7de65f85c774 .labelBox{stroke:#653427;fill:#8A4B37;}#diagram-61b9fd1e7de65f85c774 .labelText,#diagram-61b9fd1e7de65f85c774 .labelText&gt;tspan{fill:#FFFDF8;stroke:none;}#diagram-61b9fd1e7de65f85c774 .loopText,#diagram-61b9fd1e7de65f85c774 .loopText&gt;tspan{fill:#FFFDF8;stroke:none;}#diagram-61b9fd1e7de65f85c774 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:#653427;fill:#653427;}#diagram-61b9fd1e7de65f85c774 .note{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;}#diagram-61b9fd1e7de65f85c774 .noteText,#diagram-61b9fd1e7de65f85c774 .noteText&gt;tspan{fill:#333;stroke:none;}#diagram-61b9fd1e7de65f85c774 .activation0{fill:#E9E0D1;stroke:hsl(37.5, 35.2941176471%, 76.6666666667%);}#diagram-61b9fd1e7de65f85c774 .activation1{fill:#E9E0D1;stroke:hsl(37.5, 35.2941176471%, 76.6666666667%);}#diagram-61b9fd1e7de65f85c774 .activation2{fill:#E9E0D1;stroke:hsl(37.5, 35.2941176471%, 76.6666666667%);}#diagram-61b9fd1e7de65f85c774 .actorPopupMenu{position:absolute;}#diagram-61b9fd1e7de65f85c774 .actorPopupMenuPanel{position:absolute;fill:#8A4B37;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#diagram-61b9fd1e7de65f85c774 .actor-man line{stroke:#653427;fill:#8A4B37;}#diagram-61b9fd1e7de65f85c774 .actor-man circle,#diagram-61b9fd1e7de65f85c774 line{stroke:#653427;fill:#8A4B37;stroke-width:2px;}#diagram-61b9fd1e7de65f85c774 .cluster-label tspan{font-weight:bold;}#diagram-61b9fd1e7de65f85c774 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g/>
+<defs>
+<symbol id="computer" width="24" height="24">
+<path transform="scale(.5)" d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z"/>
+</symbol>
+</defs>
+<defs>
+<symbol id="database" fill-rule="evenodd" clip-rule="evenodd">
+<path transform="scale(.5)" d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z"/>
+</symbol>
+</defs>
+<defs>
+<symbol id="clock" width="24" height="24">
+<path transform="scale(.5)" d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z"/>
+</symbol>
+</defs>
+<defs>
+<marker id="arrowhead" refX="7.9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z"/>
+</marker>
+</defs>
+<defs>
+<marker id="crosshead" markerWidth="15" markerHeight="8" orient="auto" refX="4" refY="4.5">
+<path fill="none" stroke="#000000" stroke-width="1pt" d="M 1,2 L 6,7 M 6,2 L 1,7" style="stroke-dasharray: 0, 0;"/>
+</marker>
+</defs>
+<defs>
+<marker id="filled-head" refX="15.5" refY="7" markerWidth="20" markerHeight="28" orient="auto">
+<path d="M 18,7 L9,13 L14,7 L9,1 Z"/>
+</marker>
+</defs>
+<defs>
+<marker id="sequencenumber" refX="15" refY="15" markerWidth="60" markerHeight="40" orient="auto">
+<circle cx="15" cy="15" r="6"/>
+</marker>
+</defs>
+<text x="204" y="80" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">termination intent</text>
+<line x1="76" y1="111" x2="332" y2="111" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="489" y="126" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">publish draining with incarnation</text>
+<line x1="337" y1="157" x2="641" y2="157" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="785" y="172" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">new revision: no new assignment</text>
+<line x1="646" y1="203" x2="924" y2="203" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
+<text x="929" y="218" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">stop creating connections and new streams</text>
+<path d="M 929,249 C 989,239 989,279 929,269" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="337" y="294" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">reject new work, finish or checkpoint admitted work</text>
+<path d="M 337,325 C 397,315 397,355 337,345" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="631" y="370" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">protocol drain signal where supported</text>
+<line x1="337" y1="401" x2="924" y2="401" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="489" y="416" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">not-serving or drain deadline reached</text>
+<line x1="337" y1="447" x2="641" y2="447" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<text x="785" y="462" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">endpoint removed</text>
+<line x1="646" y1="493" x2="924" y2="493" class="messageLine1" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="stroke-dasharray: 3, 3; fill: none;"/>
+<text x="204" y="508" text-anchor="middle" dominant-baseline="middle" alignment-baseline="middle" class="messageText" dy="1em" style="font-size: 16px; font-weight: 400;">terminate after bounded grace</text>
+<line x1="76" y1="539" x2="332" y2="539" class="messageLine0" stroke-width="2" stroke="none" marker-end="url(#arrowhead)" style="fill: none;"/>
+<style>/* Embedded in each standalone SVG. The host image passes on its color scheme. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f2e8;
+  --leaf: #fdfaf3;
+  --wash: #ede6d8;
+  --ink: #23201a;
+  --muted: #554e43;
+  --rule: #a69881;
+  --accent: #8a4b37;
+  --stream: #416258;
+  --sage: #e0e9df;
+  --rose: #f3e0d6;
+  --gold: #f3e7c9;
+  --blue: #dde8eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171612;
+    --leaf: #302d26;
+    --wash: #23211c;
+    --ink: #fff5e3;
+    --muted: #e1d6c3;
+    --rule: #a89b84;
+    --accent: #ffb38b;
+    --stream: #a6dbc4;
+    --sage: #223b32;
+    --rose: #442c24;
+    --gold: #40341e;
+    --blue: #243941;
+  }
+}
+text, tspan {
+  fill: var(--ink) !important;
+  font-family: Charter, Georgia, 'Noto Serif JP', serif !important;
+}
+rect.labelBox, .statediagram-note &gt; rect, rect.note {
+  fill: var(--tint, var(--gold)) !important;
+  stroke: var(--accent) !important;
+}
+.cluster rect, .statediagram-cluster rect {
+  fill: none !important;
+  stroke: var(--rule) !important;
+  stroke-width: 1.2 !important;
+}
+.cluster-label tspan, .actor tspan, text.actor, .title text {
+  fill: var(--accent) !important;
+  font-weight: bold !important;
+}
+.edgeLabel rect { opacity: 1 !important; fill: var(--paper) !important; }
+.edgeLabel tspan, .messageText, .noteText tspan { font-style: italic; }
+.flowchart-link, .transition, .messageLine0, .messageLine1, .border line {
+  stroke: var(--stream) !important;
+  stroke-width: 1.9 !important;
+}
+marker path, marker circle, marker polygon, .node .state-start, .state-end {
+  fill: var(--stream) !important;
+  stroke: var(--stream) !important;
+}
+line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-width: 1.35 !important; stroke-dasharray: 4 4; }
+.sequenceNumber { fill: var(--paper) !important; }
+
+/* The drawings use a constant pen width at their native scale. */
+.engraving {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.engraving .hair { fill: none; stroke-width: 1; }
+.engraving .green-line, .engraving .accent-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--stream);
+}
+.engraving .accent-line { stroke: var(--accent); }
+/* Scope these rules to the diagram ID to outrank Mermaid's classDef colors. */
+#diagram-61b9fd1e7de65f85c774 :is(.node, .strip) .label tspan { fill: var(--ink) !important; }
+#diagram-61b9fd1e7de65f85c774 :is(.node, .strip) .label .row:not(:first-child) { fill: var(--muted) !important; }
+.strip .step { fill: var(--accent) !important; font: bold 18px Georgia, serif; }
+
+/* An SVG viewer can put a transparent figure on a canvas opposite to its
+   advertised color scheme. Keep the letterforms intact over a narrow rim. */
+.routed text {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+/* Both arrow colors contrast with either paper, including standalone views. */
+.routed &gt; path {
+  --stream: #568e7a;
+  --accent: #bc7451;
+}
+</style>
 </svg>

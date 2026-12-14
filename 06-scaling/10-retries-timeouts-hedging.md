@@ -178,7 +178,9 @@ If layer <code>i</code> permits <code>a_i</code> total attempts, the worst case 
 
 > maximum leaf attempts = product of a_i across retrying layers
 
-Three layers that each allow three attempts permit twenty-seven attempts at the bottom for one user request. Each layer's own setting looks modest, and the product is not something any single team chose.
+Three layers that each allow three attempts can turn one request into 27 calls to the database. Leave the edge at three attempts and set both inner services to one. The database now sees at most three calls, even though the edge still has two chances to retry.
+
+<RetryExample />
 
 The retry owner should be the layer closest to the user that understands the operation's semantics and can select a different endpoint while preserving the deadline and idempotency key. Inner layers generally return a classified failure quickly and leave the decision to that owner.
 

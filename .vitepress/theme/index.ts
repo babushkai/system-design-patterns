@@ -3,6 +3,8 @@ import type { Theme } from "vitepress";
 import { h, onBeforeUnmount, onMounted } from "vue";
 import ChapterOpener from "./components/ChapterOpener.vue";
 import LandingPage from "./components/LandingPage.vue";
+import QuorumExample from "./components/QuorumExample.vue";
+import RetryExample from "./components/RetryExample.vue";
 import "./custom.css";
 
 const BookLayout = {
@@ -78,6 +80,8 @@ export default {
   extends: DefaultTheme,
   Layout: BookLayout,
   enhanceApp({ app }) {
+    app.component("QuorumExample", QuorumExample);
+    app.component("RetryExample", RetryExample);
     app.component("LandingPage", LandingPage);
   },
 } satisfies Theme;

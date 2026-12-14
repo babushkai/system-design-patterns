@@ -974,7 +974,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.9rem;
   padding: 8px 0;
   border-block: 1px solid var(--sdp-rule);
   text-align: left;
@@ -1001,13 +1001,6 @@ body {
   max-width: 100%;
   height: auto;
   margin-inline: auto;
-}
-
-.vp-doc a.diagram-detail {
-  display: block;
-  width: fit-content;
-  margin: -0.45rem 0 1.5rem auto;
-  font: 500 0.8rem/1.5 var(--sdp-font-ui);
 }
 
 .sdp-figure {
@@ -1355,4 +1348,29 @@ body {
   .VPDoc .vp-doc a {
     color: #111;
   }
+}
+
+.vp-doc .worked-example {
+  margin: 1.5rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--sdp-rule);
+  color: var(--sdp-ink);
+  font: 400 .93rem/1.6 var(--sdp-font-ui);
+}
+.worked-example strong {
+  font: 600 1.18rem/1.35 var(--sdp-font-reading);
+}
+.worked-example select {
+  appearance: auto;
+  border: 1px solid var(--sdp-rule-strong);
+  border-radius: 3px;
+  color: var(--sdp-ink);
+  background-color: var(--sdp-paper-raised);
+  padding: .18rem .3rem;
+  font: 1rem var(--sdp-font-mono);
+  cursor: pointer;
+}
+.worked-example :is(button, select):focus-visible {
+  outline: 2px solid var(--sdp-accent);
+  outline-offset: 3px;
 }

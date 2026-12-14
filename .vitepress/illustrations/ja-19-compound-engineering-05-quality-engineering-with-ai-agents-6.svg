@@ -1,108 +1,192 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="662" viewBox="0 0 900 662" role="img" aria-labelledby="title description">
-  <title id="title">高リスクで検査が薄い領域ほど慎重に確認する。</title>
-  <desc id="description">Auth system changes · Payment integration · New API endpoint · Database migration · UI component · Documentation update · Dependency update · Test generation · Refactoring · Config change</desc>
-  <style>
-    :root {
-      color-scheme:light dark;
-      --paper:#f6f2e8; --face:#fdfaf3; --shade:#e0d9ca; --ink:#302a22;
-      --soft:#655b4c; --line:#998a73; --copper:#9a4126; --wash:#f3d9bd; --green:#366457;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper:#171612; --face:#25231e; --shade:#342f26; --ink:#fff5e3;
-        --soft:#e1d6c3; --line:#a89b84; --copper:#f0a57b; --wash:#4c3021; --green:#92c4b1;
-      }
-    }
-    text { font: 24px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
-    .small { font: bold 16px Arial, sans-serif; letter-spacing:2.1px }
-    .note { font: italic 21px Georgia, serif; fill:var(--soft) }
-    .accent { fill:var(--copper) }
-    .wire { fill:none; stroke:var(--green); stroke-width:2 }
-    .leader { fill:none; stroke:var(--soft); stroke-width:1.2 }
-    .rollout { fill:none; stroke:var(--copper); stroke-width:3; stroke-dasharray:8 6 }
-    .metal { fill:var(--face); stroke:var(--ink); stroke-width:1.6; stroke-linejoin:round }
-    .fine { fill:none; stroke:var(--ink); stroke-width:1 }
-  </style>
-  <defs>
-    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
-      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="var(--soft)" stroke-width=".85"/>
-    </pattern>
-    <pattern id="grille" width="4" height="4" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.25" fill="var(--ink)"/>
-    </pattern>
-    <pattern id="vents" width="6" height="10" patternUnits="userSpaceOnUse">
-      <path d="M1 0V10" stroke="var(--ink)" stroke-width="2.2"/>
-    </pattern>
-    </defs>
-  <g stroke-width="1.5" stroke-linejoin="round">
-<rect x="94" y="71" width="390" height="390" rx="1" fill="var(--face)" stroke="var(--line)"/>
-<rect x="94" y="71" width="195" height="195" rx="1" fill="var(--wash)" stroke="var(--line)"/>
-<rect x="289" y="266" width="195" height="195" rx="1" fill="var(--shade)" stroke="var(--line)"/>
-<path d="M94 266L484 266" fill="none" stroke="var(--green)" stroke-width="2"/>
-<path d="M289 71L289 461" fill="none" stroke="var(--green)" stroke-width="2"/>
-<text x="130" y="496" style="font-size:22px;fill:var(--ink);">低網羅率</text>
-<text x="443" y="496" style="font-size:22px;fill:var(--ink);">高網羅率</text>
-<text x="151" y="50" style="font-size:22px;fill:var(--ink);">高リスク</text>
-<text x="151" y="544" style="font-size:22px;fill:var(--ink);">低リスク</text>
-<path d="M73 80V458" fill="none" stroke="var(--green)" stroke-width="2"/>
-<g transform="translate(73 80) scale(1)">
-<g transform="rotate(-90)">
-<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-16f05fdb6293726b8259" width="760" viewBox="0 0 760 798" role="graphics-document document" aria-roledescription="quadrantChart" height="798">
+<defs>
+  <pattern id="cut-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+    <path d="M0 3.2L3.2 0" fill="none" stroke="var(--muted)" stroke-width=".65"/>
+  </pattern>
+  <pattern id="cut-grid" width="3" height="3" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r=".82" stroke="none" fill="var(--ink)"/>
+  </pattern>
+</defs>
+<style>#diagram-16f05fdb6293726b8259{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;fill:#FFFDF8;}#diagram-16f05fdb6293726b8259 .error-icon{fill:#F2E6CF;}#diagram-16f05fdb6293726b8259 .error-text{fill:#0d1930;stroke:#0d1930;}#diagram-16f05fdb6293726b8259 .edge-thickness-normal{stroke-width:2px;}#diagram-16f05fdb6293726b8259 .edge-thickness-thick{stroke-width:3.5px;}#diagram-16f05fdb6293726b8259 .edge-pattern-solid{stroke-dasharray:0;}#diagram-16f05fdb6293726b8259 .edge-pattern-dashed{stroke-dasharray:3;}#diagram-16f05fdb6293726b8259 .edge-pattern-dotted{stroke-dasharray:2;}#diagram-16f05fdb6293726b8259 .marker{fill:#47675E;stroke:#47675E;}#diagram-16f05fdb6293726b8259 .marker.cross{stroke:#47675E;}#diagram-16f05fdb6293726b8259 svg{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;}#diagram-16f05fdb6293726b8259 .cluster-label tspan{font-weight:bold;}#diagram-16f05fdb6293726b8259 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g/>
+<g data-drawing="survey">
+<text x="380" y="28" font-size="24" text-anchor="middle" font-weight="bold">Human Oversight Level</text>
+<rect x="64" y="54" width="668" height="500" fill="none" stroke="var(--ink)"/>
+<path d="M64 54v7M64 554v-7M64 54h7M732 54h-7" stroke="var(--rule)" fill="none"/>
+<path d="M97.4 54v7M97.4 554v-7M64 79h7M732 79h-7" stroke="var(--rule)" fill="none"/>
+<path d="M130.8 54v7M130.8 554v-7M64 104h7M732 104h-7" stroke="var(--rule)" fill="none"/>
+<path d="M164.2 54v7M164.2 554v-7M64 129h7M732 129h-7" stroke="var(--rule)" fill="none"/>
+<path d="M197.6 54v7M197.6 554v-7M64 154h7M732 154h-7" stroke="var(--rule)" fill="none"/>
+<path d="M231 54v7M231 554v-7M64 179h7M732 179h-7" stroke="var(--rule)" fill="none"/>
+<path d="M264.4 54v7M264.4 554v-7M64 204h7M732 204h-7" stroke="var(--rule)" fill="none"/>
+<path d="M297.79999999999995 54v7M297.79999999999995 554v-7M64 229h7M732 229h-7" stroke="var(--rule)" fill="none"/>
+<path d="M331.2 54v7M331.2 554v-7M64 254h7M732 254h-7" stroke="var(--rule)" fill="none"/>
+<path d="M364.59999999999997 54v7M364.59999999999997 554v-7M64 279h7M732 279h-7" stroke="var(--rule)" fill="none"/>
+<path d="M398 54v7M398 554v-7M64 304h7M732 304h-7" stroke="var(--rule)" fill="none"/>
+<path d="M431.4 54v7M431.4 554v-7M64 329h7M732 329h-7" stroke="var(--rule)" fill="none"/>
+<path d="M464.79999999999995 54v7M464.79999999999995 554v-7M64 354h7M732 354h-7" stroke="var(--rule)" fill="none"/>
+<path d="M498.2 54v7M498.2 554v-7M64 379h7M732 379h-7" stroke="var(--rule)" fill="none"/>
+<path d="M531.5999999999999 54v7M531.5999999999999 554v-7M64 404h7M732 404h-7" stroke="var(--rule)" fill="none"/>
+<path d="M565 54v7M565 554v-7M64 429h7M732 429h-7" stroke="var(--rule)" fill="none"/>
+<path d="M598.4 54v7M598.4 554v-7M64 454h7M732 454h-7" stroke="var(--rule)" fill="none"/>
+<path d="M631.8 54v7M631.8 554v-7M64 479h7M732 479h-7" stroke="var(--rule)" fill="none"/>
+<path d="M665.1999999999999 54v7M665.1999999999999 554v-7M64 504h7M732 504h-7" stroke="var(--rule)" fill="none"/>
+<path d="M698.6 54v7M698.6 554v-7M64 529h7M732 529h-7" stroke="var(--rule)" fill="none"/>
+<path d="M732 54v7M732 554v-7M64 554h7M732 554h-7" stroke="var(--rule)" fill="none"/>
+<path d="M398 54V554M64 304H732" stroke="var(--stream)" stroke-dasharray="5 3"/>
+<text x="231" y="579" font-size="16" text-anchor="middle">Low Test Coverage</text>
+<text x="565" y="579" font-size="16" text-anchor="middle">High Test Coverage</text>
+<text x="0" y="0" font-size="15" text-anchor="middle" transform="translate(39 429) rotate(-90)">Low Task Risk</text>
+<text x="0" y="0" font-size="15" text-anchor="middle" transform="translate(39 179) rotate(-90)">High Task Risk</text>
+<text x="565" y="81" font-size="16" text-anchor="middle" font-weight="bold">Full Review + Manual Testing</text>
+<text x="231" y="81" font-size="16" text-anchor="middle" font-weight="bold">Full Review Required</text>
+<text x="231" y="538" font-size="16" text-anchor="middle" font-weight="bold">Spot Check Sufficient</text>
+<text x="565" y="538" font-size="16" text-anchor="middle" font-weight="bold">Automated Gates Sufficient</text>
+<circle cx="331.2" cy="304" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="331.2" y="308" font-size="13" text-anchor="middle">1</text>
+<circle cx="76" cy="618" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="76" y="622" font-size="13" text-anchor="middle">1</text>
+<text x="95" y="624" font-size="17" text-anchor="start">Config change</text>
+<circle cx="631.8000000000001" cy="379" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="631.8000000000001" y="383" font-size="13" text-anchor="middle">2</text>
+<circle cx="410" cy="618" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="410" y="622" font-size="13" text-anchor="middle">2</text>
+<text x="429" y="624" font-size="17" text-anchor="start">Refactoring</text>
+<circle cx="464.79999999999995" cy="454.00000000000006" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="464.79999999999995" y="458.00000000000006" font-size="13" text-anchor="middle">3</text>
+<circle cx="76" cy="652" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="76" y="656" font-size="13" text-anchor="middle">3</text>
+<text x="95" y="658" font-size="17" text-anchor="start">Test generation</text>
+<circle cx="565" cy="353.99999999999994" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="565" y="357.99999999999994" font-size="13" text-anchor="middle">4</text>
+<circle cx="410" cy="652" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="410" y="656" font-size="13" text-anchor="middle">4</text>
+<text x="429" y="658" font-size="17" text-anchor="start">Dependency update</text>
+<circle cx="598.4" cy="504" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="598.4" y="508" font-size="13" text-anchor="middle">5</text>
+<circle cx="76" cy="686" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="76" y="690" font-size="13" text-anchor="middle">5</text>
+<text x="95" y="692" font-size="17" text-anchor="start">Documentation update</text>
+<circle cx="531.5999999999999" cy="403.99999999999994" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="531.5999999999999" y="407.99999999999994" font-size="13" text-anchor="middle">6</text>
+<circle cx="410" cy="686" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="410" y="690" font-size="13" text-anchor="middle">6</text>
+<text x="429" y="692" font-size="17" text-anchor="start">UI component</text>
+<circle cx="231" cy="129" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="231" y="133" font-size="13" text-anchor="middle">7</text>
+<circle cx="76" cy="720" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="76" y="724" font-size="13" text-anchor="middle">7</text>
+<text x="95" y="726" font-size="17" text-anchor="start">Database migration</text>
+<circle cx="398" cy="254.00000000000003" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="398" y="258" font-size="13" text-anchor="middle">8</text>
+<circle cx="410" cy="720" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="410" y="724" font-size="13" text-anchor="middle">8</text>
+<text x="429" y="726" font-size="17" text-anchor="start">New API endpoint</text>
+<circle cx="264.4" cy="104" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="264.4" y="108" font-size="13" text-anchor="middle">9</text>
+<circle cx="76" cy="754" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="76" y="758" font-size="13" text-anchor="middle">9</text>
+<text x="95" y="760" font-size="17" text-anchor="start">Payment integration</text>
+<circle cx="197.6" cy="79.00000000000003" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="197.6" y="83.00000000000003" font-size="13" text-anchor="middle">10</text>
+<circle cx="410" cy="754" r="10" fill="var(--leaf)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="410" y="758" font-size="13" text-anchor="middle">10</text>
+<text x="429" y="760" font-size="17" text-anchor="start">Auth system changes</text>
 </g>
-</g>
-<path d="M97 513H480" fill="none" stroke="var(--green)" stroke-width="2"/>
-<g transform="translate(480 513) scale(1)">
-<g transform="rotate(0)">
-<path d="M0 0L-14-6 -11 0 -14 6Z" fill="var(--green)" stroke="none" stroke-width="1.6"/>
-</g>
-</g>
-<text x="191" y="249" style="font-size:19px;fill:var(--soft);">全件確認</text>
-<text x="386" y="249" style="font-size:19px;fill:var(--soft);">手動試験も実施</text>
-<text x="191" y="445" style="font-size:19px;fill:var(--soft);">抜き取り</text>
-<text x="386" y="445" style="font-size:19px;fill:var(--soft);">自動検査</text>
-<ellipse cx="172" cy="90.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="172" y="96.5" style="font-size:17px;fill:var(--copper);">1</text>
-<text x="544" y="73" style="font-size:20px;fill:var(--copper);">1</text>
-<text x="713" y="73" style="font-size:23px;fill:var(--ink);">Auth system changes</text>
-<ellipse cx="211" cy="110" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="211" y="116" style="font-size:17px;fill:var(--copper);">2</text>
-<text x="544" y="118" style="font-size:20px;fill:var(--copper);">2</text>
-<text x="713" y="118" style="font-size:23px;fill:var(--ink);">Payment integration</text>
-<ellipse cx="289" cy="227" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="289" y="233" style="font-size:17px;fill:var(--copper);">3</text>
-<text x="544" y="163" style="font-size:20px;fill:var(--copper);">3</text>
-<text x="713" y="163" style="font-size:23px;fill:var(--ink);">New API endpoint</text>
-<ellipse cx="191.5" cy="129.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="191.5" y="135.5" style="font-size:17px;fill:var(--copper);">4</text>
-<text x="544" y="208" style="font-size:20px;fill:var(--copper);">4</text>
-<text x="713" y="208" style="font-size:23px;fill:var(--ink);">Database migration</text>
-<ellipse cx="367" cy="344" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="367" y="350" style="font-size:17px;fill:var(--copper);">5</text>
-<text x="544" y="253" style="font-size:20px;fill:var(--copper);">5</text>
-<text x="713" y="253" style="font-size:23px;fill:var(--ink);">UI component</text>
-<ellipse cx="406" cy="422" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="406" y="428" style="font-size:17px;fill:var(--copper);">6</text>
-<text x="544" y="298" style="font-size:20px;fill:var(--copper);">6</text>
-<text x="713" y="298" style="font-size:23px;fill:var(--ink);">Documentation update</text>
-<ellipse cx="386.5" cy="305" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="386.5" y="311" style="font-size:17px;fill:var(--copper);">7</text>
-<text x="544" y="343" style="font-size:20px;fill:var(--copper);">7</text>
-<text x="713" y="343" style="font-size:23px;fill:var(--ink);">Dependency update</text>
-<ellipse cx="328" cy="383" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="328" y="389" style="font-size:17px;fill:var(--copper);">8</text>
-<text x="544" y="388" style="font-size:20px;fill:var(--copper);">8</text>
-<text x="713" y="388" style="font-size:23px;fill:var(--ink);">Test generation</text>
-<ellipse cx="425.5" cy="324.5" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="425.5" y="330.5" style="font-size:17px;fill:var(--copper);">9</text>
-<text x="544" y="433" style="font-size:20px;fill:var(--copper);">9</text>
-<text x="713" y="433" style="font-size:23px;fill:var(--ink);">Refactoring</text>
-<ellipse cx="250" cy="266" rx="8" ry="8" fill="var(--paper)" stroke="var(--copper)"/>
-<text x="250" y="272" style="font-size:17px;fill:var(--copper);">10</text>
-<text x="544" y="478" style="font-size:20px;fill:var(--copper);">10</text>
-<text x="713" y="478" style="font-size:23px;fill:var(--ink);">Config change</text>
-  <path d="M52 574L414 574" fill="none" stroke="var(--line)" stroke-width="2"/>
-<path d="M486 574L848 574" fill="none" stroke="var(--line)" stroke-width="2"/>
-<path d="M440 574l10-6 10 6 -10 6Z" fill="var(--copper)" stroke="none" stroke-width="1.6"/>
-<text x="450" y="624" style="font-size:29px;fill:var(--ink);">高リスクで検査が薄い領域ほど慎重に確認する。</text>
-  </g>
+<style>/* Embedded in each standalone SVG. The host image passes on its color scheme. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f2e8;
+  --leaf: #fdfaf3;
+  --wash: #ede6d8;
+  --ink: #23201a;
+  --muted: #554e43;
+  --rule: #a69881;
+  --accent: #8a4b37;
+  --stream: #416258;
+  --sage: #e0e9df;
+  --rose: #f3e0d6;
+  --gold: #f3e7c9;
+  --blue: #dde8eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171612;
+    --leaf: #302d26;
+    --wash: #23211c;
+    --ink: #fff5e3;
+    --muted: #e1d6c3;
+    --rule: #a89b84;
+    --accent: #ffb38b;
+    --stream: #a6dbc4;
+    --sage: #223b32;
+    --rose: #442c24;
+    --gold: #40341e;
+    --blue: #243941;
+  }
+}
+text, tspan {
+  fill: var(--ink) !important;
+  font-family: Charter, Georgia, 'Noto Serif JP', serif !important;
+}
+rect.labelBox, .statediagram-note &gt; rect, rect.note {
+  fill: var(--tint, var(--gold)) !important;
+  stroke: var(--accent) !important;
+}
+.cluster rect, .statediagram-cluster rect {
+  fill: none !important;
+  stroke: var(--rule) !important;
+  stroke-width: 1.2 !important;
+}
+.cluster-label tspan, .actor tspan, text.actor, .title text {
+  fill: var(--accent) !important;
+  font-weight: bold !important;
+}
+.edgeLabel rect { opacity: 1 !important; fill: var(--paper) !important; }
+.edgeLabel tspan, .messageText, .noteText tspan { font-style: italic; }
+.flowchart-link, .transition, .messageLine0, .messageLine1, .border line {
+  stroke: var(--stream) !important;
+  stroke-width: 1.9 !important;
+}
+marker path, marker circle, marker polygon, .node .state-start, .state-end {
+  fill: var(--stream) !important;
+  stroke: var(--stream) !important;
+}
+line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-width: 1.35 !important; stroke-dasharray: 4 4; }
+.sequenceNumber { fill: var(--paper) !important; }
+
+/* The drawings use a constant pen width at their native scale. */
+.engraving {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.engraving .hair { fill: none; stroke-width: 1; }
+.engraving .green-line, .engraving .accent-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--stream);
+}
+.engraving .accent-line { stroke: var(--accent); }
+/* Scope these rules to the diagram ID to outrank Mermaid's classDef colors. */
+#diagram-16f05fdb6293726b8259 :is(.node, .strip) .label tspan { fill: var(--ink) !important; }
+#diagram-16f05fdb6293726b8259 :is(.node, .strip) .label .row:not(:first-child) { fill: var(--muted) !important; }
+.strip .step { fill: var(--accent) !important; font: bold 18px Georgia, serif; }
+
+/* An SVG viewer can put a transparent figure on a canvas opposite to its
+   advertised color scheme. Keep the letterforms intact over a narrow rim. */
+.routed text {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+/* Both arrow colors contrast with either paper, including standalone views. */
+.routed &gt; path {
+  --stream: #568e7a;
+  --accent: #bc7451;
+}
+</style>
 </svg>

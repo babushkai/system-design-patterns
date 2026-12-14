@@ -36,7 +36,7 @@ export function diagramId(source) {
   return hash.digest('hex').slice(0, 20)
 }
 
-// Look up the editorial drawing by source, independent of the technical
+// Look up the checked-in SVG by source, independent of the technical
 // renderer's theme and version. Identical diagrams share one drawing.
 const plates = JSON.parse(read('illustrations/index.json'))
 function plateName(source) {

@@ -62,7 +62,11 @@ A read queries enough natural replicas to obtain `R` acceptable responses. The c
 
 If every successful write stores on `W` members and every read samples `R` members of the **same fixed set of `N` natural replicas**, then `W + R > N` guarantees that a read quorum intersects the replica set of every completed write. That set argument is valuable, but it is not by itself a proof of linearizability.
 
-The guarantee is narrower than the inequality suggests, and the traces below explore the gaps. It assumes the write and the read were directed at the same set of N replicas, which a topology change or a sloppy quorum can violate. It assumes a write either reached W replicas or failed, when in practice a write that reached fewer than W is reported as failed and may still have reached some replicas, where later reads can find it. And it says only that the read will find the latest value among its responses, not how to recognize which of the differing responses is latest, which is the job of versions.
+<QuorumExample />
+
+Try reducing R from 3 to 2 with W fixed at 3. Replicas A, B and C can acknowledge the write while D and E answer the read. Both operations succeed, yet the reader sees only the old value.
+
+The arithmetic assumes a fixed membership and a completed write. A topology change or a substitute replica can break the shared-set assumption. A timeout leaves the outcome unknown. A reader also needs version metadata to distinguish older values from newer or concurrent ones.
 
 The reader must still identify the newest intersecting version correctly. Concurrent writes may be incomparable. Sloppy quorums may use different nodes. A write in progress may have reached fewer than `W` replicas: one read can observe it, while a later read misses it and returns an older version. The Attiya–Bar-Noy–Dolev atomic-register protocol closes this “new/old inversion” by assigning ordered tags and writing the selected value back to a quorum during reads. Most Dynamo-style eventually consistent stores choose lower read cost instead.
 

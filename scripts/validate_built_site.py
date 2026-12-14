@@ -189,8 +189,7 @@ def main() -> int:
     if retired_logo.exists():
         errors.append("retired visual identity was copied to the built site: logo.svg")
 
-    # The main image must be an illustration from the repository. The
-    # generated technical view is available separately for full detail.
+    # Check that every inline diagram is backed by a versioned SVG.
     illustrations = {
         "/diagrams/" + hashlib.sha256(path.read_bytes()).hexdigest()[:20] + ".svg"
         for path in (ROOT / ".vitepress" / "illustrations").glob("*.svg")
@@ -211,8 +210,7 @@ def main() -> int:
         for src in parser.diagrams:
             if src not in illustrations:
                 errors.append(f"{relative}: missing checked-in illustration for {src}")
-        details = [href for href in parser.hrefs if href.startswith("/diagrams/")]
-        for src in parser.diagrams + details:
+        for src in parser.diagrams:
             diagram = DIST / src.lstrip("/")
             if not src.endswith(".svg") or not diagram.is_file():
                 errors.append(f"{relative}: missing static SVG {src}")

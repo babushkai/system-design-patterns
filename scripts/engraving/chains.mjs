@@ -44,28 +44,28 @@ export function drawChain(root, element) {
     return {width: Math.ceil(width), height: Math.ceil(height)}
   })
   ruler.remove()
-  const width = Math.max(430, ...metrics.map(m => m.width + 188))
+  const width = Math.max(340, ...metrics.map(m => m.width + 124))
   const strip = element('g', {class:'strip'})
   let y = 0
   for (const [index, node] of order.entries()) {
-    const height = Math.max(108, metrics[index].height + 24)
+    const height = Math.max(68, metrics[index].height + 24)
     const top = y + height / 2
     const illustration = node.querySelector('[data-drawing]')
     const caption = node.querySelector('.label')
     const n = element('text', {x: 9, y: top + 6, class: 'step'})
     n.textContent = String(index + 1).padStart(2, '0')
     strip.append(n)
-    illustration.setAttribute('transform', `translate(46 ${top - 44})`)
-    caption.setAttribute('transform', `translate(162 ${top - metrics[index].height / 2})`)
+    illustration.setAttribute('transform', `translate(40 ${top - 22}) scale(.5)`)
+    caption.setAttribute('transform', `translate(102 ${top - metrics[index].height / 2})`)
     for (const t of caption.querySelectorAll('text,tspan')) t.setAttribute('text-anchor','start')
     strip.append(illustration, caption)
     y += height
     if (index < order.length - 1) {
       strip.append(element('path', {
-        d:`M2 ${y}H72M128 ${y}H${width}`, stroke:'var(--rule)', 'stroke-width':1.2,
+        d:`M2 ${y}H48M86 ${y}H${width}`, stroke:'var(--rule)', 'stroke-width':1.2,
       }))
       strip.append(element('path', {
-        d:`M100 ${y-12}v23m-6-7l6 7 6-7`, stroke:'var(--stream)', 'stroke-width':2.3, fill:'none',
+        d:`M67 ${y-12}v23m-6-7l6 7 6-7`, stroke:'var(--stream)', 'stroke-width':2.3, fill:'none',
       }))
     }
   }

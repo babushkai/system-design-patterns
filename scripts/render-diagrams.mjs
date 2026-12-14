@@ -1,6 +1,5 @@
-// npm run docs:dev and docs:build generate missing SVGs using installed Chrome.
-// Set CHROME_PATH for another Chromium binary. Restart the dev server after editing
-// Mermaid sources or the embedded theme so new asset URLs are generated.
+// Regular builds publish the checked-in SVG files. Use --refresh to redraw the
+// source-based figures with Chrome after changing the technical layout.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { diagramId, illustration, plateFor, modules, styles, theme } from './diagram-id.mjs'
@@ -8,7 +7,13 @@ import { diagramId, illustration, plateFor, modules, styles, theme } from './dia
 const output = 'public/diagrams'
 mkdirSync(output, { recursive: true })
 const jobs = new Map()
-// Keep shared links to the cache hierarchy working when the rendering theme changes.
+const refresh = process.argv.includes('--refresh')
+const customLayouts = new Set([
+  'cache-tiers',
+  '02-distributed-databases-03-leaderless-replication-1',
+  '06-scaling-01-load-balancing-1',
+])
+// Preserve shared cache hierarchy URLs when the artwork changes.
 const cacheLinks = ['cache-tiers.svg', 'eb64ae72f2224699b50c.svg']
 let cacheDiagram
 const stale = new Set(readdirSync(output).filter(name => /^[a-f0-9]{20}\.svg$/.test(name)))
@@ -24,6 +29,10 @@ for (const prefix of ['', 'ja/']) {
       const id = diagramId(source)
       const path = `${output}/${id}.svg`
       const plate = plateFor(source)
+      if (plate && refresh && !customLayouts.has(plate.name)) {
+        jobs.set(id, { file, source, path: '.vitepress/illustrations/' + plate.name + '.svg' })
+        continue
+      }
       if (plate) {
         const { name, id } = plate
         const asset = id + '.svg'
@@ -31,6 +40,7 @@ for (const prefix of ['', 'ja/']) {
         stale.delete(asset)
         if (!existsSync(target)) copyFileSync('.vitepress/illustrations/' + name + '.svg', target)
         if (name === 'cache-tiers') cacheDiagram = target
+        continue
       }
       stale.delete(id + '.svg')
       if (existsSync(path)) continue
@@ -84,7 +94,7 @@ async function render() {
         const { renderPlate } = await import('/plate.mjs')
         return renderPlate(input)
       }, { id, source, styles })
-      writeFileSync(path, svg)
+      writeFileSync(path, svg.replaceAll('><', '>\n<').replace(/[ \t]+$/gm, '') + '\n')
     } catch (error) {
       errors.push(file)
       console.error(file, error.message.slice(0, 300))
@@ -97,5 +107,5 @@ try {
   await browser.close()
 }
 if (errors.length) throw Error(`${errors.length} diagrams failed`)
-finish()
+if (!refresh) finish()
 console.log('Rendered', jobs.size, 'unique SVGs')

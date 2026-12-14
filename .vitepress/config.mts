@@ -172,8 +172,7 @@ export default defineConfig({
         if (token.info.trim() !== 'mermaid') return fence(tokens, index, options, env, self)
 
         const plate = plateFor(token.content)
-        const detail = '/diagrams/' + diagramId(token.content) + '.svg'
-        const src = plate ? '/diagrams/' + plate.id + '.svg' : detail
+        const src = '/diagrams/' + (plate?.id ?? diagramId(token.content)) + '.svg'
         const heading = tokens.slice(0, index).reverse().find(t => t.type === 'heading_open')
         const title = heading ? tokens[tokens.indexOf(heading) + 1].content : ''
         const ja = env.relativePath?.startsWith('ja/')
@@ -181,9 +180,7 @@ export default defineConfig({
         const number = tokens.slice(0, index + 1).filter(t => t.type === 'fence' && t.info.trim() === 'mermaid').length
         const caption = (ja ? '図 ' : 'Fig. ') + String(number).padStart(2, '0')
         const alt = md.utils.escapeHtml(plate?.title || title || label)
-        const full = ja ? '詳細図を開く' : 'View full technical diagram'
-        const link = plate ? `<a class="diagram-detail" href="${detail}" target="_blank" rel="noopener">${full} ↗</a>` : ''
-        return `<button class="diagram" type="button"><span class="diagram-caption" aria-hidden="true"><b>${caption}</b>${md.utils.escapeHtml(title)}</span><img src="${src}" alt="${alt}" loading="lazy"></button>${link}\n`
+        return `<button class="diagram" type="button" aria-label="${label} — ${alt}"><span class="diagram-caption" aria-hidden="true"><b>${caption}</b>${md.utils.escapeHtml(title)}</span><img src="${src}" alt="${alt}" loading="lazy"></button>\n`
       }
     },
     math: true,

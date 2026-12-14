@@ -28,10 +28,10 @@ async function layout(id, source, dense = false) {
     const width = Math.ceil(bounds.width)
     const height = Math.ceil(bounds.height)
     const side = dense || (compact && width > 128)
-    const scale = state ? 0.68 : dense ? 0.66 : side ? 0.82 : 1
+    const scale = state ? 0.44 : dense ? 0.42 : 0.5
     this.dataset.layout = JSON.stringify({ width, height, side, scale })
     return new DOMRect(0, 0,
-      side ? width + 100 : Math.max(width, 108 * scale),
+      side ? width + 62 : Math.max(width, 108 * scale),
       side ? Math.max(height, 90 * scale) : height + 91 * scale)
   }
   try {
@@ -90,9 +90,9 @@ function drawNodes(root, cut) {
         .replaceAll('&lt;', '<').replaceAll('&gt;', '>')
     }
     const name = subject(lines[0]?.textContent || text.textContent, type)
-    const x = side ? -(width + 100) / 2 : -54 * scale
+    const x = side ? -(width + 62) / 2 : -54 * scale
     const y = side ? -44 * scale : -(height + 91 * scale) / 2
-    const captionX = side ? 50 : 0
+    const captionX = side ? 31 : 0
     const captionY = side ? -height / 2 : y + 91 * scale
     if (shape) {
       const color = shape.style.fill
@@ -117,7 +117,7 @@ function drawNodes(root, cut) {
 
 function drawSequence(root, cut) {
   const bounds = root.viewBox.baseVal
-  const extra = 97
+  const extra = 54
   root.setAttribute('viewBox', [bounds.x, bounds.y - extra, bounds.width, bounds.height + extra].join(' '))
   for (const box of root.querySelectorAll('rect.actor')) {
     const text = box.parentElement.querySelector('text.actor')
@@ -127,7 +127,7 @@ function drawSequence(root, cut) {
     const h = Number(box.getAttribute('height'))
     const top = box.classList.contains('actor-top')
     if (top) {
-      box.before(cut(subject(text.textContent, 'participant'), x + w / 2 - 54, y - 85))
+      box.before(cut(subject(text.textContent, 'participant'), x + w / 2 - 27, y - 43, 0.5))
       const lifeline = box.parentElement.parentElement.querySelector('line[id^="actor"]')
       if (lifeline) lifeline.setAttribute('y1', y + h - 9)
     }
