@@ -3,6 +3,8 @@ import type { Theme } from "vitepress";
 import { h, onBeforeUnmount, onMounted } from "vue";
 import ChapterOpener from "./components/ChapterOpener.vue";
 import LandingPage from "./components/LandingPage.vue";
+import QuorumExample from "./components/QuorumExample.vue";
+import RetryExample from "./components/RetryExample.vue";
 import "./custom.css";
 
 const BookLayout = {
@@ -28,8 +30,8 @@ const BookLayout = {
      */
     let figureDialog: HTMLDialogElement | null = null;
     const enlargeFigure = (event: MouseEvent) => {
-      const figure = (event.target as Element | null)?.closest?.(".vp-doc .mermaid");
-      const source = figure?.querySelector("svg");
+      const figure = (event.target as Element | null)?.closest?.(".vp-doc .diagram");
+      const source = figure?.querySelector("img");
       if (!source || window.getSelection()?.toString()) {
         return;
       }
@@ -37,16 +39,16 @@ const BookLayout = {
       if (!figureDialog) {
         figureDialog = document.createElement("dialog");
         figureDialog.className = "sdp-figure";
-        figureDialog.setAttribute("aria-label", "Enlarged diagram");
         figureDialog.addEventListener("click", () => figureDialog?.close());
         figureDialog.addEventListener("close", () => figureDialog?.replaceChildren());
         document.body.append(figureDialog);
       }
 
-      const natural = source.viewBox.baseVal.width || source.getBoundingClientRect().width;
-      const width = Math.min(window.innerWidth * 0.94 - 56, natural * 2.2);
-      const copy = source.cloneNode(true) as SVGSVGElement;
-      copy.removeAttribute("height");
+      figureDialog.setAttribute("aria-label", source.alt);
+      const natural = source.naturalWidth || source.getBoundingClientRect().width;
+      const width = Math.max(natural, Math.min(window.innerWidth * 0.94 - 56, natural * 2.2));
+      const copy = source.cloneNode(true) as HTMLImageElement;
+      copy.loading = "eager";
       copy.style.cssText = `display:block;width:${Math.round(width)}px;max-width:none;height:auto`;
 
       const sheet = document.createElement("div");
@@ -78,6 +80,8 @@ export default {
   extends: DefaultTheme,
   Layout: BookLayout,
   enhanceApp({ app }) {
+    app.component("QuorumExample", QuorumExample);
+    app.component("RetryExample", RetryExample);
     app.component("LandingPage", LandingPage);
   },
 } satisfies Theme;

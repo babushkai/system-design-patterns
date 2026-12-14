@@ -39,3 +39,6 @@ yarn.lock
 pnpm-lock.yaml
 
 .claude/
+
+# Static diagrams generated from chapter sources
+/public/diagrams/

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useData, withBase } from 'vitepress'
+import { useData } from 'vitepress'
+import { chapterHref } from '../chapterHref'
 import bookManifest from '../../../book.manifest.json'
 
 type Locale = 'en' | 'ja'
@@ -36,7 +37,7 @@ const entry = computed(() => {
   const { part, index } = found
   const ja = locale.value === 'ja'
   return {
-    partHref: withBase(`/${ja ? 'ja/' : ''}${part.chapters[0].route}`),
+    partHref: chapterHref(part.chapters[0].route, locale.value),
     partLabel: ja ? `第${part.number}部` : `Part ${part.number}`,
     partTitle: part.title[locale.value],
     folio: ja
@@ -47,7 +48,7 @@ const entry = computed(() => {
 </script>
 
 <template>
-  <div v-if="entry" class="chapter-opener" :lang="locale">
+  <div v-if="entry" class="chapter-opener running-head" :lang="locale">
     <a class="opener-part" :href="entry.partHref">
       <b>{{ entry.partLabel }}</b><i aria-hidden="true">·</i>{{ entry.partTitle }}
     </a>

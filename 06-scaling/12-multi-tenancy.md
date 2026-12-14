@@ -125,22 +125,18 @@ The consumer authenticates the producer, validates the envelope, resolves curren
 
 ## Isolation Models
 
-```mermaid
-flowchart LR
-    POOL[Pool<br/>shared app, tables and workers]
-    BRIDGE[Bridge<br/>shared app, tenant schema/database]
-    CELL[Cell<br/>bounded tenant cohort, full stack slice]
-    SILO[Silo<br/>tenant-dedicated stack/account]
-    POOL -->|promote/move| BRIDGE
-    BRIDGE -->|larger blast boundary| CELL
-    CELL -->|dedicated requirement| SILO
-```
+Suppose one tenant saturates the worker pool. Which other tenants wait? Now repeat the question for a failed database migration. The two answers can differ.
+
+| Model | What a tenant shares | Who else can be affected? |
+|---|---|---|
+| Pool | Tables, workers and application instances | Any tenant using the saturated pool |
+| Bridge | Application and workers, with separate schemas or databases | A migration can stay local while worker exhaustion spreads |
+| Cell | A bounded slice of the stack | Other tenants in that cell, plus any callers of shared dependencies |
+| Silo | A dedicated stack, sometimes a dedicated account | Other stacks can still share identity, deployment or regional infrastructure |
 
 ### Pool
 
-Shared tables, services, queues, and infrastructure minimize marginal cost and simplify fleet-wide rollout. Costs:
-
-The pool, bridge, cell, and silo models are points on a single line between cost and isolation. At one end, every tenant shares everything, which is the cheapest arrangement and gives the weakest isolation, since any defect or overload anywhere touches everyone. At the other, each tenant has dedicated infrastructure, which gives strong isolation and multiplies the cost and the operational burden by the number of tenants. Most services end up with a mixture, pooling small tenants and isolating large or regulated ones, which is why the choice is best made per dimension rather than once for the whole system.
+A pool minimizes per-tenant provisioning and simplifies rollout. That economy puts more responsibility on the application.
 
 - every index/query/cache/object/message needs tenant scope;
 - a missing predicate can leak data;

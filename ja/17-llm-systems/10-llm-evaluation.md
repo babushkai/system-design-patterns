@@ -21,14 +21,13 @@
 
 ## 評価器のはしご
 
-```mermaid
-graph TD
-    L1["LEVEL 1 — programmatic (run on everything)<br/>schema validates · regex/contains · exact match ·<br/>code compiles, tests pass · latency/cost bounds"]
-    L2["LEVEL 2 — model-graded (run on the suite + samples)<br/>rubric-per-criterion judges · pairwise comparison ·<br/>groundedness vs retrieved context"]
-    L3["LEVEL 3 — human (run on disagreements + high stakes)<br/>domain review · preference labels →<br/>which become judge calibration data"]
-    L1 --> L2 --> L3
-    L3 -.->|"labels calibrate"| L2
-```
+| 評価方法 | 対象 | 見つけられる失敗の例 |
+|---|---|---|
+| 自動検査 | 全件 | 検索結果にない文書 ID を引用している |
+| モデル判定 | 評価セットと抽出した実例 | 引用先は存在するが、本文と回答が矛盾している |
+| 専門家の確認 | 判定が割れた事例と重大な判断 | 回答の根拠になった規則がすでに失効している |
+
+専門家が確定した事例を判定モデルの調整に使います。別に取り置いた事例で一致率を測ると、判定モデルを変更した影響を確認できます。
 
 **レベル1: アサーション。** 安価で決定的、すべての出力に永遠に実行します。構造化出力の妥当性、必須/禁止コンテンツ、ツール呼び出しの整形式性、そしてコードには*実行*: テストスイートの合格がゴールドの採点者です。コーディング評価が最も信頼できるカテゴリなのはこのためです([検証者の非対称性](./01-agent-fundamentals.md)、再び)。可能な限りすべてをこのレベルへ絞り出すこと。レベル2からここへ移した検査は、速く、安く、議論の余地がなくなります。
 

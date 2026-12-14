@@ -1,8 +1,7 @@
 import type { HeadConfig } from 'vitepress'
-import { withMermaid } from 'vitepress-plugin-mermaid'
+import { defineConfig } from 'vitepress'
+import { diagramId, plateFor } from '../scripts/diagram-id.mjs'
 import bookManifest from '../book.manifest.json'
-// Shared with scripts/build_book_sources.py so site and PDF/EPUB diagrams use one palette.
-import mermaidTheme from './mermaid-theme.json'
 
 /**
  * Part and chapter order lives in `book.manifest.json`, the same file that drives the
@@ -54,7 +53,7 @@ const canonicalHref = (relativePath: string) => {
   return `${SITE_URL}/${clean}`
 }
 
-export default withMermaid({
+export default defineConfig({
   title: 'System Design Patterns',
   description: 'An architecture fieldbook for reliable distributed, data, ML, and AI systems',
 
@@ -166,6 +165,24 @@ export default withMermaid({
   },
 
   markdown: {
+    config(md) {
+      const fence = md.renderer.rules.fence!
+      md.renderer.rules.fence = (tokens, index, options, env, self) => {
+        const token = tokens[index]
+        if (token.info.trim() !== 'mermaid') return fence(tokens, index, options, env, self)
+
+        const plate = plateFor(token.content)
+        const src = '/diagrams/' + (plate?.id ?? diagramId(token.content)) + '.svg'
+        const heading = tokens.slice(0, index).reverse().find(t => t.type === 'heading_open')
+        const title = heading ? tokens[tokens.indexOf(heading) + 1].content : ''
+        const ja = env.relativePath?.startsWith('ja/')
+        const label = ja ? '図を拡大' : 'Enlarge diagram'
+        const number = tokens.slice(0, index + 1).filter(t => t.type === 'fence' && t.info.trim() === 'mermaid').length
+        const caption = (ja ? '図 ' : 'Fig. ') + String(number).padStart(2, '0')
+        const alt = md.utils.escapeHtml(plate?.title || title || label)
+        return `<button class="diagram" type="button" aria-label="${label} — ${alt}"><span class="diagram-caption" aria-hidden="true"><b>${caption}</b>${md.utils.escapeHtml(title)}</span><img src="${src}" alt="${alt}" loading="lazy"></button>\n`
+      }
+    },
     math: true,
     lineNumbers: true,
     theme: {
@@ -176,8 +193,4 @@ export default withMermaid({
 
   lastUpdated: true,
   cleanUrls: true,
-mermaid: mermaidTheme,
-mermaidPlugin: {
-  class: 'mermaid',
-},
 })

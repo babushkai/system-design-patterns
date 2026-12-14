@@ -1,0 +1,383 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-7db919347ff87e8df5c3" width="399" class="statediagram" viewBox="0 0 398.80078125 489.6199951171875" role="graphics-document document" aria-roledescription="stateDiagram" height="490">
+<defs>
+  <pattern id="cut-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+    <path d="M0 3.2L3.2 0" fill="none" stroke="var(--muted)" stroke-width=".65"/>
+  </pattern>
+  <pattern id="cut-grid" width="3" height="3" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r=".82" stroke="none" fill="var(--ink)"/>
+  </pattern>
+<g id="cut-passed" class="engraving">
+<path d="M24 76H84L91 82H17Z" fill="url(#cut-hatch)"/>
+    <circle cx="54" cy="42" r="35" fill="url(#cut-hatch)"/>
+<circle cx="54" cy="42" r="30"/>
+    <g transform="translate(54 42)">
+<g transform="rotate(0)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(15)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(30)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(45)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(60)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(75)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(90)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(105)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(120)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(135)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(150)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(165)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(180)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(195)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(210)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(225)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(240)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(255)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(270)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(285)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(300)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(315)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(330)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(345)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+</g>
+    <circle cx="54" cy="42" r="20" fill="var(--wash)"/>
+    <g fill="var(--stream)" stroke="var(--stream)">
+<path d="M42 43L51 52L67 32" fill="none" stroke-width="4"/>
+</g>
+</g>
+<g id="cut-failed" class="engraving">
+<path d="M24 76H84L91 82H17Z" fill="url(#cut-hatch)"/>
+    <circle cx="54" cy="42" r="35" fill="url(#cut-hatch)"/>
+<circle cx="54" cy="42" r="30"/>
+    <g transform="translate(54 42)">
+<g transform="rotate(0)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(15)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(30)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(45)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(60)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(75)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(90)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(105)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(120)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(135)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(150)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(165)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(180)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(195)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(210)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(225)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(240)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(255)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(270)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(285)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(300)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(315)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(330)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+<g transform="rotate(345)">
+<path d="M0-28V-24" class="hair"/>
+</g>
+</g>
+    <circle cx="54" cy="42" r="20" fill="var(--wash)"/>
+    <g fill="var(--accent)" stroke="var(--accent)">
+<path d="M44 32L64 52M44 52L64 32" stroke-width="4"/>
+</g>
+</g>
+<g id="cut-breaker" class="engraving">
+    <path d="M7 56L80 43L101 56V67L28 82L7 68Z" fill="url(#cut-hatch)"/>
+    <path d="M7 56L80 43L101 56L28 71Z"/>
+    <g transform="translate(0 0)">
+<ellipse cx="30" cy="56" rx="11" ry="5" fill="var(--wash)"/>
+      <path d="M24 37V55Q30 60 36 55V37Z" fill="url(#cut-hatch)"/>
+<ellipse cx="30" cy="37" rx="6" ry="3"/>
+</g>
+<g transform="translate(46 -8)">
+<ellipse cx="30" cy="56" rx="11" ry="5" fill="var(--wash)"/>
+      <path d="M24 37V55Q30 60 36 55V37Z" fill="url(#cut-hatch)"/>
+<ellipse cx="30" cy="37" rx="6" ry="3"/>
+</g>
+    <path d="M30 37L67 8" stroke-width="6"/>
+<path d="M30 37L67 8" class="accent-line"/>
+    <path d="M70 18L65 24M76 22V14M82 18L87 12" class="green-line"/>
+</g>
+</defs>
+<style>#diagram-7db919347ff87e8df5c3{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;fill:#FFFDF8;}#diagram-7db919347ff87e8df5c3 .error-icon{fill:#F2E6CF;}#diagram-7db919347ff87e8df5c3 .error-text{fill:#0d1930;stroke:#0d1930;}#diagram-7db919347ff87e8df5c3 .edge-thickness-normal{stroke-width:2px;}#diagram-7db919347ff87e8df5c3 .edge-thickness-thick{stroke-width:3.5px;}#diagram-7db919347ff87e8df5c3 .edge-pattern-solid{stroke-dasharray:0;}#diagram-7db919347ff87e8df5c3 .edge-pattern-dashed{stroke-dasharray:3;}#diagram-7db919347ff87e8df5c3 .edge-pattern-dotted{stroke-dasharray:2;}#diagram-7db919347ff87e8df5c3 .marker{fill:#47675E;stroke:#47675E;}#diagram-7db919347ff87e8df5c3 .marker.cross{stroke:#47675E;}#diagram-7db919347ff87e8df5c3 svg{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;}#diagram-7db919347ff87e8df5c3 defs #statediagram-barbEnd{fill:#47675E;stroke:#47675E;}#diagram-7db919347ff87e8df5c3 g.stateGroup text{fill:#653427;stroke:none;font-size:10px;}#diagram-7db919347ff87e8df5c3 g.stateGroup text{fill:#FFFDF8;stroke:none;font-size:10px;}#diagram-7db919347ff87e8df5c3 g.stateGroup .state-title{font-weight:bolder;fill:#FFFDF8;}#diagram-7db919347ff87e8df5c3 g.stateGroup rect{fill:#8A4B37;stroke:#653427;}#diagram-7db919347ff87e8df5c3 g.stateGroup line{stroke:#47675E;stroke-width:1;}#diagram-7db919347ff87e8df5c3 .transition{stroke:#47675E;stroke-width:1;fill:none;}#diagram-7db919347ff87e8df5c3 .stateGroup .composit{fill:#f4f4f4;border-bottom:1px;}#diagram-7db919347ff87e8df5c3 .stateGroup .alt-composit{fill:#e0e0e0;border-bottom:1px;}#diagram-7db919347ff87e8df5c3 .state-note{stroke:hsl(52.6829268293, 60%, 73.9215686275%);fill:#fff5ad;}#diagram-7db919347ff87e8df5c3 .state-note text{fill:#333;stroke:none;font-size:10px;}#diagram-7db919347ff87e8df5c3 .stateLabel .box{stroke:none;stroke-width:0;fill:#8A4B37;opacity:0.5;}#diagram-7db919347ff87e8df5c3 .edgeLabel .label rect{fill:#8A4B37;opacity:0.5;}#diagram-7db919347ff87e8df5c3 .edgeLabel .label text{fill:#3A342B;}#diagram-7db919347ff87e8df5c3 .label div .edgeLabel{color:#3A342B;}#diagram-7db919347ff87e8df5c3 .stateLabel text{fill:#FFFDF8;font-size:10px;font-weight:bold;}#diagram-7db919347ff87e8df5c3 .node circle.state-start{fill:#47675E;stroke:#47675E;}#diagram-7db919347ff87e8df5c3 .node .fork-join{fill:#47675E;stroke:#47675E;}#diagram-7db919347ff87e8df5c3 .node circle.state-end{fill:#653427;stroke:#f4f4f4;stroke-width:1.5;}#diagram-7db919347ff87e8df5c3 .end-state-inner{fill:#f4f4f4;stroke-width:1.5;}#diagram-7db919347ff87e8df5c3 .node rect{fill:#8A4B37;stroke:#653427;stroke-width:1px;}#diagram-7db919347ff87e8df5c3 .node polygon{fill:#8A4B37;stroke:#653427;stroke-width:1px;}#diagram-7db919347ff87e8df5c3 #statediagram-barbEnd{fill:#47675E;}#diagram-7db919347ff87e8df5c3 .statediagram-cluster rect{fill:#8A4B37;stroke:#653427;stroke-width:1px;}#diagram-7db919347ff87e8df5c3 .cluster-label,#diagram-7db919347ff87e8df5c3 .nodeLabel{color:#FFFDF8;}#diagram-7db919347ff87e8df5c3 .statediagram-cluster rect.outer{rx:5px;ry:5px;}#diagram-7db919347ff87e8df5c3 .statediagram-state .divider{stroke:#653427;}#diagram-7db919347ff87e8df5c3 .statediagram-state .title-state{rx:5px;ry:5px;}#diagram-7db919347ff87e8df5c3 .statediagram-cluster.statediagram-cluster .inner{fill:#f4f4f4;}#diagram-7db919347ff87e8df5c3 .statediagram-cluster.statediagram-cluster-alt .inner{fill:#F2E6CF;}#diagram-7db919347ff87e8df5c3 .statediagram-cluster .inner{rx:0;ry:0;}#diagram-7db919347ff87e8df5c3 .statediagram-state rect.basic{rx:5px;ry:5px;}#diagram-7db919347ff87e8df5c3 .statediagram-state rect.divider{stroke-dasharray:10,10;fill:#F2E6CF;}#diagram-7db919347ff87e8df5c3 .note-edge{stroke-dasharray:5;}#diagram-7db919347ff87e8df5c3 .statediagram-note rect{fill:#fff5ad;stroke:hsl(52.6829268293, 60%, 73.9215686275%);stroke-width:1px;rx:0;ry:0;}#diagram-7db919347ff87e8df5c3 .statediagram-note rect{fill:#fff5ad;stroke:hsl(52.6829268293, 60%, 73.9215686275%);stroke-width:1px;rx:0;ry:0;}#diagram-7db919347ff87e8df5c3 .statediagram-note text{fill:#333;}#diagram-7db919347ff87e8df5c3 .statediagram-note .nodeLabel{color:#333;}#diagram-7db919347ff87e8df5c3 .statediagram .edgeLabel{color:red;}#diagram-7db919347ff87e8df5c3 #dependencyStart,#diagram-7db919347ff87e8df5c3 #dependencyEnd{fill:#47675E;stroke:#47675E;stroke-width:1;}#diagram-7db919347ff87e8df5c3 .statediagramTitleText{text-anchor:middle;font-size:18px;fill:#FFFDF8;}#diagram-7db919347ff87e8df5c3 .cluster-label tspan{font-weight:bold;}#diagram-7db919347ff87e8df5c3 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g>
+<defs>
+<marker id="diagram-7db919347ff87e8df5c3_statediagram-barbEnd" refX="19" refY="7" markerWidth="20" markerHeight="14" markerUnits="strokeWidth" orient="auto">
+<path d="M 19,7 L9,13 L14,7 L9,1 Z"/>
+</marker>
+</defs>
+<g class="root">
+<g class="clusters"/>
+<g class="edgePaths">
+<path d="M221.609,22L221.609,26.167C221.609,30.333,221.609,38.667,221.609,47C221.609,55.333,221.609,63.667,221.609,67.833L221.609,72" id="edge189" class="edge-thickness-normal transition" style="fill:none" marker-end="url(#diagram-7db919347ff87e8df5c3_statediagram-barbEnd)"/>
+<path d="M159.482,183.54L152.798,189.54C146.115,195.54,132.747,207.54,126.063,219.54C119.379,231.54,119.379,243.54,119.379,249.54L119.379,255.54" id="edge190" class="edge-thickness-normal transition" style="fill:none" marker-end="url(#diagram-7db919347ff87e8df5c3_statediagram-barbEnd)"/>
+<path d="M88.334,332.58L83.498,338.58C78.663,344.58,68.992,356.58,74.453,368.58C79.915,380.58,100.509,392.58,110.806,398.58L121.103,404.58" id="edge191" class="edge-thickness-normal transition" style="fill:none" marker-end="url(#diagram-7db919347ff87e8df5c3_statediagram-barbEnd)"/>
+<path d="M257.836,404.58L268.836,398.58C279.837,392.58,301.838,380.58,312.839,362.16C323.84,343.74,323.84,318.9,323.84,294.06C323.84,269.22,323.84,244.38,317.156,225.96C310.472,207.54,297.104,195.54,290.42,189.54L283.736,183.54" id="edge192" class="edge-thickness-normal transition" style="fill:none" marker-end="url(#diagram-7db919347ff87e8df5c3_statediagram-barbEnd)"/>
+<path d="M187.211,404.58L187.211,398.58C187.211,392.58,187.211,380.58,181.749,368.58C176.288,356.58,165.365,344.58,159.903,338.58L154.442,332.58" id="edge193" class="edge-thickness-normal transition" style="fill:none" marker-end="url(#diagram-7db919347ff87e8df5c3_statediagram-barbEnd)"/>
+</g>
+<g class="edgeLabels">
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel" transform="translate(119.37890625, 219.54000091552734)">
+<g class="label" transform="translate(-78.671875, -11)">
+<rect rx="0" ry="0" width="157.26904296875" height="22.000476837158203"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row">failures &gt; threshold</tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel" transform="translate(59.3203125, 368.5800018310547)">
+<g class="label" transform="translate(-51.3203125, -11)">
+<rect rx="0" ry="0" width="102.59597778320312" height="22.000476837158203"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row">after timeout</tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel" transform="translate(323.83984375, 294.060001373291)">
+<g class="label" transform="translate(-66.9609375, -11)">
+<rect rx="0" ry="0" width="133.84664916992188" height="22.000476837158203"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row">test call succeeds</tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel" transform="translate(187.2109375, 368.5800018310547)">
+<g class="label" transform="translate(-48.796875, -11)">
+<rect rx="0" ry="0" width="97.53336334228516" height="22.000476837158203"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row">test call fails</tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="nodes">
+<g class="node default" id="state-root_start-189" data-node="true" data-id="root_start" transform="translate(221.609375, 15)">
+<circle class="state-start" r="7" width="14" height="14"/>
+</g>
+<g class="node  statediagram-state" id="state-CLOSED-194" data-node="true" data-id="CLOSED" transform="translate(221.609375, 127.77000045776367)">
+<use href="#cut-passed" data-drawing="passed" transform="translate(-23.76 -41.019999999999996) scale(0.44)"/>
+<g class="label" transform="translate(0 -0.9799999999999969)">
+<text style="" transform="translate( 0, 0)" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="title-row" text-anchor="middle">Allow calls</tspan>
+</text>
+<text style="" transform="translate(0 22)">
+<tspan xml:space="preserve" dy="1em" x="0" class="title-row" text-anchor="middle">Track failures</tspan>
+</text>
+</g>
+</g>
+<g class="node  statediagram-state undefined" id="state-OPEN-194" data-node="true" data-id="OPEN" transform="translate(119.37890625, 294.060001373291)">
+<use href="#cut-failed" data-drawing="failed" transform="translate(-23.76 -31.02) scale(0.44)"/>
+<g class="label" style="" transform="translate(0 9.02)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Reject calls immediately</tspan>
+</text>
+</g>
+</g>
+<g class="node  statediagram-state undefined" id="state-HALF_OPEN-194" data-node="true" data-id="HALF_OPEN" transform="translate(187.2109375, 443.10000228881836)">
+<use href="#cut-breaker" data-drawing="breaker" transform="translate(-23.76 -31.02) scale(0.44)"/>
+<g class="label" style="" transform="translate(0 9.02)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Allow one test call</tspan>
+</text>
+</g>
+</g>
+</g>
+</g>
+</g>
+<style>/* Embedded in each standalone SVG. The host image passes on its color scheme. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f2e8;
+  --leaf: #fdfaf3;
+  --wash: #ede6d8;
+  --ink: #23201a;
+  --muted: #554e43;
+  --rule: #a69881;
+  --accent: #8a4b37;
+  --stream: #416258;
+  --sage: #e0e9df;
+  --rose: #f3e0d6;
+  --gold: #f3e7c9;
+  --blue: #dde8eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171612;
+    --leaf: #302d26;
+    --wash: #23211c;
+    --ink: #fff5e3;
+    --muted: #e1d6c3;
+    --rule: #a89b84;
+    --accent: #ffb38b;
+    --stream: #a6dbc4;
+    --sage: #223b32;
+    --rose: #442c24;
+    --gold: #40341e;
+    --blue: #243941;
+  }
+}
+text, tspan {
+  fill: var(--ink) !important;
+  font-family: Charter, Georgia, 'Noto Serif JP', serif !important;
+}
+rect.labelBox, .statediagram-note &gt; rect, rect.note {
+  fill: var(--tint, var(--gold)) !important;
+  stroke: var(--accent) !important;
+}
+.cluster rect, .statediagram-cluster rect {
+  fill: none !important;
+  stroke: var(--rule) !important;
+  stroke-width: 1.2 !important;
+}
+.cluster-label tspan, .actor tspan, text.actor, .title text {
+  fill: var(--accent) !important;
+  font-weight: bold !important;
+}
+.edgeLabel rect { opacity: 1 !important; fill: var(--paper) !important; }
+.edgeLabel tspan, .messageText, .noteText tspan { font-style: italic; }
+.flowchart-link, .transition, .messageLine0, .messageLine1, .border line {
+  stroke: var(--stream) !important;
+  stroke-width: 1.9 !important;
+}
+marker path, marker circle, marker polygon, .node .state-start, .state-end {
+  fill: var(--stream) !important;
+  stroke: var(--stream) !important;
+}
+line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-width: 1.35 !important; stroke-dasharray: 4 4; }
+.sequenceNumber { fill: var(--paper) !important; }
+
+/* The drawings use a constant pen width at their native scale. */
+.engraving {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.engraving .hair { fill: none; stroke-width: 1; }
+.engraving .green-line, .engraving .accent-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--stream);
+}
+.engraving .accent-line { stroke: var(--accent); }
+/* Scope these rules to the diagram ID to outrank Mermaid's classDef colors. */
+#diagram-7db919347ff87e8df5c3 :is(.node, .strip) .label tspan { fill: var(--ink) !important; }
+#diagram-7db919347ff87e8df5c3 :is(.node, .strip) .label .row:not(:first-child) { fill: var(--muted) !important; }
+.strip .step { fill: var(--accent) !important; font: bold 18px Georgia, serif; }
+
+/* An SVG viewer can put a transparent figure on a canvas opposite to its
+   advertised color scheme. Keep the letterforms intact over a narrow rim. */
+.routed text {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+/* Both arrow colors contrast with either paper, including standalone views. */
+.routed &gt; path {
+  --stream: #568e7a;
+  --accent: #bc7451;
+}
+</style>
+</svg>

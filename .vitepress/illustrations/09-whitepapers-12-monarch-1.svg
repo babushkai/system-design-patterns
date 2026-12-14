@@ -1,0 +1,508 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-9fb99c7c61d4afc3f439" width="1209" viewBox="-8 -8 1208.5 710.2180786132812" role="graphics-document document" aria-roledescription="flowchart-v2" height="711">
+<defs>
+  <pattern id="cut-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+    <path d="M0 3.2L3.2 0" fill="none" stroke="var(--muted)" stroke-width=".65"/>
+  </pattern>
+  <pattern id="cut-grid" width="3" height="3" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r=".82" stroke="none" fill="var(--ink)"/>
+  </pattern>
+<g id="cut-site" class="engraving">
+    <path d="M5 68L64 52L103 64L43 83Z" fill="url(#cut-hatch)"/>
+    <path d="M12 30L67 13L96 26V63L41 78L12 65Z"/>
+    <path d="M12 30L41 44V78L12 65Z" fill="url(#cut-hatch)"/>
+    <path d="M41 44L96 26M23 30L66 17L85 26L42 39Z" class="hair"/>
+    <g transform="matrix(1 -.31 0 1 46 48)">
+      <g transform="translate(0 0)">
+<rect width="6" height="22" fill="url(#cut-grid)"/>
+</g>
+<g transform="translate(9 0)">
+<rect width="6" height="22" fill="url(#cut-grid)"/>
+</g>
+<g transform="translate(18 0)">
+<rect width="6" height="22" fill="url(#cut-grid)"/>
+</g>
+<g transform="translate(27 0)">
+<rect width="6" height="22" fill="url(#cut-grid)"/>
+</g>
+<g transform="translate(36 0)">
+<rect width="6" height="22" fill="url(#cut-grid)"/>
+</g>
+      <path d="M0 25H42" class="accent-line"/>
+    </g>
+    <path d="M52 27V9M47 13Q44 8 47 4M57 13Q60 8 57 4" class="green-line"/>
+</g>
+<g id="cut-cache" class="engraving">
+    <g transform="translate(0 0)">
+<path d="M10 58L68 42L98 54V63L41 80L10 68Z"/>
+      <path d="M10 58L41 70L98 54M41 70V80" class="hair"/>
+      <path d="M12 60L39 71V78L12 67Z" fill="url(#cut-hatch)"/>
+      <path d="M48 73L72 66" class="green-line"/>
+</g>
+<g transform="translate(0 -18)">
+<path d="M10 58L68 42L98 54V63L41 80L10 68Z"/>
+      <path d="M10 58L41 70L98 54M41 70V80" class="hair"/>
+      <path d="M12 60L39 71V78L12 67Z" fill="url(#cut-hatch)"/>
+      <path d="M48 73L72 66" class="green-line"/>
+</g>
+<g transform="translate(0 -36)">
+<path d="M10 58L68 42L98 54V63L41 80L10 68Z"/>
+      <path d="M10 58L41 70L98 54M41 70V80" class="hair"/>
+      <path d="M12 60L39 71V78L12 67Z" fill="url(#cut-hatch)"/>
+      <path d="M48 73L72 66" class="green-line"/>
+</g>
+    <path d="M37 24L61 13L56 20L73 19L44 30L50 23Z" fill="var(--accent)" stroke="none"/>
+</g>
+<g id="cut-journal" class="engraving">
+  <path d="M11 22L67 7L97 24V65L42 81L11 63Z" fill="url(#cut-hatch)"/>
+  <path d="M11 22L67 7L97 24L41 39Z" fill="var(--wash)"/>
+  <path d="M41 39L97 24V65L41 81Z"/>
+  <g transform="matrix(1 -.28 0 1 41 39)">
+    <g transform="translate(0 0)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 8)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 16)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 24)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+<g transform="translate(0 32)">
+<path d="M2 5H53" class="hair"/>
+<path d="M8 2H17" class="green-line"/>
+</g>
+    <path d="M39 0H47V27L43 22L39 27Z" fill="var(--accent)"/>
+  </g>
+  <path d="M28 22L65 12L77 18L40 29Z"/>
+</g>
+<g id="cut-sheet" class="engraving">
+  <path d="M20 6H69L84 21V80H20Z" transform="translate(4 3)" fill="url(#cut-hatch)"/>
+  <path d="M20 6H69L84 21V80H20Z"/>
+<path d="M69 6V21H84Z" fill="url(#cut-hatch)"/>
+  <path d="M28 17H56M28 21H44" class="accent-line"/>
+  <path d="M28 30H75M28 34H69M28 38H75M28 42H63M28 52H73M28 56H66M28 60H73M28 69H54" class="hair"/>
+</g>
+<g id="cut-verify" class="engraving">
+  <path d="M20 6H69L84 21V80H20Z" transform="translate(4 3)" fill="url(#cut-hatch)"/>
+  <path d="M20 6H69L84 21V80H20Z"/>
+<path d="M69 6V21H84Z" fill="url(#cut-hatch)"/>
+  <path d="M28 17H56M28 21H44" class="accent-line"/>
+  <path d="M28 30H75M28 34H69M28 38H75M28 42H63M28 52H73M28 56H66M28 60H73M28 69H54" class="hair"/>
+    <circle cx="78" cy="59" r="19" fill="var(--stream)"/>
+<circle cx="78" cy="59" r="15" stroke="var(--leaf)" fill="none"/>
+    <path d="M69 59L76 66L87 52" stroke="var(--leaf)" stroke-width="3" fill="none"/>
+</g>
+<g id="cut-gear" class="engraving">
+  <g stroke="var(--ink)" transform="translate(54 44)">
+    <g transform="rotate(0)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(30)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(60)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(90)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(120)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(150)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(180)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(210)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(240)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(270)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(300)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+<g transform="rotate(330)">
+<path d="M-5-27L-4-36H4L5-27Z"/>
+</g>
+    <circle r="29" fill="url(#cut-hatch)"/>
+<circle r="24"/>
+    <g transform="rotate(0)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(60)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(120)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(180)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(240)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+<g transform="rotate(300)">
+<path d="M-4-20Q0-22 4-20L2-10H-2Z" fill="var(--wash)"/>
+</g>
+    <circle r="9" fill="var(--accent)"/>
+<circle r="4"/>
+  </g>
+</g>
+<g id="cut-codebook" class="engraving">
+<use href="#cut-journal" transform="translate(-6 -1) scale(.9)"/>
+<use href="#cut-gear" transform="translate(48 38) scale(.51)"/>
+</g>
+</defs>
+<style>#diagram-9fb99c7c61d4afc3f439{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;fill:#FFFDF8;}#diagram-9fb99c7c61d4afc3f439 .error-icon{fill:#F2E6CF;}#diagram-9fb99c7c61d4afc3f439 .error-text{fill:#0d1930;stroke:#0d1930;}#diagram-9fb99c7c61d4afc3f439 .edge-thickness-normal{stroke-width:2px;}#diagram-9fb99c7c61d4afc3f439 .edge-thickness-thick{stroke-width:3.5px;}#diagram-9fb99c7c61d4afc3f439 .edge-pattern-solid{stroke-dasharray:0;}#diagram-9fb99c7c61d4afc3f439 .edge-pattern-dashed{stroke-dasharray:3;}#diagram-9fb99c7c61d4afc3f439 .edge-pattern-dotted{stroke-dasharray:2;}#diagram-9fb99c7c61d4afc3f439 .marker{fill:#47675E;stroke:#47675E;}#diagram-9fb99c7c61d4afc3f439 .marker.cross{stroke:#47675E;}#diagram-9fb99c7c61d4afc3f439 svg{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;}#diagram-9fb99c7c61d4afc3f439 .label{font-family:Charter,Georgia,'Noto Serif JP',serif;color:#FFFDF8;}#diagram-9fb99c7c61d4afc3f439 .cluster-label text{fill:#0d1930;}#diagram-9fb99c7c61d4afc3f439 .cluster-label span,#diagram-9fb99c7c61d4afc3f439 p{color:#0d1930;}#diagram-9fb99c7c61d4afc3f439 .label text,#diagram-9fb99c7c61d4afc3f439 span,#diagram-9fb99c7c61d4afc3f439 p{fill:#FFFDF8;color:#FFFDF8;}#diagram-9fb99c7c61d4afc3f439 .node rect,#diagram-9fb99c7c61d4afc3f439 .node circle,#diagram-9fb99c7c61d4afc3f439 .node ellipse,#diagram-9fb99c7c61d4afc3f439 .node polygon,#diagram-9fb99c7c61d4afc3f439 .node path{fill:#8A4B37;stroke:#653427;stroke-width:1px;}#diagram-9fb99c7c61d4afc3f439 .flowchart-label text{text-anchor:middle;}#diagram-9fb99c7c61d4afc3f439 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#diagram-9fb99c7c61d4afc3f439 .node .label{text-align:center;}#diagram-9fb99c7c61d4afc3f439 .node.clickable{cursor:pointer;}#diagram-9fb99c7c61d4afc3f439 .arrowheadPath{fill:#0b0b0b;}#diagram-9fb99c7c61d4afc3f439 .edgePath .path{stroke:#47675E;stroke-width:2.0px;}#diagram-9fb99c7c61d4afc3f439 .flowchart-link{stroke:#47675E;fill:none;}#diagram-9fb99c7c61d4afc3f439 .edgeLabel{background-color:#E9E0D1;text-align:center;}#diagram-9fb99c7c61d4afc3f439 .edgeLabel rect{opacity:0.5;background-color:#E9E0D1;fill:#E9E0D1;}#diagram-9fb99c7c61d4afc3f439 .labelBkg{background-color:rgba(233, 224, 209, 0.5);}#diagram-9fb99c7c61d4afc3f439 .cluster rect{fill:#F2E6CF;stroke:hsl(39.4285714286, 17.3770491803%, 78.0392156863%);stroke-width:1px;}#diagram-9fb99c7c61d4afc3f439 .cluster text{fill:#0d1930;}#diagram-9fb99c7c61d4afc3f439 .cluster span,#diagram-9fb99c7c61d4afc3f439 p{color:#0d1930;}#diagram-9fb99c7c61d4afc3f439 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:12px;background:#F2E6CF;border:1px solid hsl(39.4285714286, 17.3770491803%, 78.0392156863%);border-radius:2px;pointer-events:none;z-index:100;}#diagram-9fb99c7c61d4afc3f439 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#FFFDF8;}#diagram-9fb99c7c61d4afc3f439 .cluster-label tspan{font-weight:bold;}#diagram-9fb99c7c61d4afc3f439 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g>
+<marker id="diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-9fb99c7c61d4afc3f439_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto">
+<path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-9fb99c7c61d4afc3f439_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-9fb99c7c61d4afc3f439_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-9fb99c7c61d4afc3f439_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-9fb99c7c61d4afc3f439_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/>
+</marker>
+<g class="root">
+<g class="clusters">
+<g class="cluster default flowchart-label" id="ZoneB">
+<rect style="" rx="0" ry="0" x="0" y="163.5" width="292" height="530.7180786132812"/>
+<g class="cluster-label" transform="translate(146, 163.5)">
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row">Zone B</tspan>
+</text>
+</g>
+</g>
+<g class="cluster default flowchart-label" id="ZoneA">
+<rect style="" rx="0" ry="0" x="900.5" y="163.5" width="292" height="530.7180786132812"/>
+<g class="cluster-label" transform="translate(1046.5, 163.5)">
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row">Zone A</tspan>
+</text>
+</g>
+</g>
+<g class="cluster default flowchart-label" id="Global">
+<rect style="" rx="0" ry="0" x="312" y="0" width="568.5" height="345.332275390625"/>
+<g class="cluster-label" transform="translate(596.25, 0)">
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row">Global</tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="edgePaths">
+<path d="M756,109.5L756,136.5L756,163.5L756,185.2" id="L-CS-SP-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-CS LE-SP" style="fill:none;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M1046.5,295.666L1046.5,345.332L1046.5,372.332L1046.5,394.032" id="L-ZA-LA-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-ZA LE-LA" style="fill:none;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M1046.5,481.832L1046.5,508.832L1046.5,530.532" id="L-LA-RA-0" class="edge-thickness-normal edge-pattern-dotted flowchart-link LS-LA LE-RA" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M146,295.666L146,345.332L146,372.332L146,394.032" id="L-ZB-LB-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-ZB LE-LB" style="fill:none;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M146,481.832L146,508.832L146,530.532" id="L-LB-RB-0" class="edge-thickness-normal edge-pattern-dotted flowchart-link LS-LB LE-RB" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M450,77.486L798.25,136.5L798.25,163.5L928.889,211.344" id="L-RM-ZA-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-RM LE-ZA" style="fill:none;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M395.5,109.5L395.5,136.5L395.5,163.5L264.182,211.352" id="L-RM-ZB-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-RM LE-ZB" style="fill:none;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M626,86.276L818.25,136.5L818.25,163.5L938.016,211.205" id="L-RE-ZA-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-RE LE-ZA" style="fill:none;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M557,109.5L557,136.5L557,163.5L267.675,227.501" id="L-RE-ZB-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-RE LE-ZB" style="fill:none;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M805.712,109.5L838.25,136.5L838.25,163.5L947.157,211.046" id="L-CS-ZA-0" class="edge-thickness-normal edge-pattern-dotted flowchart-link LS-CS LE-ZA" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+<path d="M695.863,109.5L656.5,136.5L656.5,163.5L267.718,232.739" id="L-CS-ZB-0" class="edge-thickness-normal edge-pattern-dotted flowchart-link LS-CS LE-ZB" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#diagram-9fb99c7c61d4afc3f439_flowchart-pointEnd)"/>
+</g>
+<g class="edgeLabels">
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+</g>
+<g class="nodes">
+<g class="node default default flowchart-label" id="flowchart-ZB-904" data-node="true" data-id="ZB" transform="translate(146, 254.4161376953125)">
+<use href="#cut-site" data-drawing="site" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Zone mixers and evaluators</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-LB-905" data-node="true" data-id="LB" transform="translate(146, 440.582275390625)">
+<use href="#cut-cache" data-drawing="cache" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Leaf ranges in memory</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-RB-906" data-node="true" data-id="RB" transform="translate(146, 601.5251770019531)">
+<use href="#cut-journal" data-drawing="journal" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Asynchronous recovery logs</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-ZA-897" data-node="true" data-id="ZA" transform="translate(1046.5, 254.4161376953125)">
+<use href="#cut-site" data-drawing="site" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Zone mixers and evaluators</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-LA-898" data-node="true" data-id="LA" transform="translate(1046.5, 440.582275390625)">
+<use href="#cut-cache" data-drawing="cache" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Leaf ranges in memory</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-RA-899" data-node="true" data-id="RA" transform="translate(1046.5, 601.5251770019531)">
+<use href="#cut-journal" data-drawing="journal" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Asynchronous recovery logs</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-RM-891" data-node="true" data-id="RM" transform="translate(395.5, 68.25)">
+<use href="#cut-sheet" data-drawing="sheet" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Root mixers</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-RE-892" data-node="true" data-id="RE" transform="translate(557, 68.25)">
+<use href="#cut-verify" data-drawing="verify" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Root evaluators</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-CS-893" data-node="true" data-id="CS" transform="translate(756, 68.25)">
+<use href="#cut-codebook" data-drawing="codebook" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Configuration servers</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-SP-894" data-node="true" data-id="SP" transform="translate(756, 254.4161376953125)">
+<use href="#cut-codebook" data-drawing="codebook" transform="translate(-27 -33.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 11.75)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Spanner configuration</tspan>
+</text>
+</g>
+</g>
+</g>
+</g>
+</g>
+<style>/* Embedded in each standalone SVG. The host image passes on its color scheme. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f2e8;
+  --leaf: #fdfaf3;
+  --wash: #ede6d8;
+  --ink: #23201a;
+  --muted: #554e43;
+  --rule: #a69881;
+  --accent: #8a4b37;
+  --stream: #416258;
+  --sage: #e0e9df;
+  --rose: #f3e0d6;
+  --gold: #f3e7c9;
+  --blue: #dde8eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171612;
+    --leaf: #302d26;
+    --wash: #23211c;
+    --ink: #fff5e3;
+    --muted: #e1d6c3;
+    --rule: #a89b84;
+    --accent: #ffb38b;
+    --stream: #a6dbc4;
+    --sage: #223b32;
+    --rose: #442c24;
+    --gold: #40341e;
+    --blue: #243941;
+  }
+}
+text, tspan {
+  fill: var(--ink) !important;
+  font-family: Charter, Georgia, 'Noto Serif JP', serif !important;
+}
+rect.labelBox, .statediagram-note &gt; rect, rect.note {
+  fill: var(--tint, var(--gold)) !important;
+  stroke: var(--accent) !important;
+}
+.cluster rect, .statediagram-cluster rect {
+  fill: none !important;
+  stroke: var(--rule) !important;
+  stroke-width: 1.2 !important;
+}
+.cluster-label tspan, .actor tspan, text.actor, .title text {
+  fill: var(--accent) !important;
+  font-weight: bold !important;
+}
+.edgeLabel rect { opacity: 1 !important; fill: var(--paper) !important; }
+.edgeLabel tspan, .messageText, .noteText tspan { font-style: italic; }
+.flowchart-link, .transition, .messageLine0, .messageLine1, .border line {
+  stroke: var(--stream) !important;
+  stroke-width: 1.9 !important;
+}
+marker path, marker circle, marker polygon, .node .state-start, .state-end {
+  fill: var(--stream) !important;
+  stroke: var(--stream) !important;
+}
+line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-width: 1.35 !important; stroke-dasharray: 4 4; }
+.sequenceNumber { fill: var(--paper) !important; }
+
+/* The drawings use a constant pen width at their native scale. */
+.engraving {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.engraving .hair { fill: none; stroke-width: 1; }
+.engraving .green-line, .engraving .accent-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--stream);
+}
+.engraving .accent-line { stroke: var(--accent); }
+/* Scope these rules to the diagram ID to outrank Mermaid's classDef colors. */
+#diagram-9fb99c7c61d4afc3f439 :is(.node, .strip) .label tspan { fill: var(--ink) !important; }
+#diagram-9fb99c7c61d4afc3f439 :is(.node, .strip) .label .row:not(:first-child) { fill: var(--muted) !important; }
+.strip .step { fill: var(--accent) !important; font: bold 18px Georgia, serif; }
+
+/* An SVG viewer can put a transparent figure on a canvas opposite to its
+   advertised color scheme. Keep the letterforms intact over a narrow rim. */
+.routed text {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+/* Both arrow colors contrast with either paper, including standalone views. */
+.routed &gt; path {
+  --stream: #568e7a;
+  --accent: #bc7451;
+}
+</style>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="478" viewBox="0 0 760 478" role="img" aria-labelledby="title desc">
+  <title id="title">How a health change reaches both routing layers</title>
+  <desc id="desc">Requests pass through network routing, L4 flow selection and L7 request policy. These layers and the backend pool emit signals. Discovery and health feed the controller, which distributes a versioned snapshot or delta back to L4 and L7.</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --ink:#302a22; --muted:#655b4c;
+      --rule:#998a73; --old:#903d22; --new:#295e4d; --tint:#f5e5d6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --old:#ffaf7c; --new:#a6dbc4; --tint:#3a2a20;
+      }
+    }
+    text { font:18px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .note { font:italic 16px Charter, Georgia, serif; fill:var(--muted) }
+    .key { font:600 14px ui-monospace, monospace; letter-spacing:.5px }
+    .old { fill:var(--old) }
+    .new { fill:var(--new) }
+    .box { fill:var(--face);stroke:var(--rule) }
+    .line { stroke:var(--new); stroke-width:1.6; fill:none; marker-end:url(#arrow) }
+    .feed {stroke:var(--old);stroke-width:1.6;stroke-dasharray:6 4;fill:none;marker-end:url(#back)}
+    .label {font-weight:bold; font-size:17px}
+    .guide {stroke:var(--rule);stroke-dasharray:3 5;fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="var(--new)"/>
+    </marker>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4L4 0" stroke="var(--rule)" stroke-width=".8"/>
+    </pattern>
+    <marker id="back" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="var(--old)"/>
+    </marker>
+  </defs>
+  <text x="179" y="24" class="key new">DATA PLANE</text>
+  <text x="590" y="24" class="key old">CONTROL PLANE</text>
+  <path d="M16 37H338M446 37H740" stroke="var(--rule)"/>
+  <text x="179" y="68">Clients</text>
+  <path d="M179 77V96" class="line"/>
+  <rect x="45" y="98" width="268" height="46" class="box"/>
+  <text x="179" y="127">Network · anycast / ECMP</text>
+  <path d="M179 144V175" class="line"/>
+  <rect x="45" y="177" width="268" height="54" class="box"/>
+  <text x="179" y="198" class="label">L4 fleet</text>
+  <text x="179" y="219" class="note">Select a backend for the flow</text>
+  <path d="M179 231V262" class="line"/>
+  <rect x="45" y="264" width="268" height="54" class="box"/>
+  <text x="179" y="285" class="label">L7 fleet</text>
+  <text x="179" y="306" class="note">Terminate TLS and apply policy</text>
+  <path d="M179 318V346" class="line"/>
+  <rect x="45" y="348" width="268" height="52" class="box"/>
+  <text x="179" y="369" class="label">Eligible backends</text>
+  <text x="179" y="390" class="note">A and C accept new requests</text>
+  <path d="M45 204H17V415H738V374H718" class="line"/>
+  <path d="M45 291H17M45 374H17" stroke="var(--new)" stroke-width="1.6"/>
+  <circle cx="17" cy="291" r="3" fill="var(--new)"/>
+  <circle cx="17" cy="374" r="3" fill="var(--new)"/>
+  <text x="592" y="368" class="label">Metrics and events</text>
+  <text x="592" y="390" class="note">B stops answering probes</text>
+  <path d="M592 347V317" class="feed"/>
+  <text x="592" y="277" class="label">Discovery and health</text>
+  <text x="592" y="300" class="note">B crosses the failure threshold</text>
+  <path d="M592 255V195" class="feed"/>
+  <text x="592" y="106" class="label">Policy controller</text>
+  <text x="592" y="130" class="note">Versioned desired state</text>
+  <rect x="479" y="145" width="226" height="39" fill="var(--tint)" stroke="var(--old)"/>
+  <text x="592" y="170" class="key old">epoch N → {A, C}</text>
+  <path d="M479 164H387V204H315" class="feed"/>
+  <path d="M387 204V291H315" class="feed"/>
+  <circle cx="387" cy="204" r="3" fill="var(--old)"/>
+  <text x="386" y="107" class="note old">snapshot</text>
+  <text x="386" y="129" class="note old">or delta</text>
+  <text x="380" y="451">Until both fleets apply epoch N, a stale router can still select B.</text>
+</svg>

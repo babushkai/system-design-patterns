@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { withBase } from 'vitepress'
 import BookReader from './BookReader.vue'
 import BookLeaf from './BookLeaf.vue'
+import { chapterHref } from '../chapterHref'
 import bookManifest from '../../../book.manifest.json'
 
 type Locale = 'en' | 'ja'
@@ -30,7 +30,7 @@ const parts = (bookManifest as unknown as { parts: BookPart[] }).parts
  * can never disagree with the sidebar or the print order.
  */
 const opening = computed(() => ({ part: parts[0], chapter: parts[0].chapters[0] }))
-const destination = computed(() => withBase(`/${opening.value.chapter.route}`))
+const destination = computed(() => chapterHref(opening.value.chapter.route, props.locale))
 
 const copy = {
   en: {

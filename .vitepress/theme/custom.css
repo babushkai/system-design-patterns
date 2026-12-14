@@ -475,7 +475,8 @@ body {
   border-left-color: var(--sdp-rule);
 }
 
-.VPDocAsideOutline .outline-title {
+.VPDocAsideOutline .outline-title,
+.running-head {
   color: var(--sdp-ink-muted);
   font-family: var(--sdp-font-ui);
   font-size: 0.66rem;
@@ -502,24 +503,19 @@ body {
   background-color: var(--sdp-accent);
 }
 
-/* ───────────────────────────── Chapter opener ─────────────────────────────
- * Rendered by ChapterOpener.vue above every chapter title: a running head with the part
- * on the left and the chapter's place in it on the right, closed by a double rule. */
-.chapter-opener {
+/* Running heads on the index and chapter pages. */
+.running-head {
   display: flex;
   gap: 16px;
   align-items: baseline;
   justify-content: space-between;
-  margin: 0 0 clamp(20px, 3vw, 30px);
   border-bottom: 3px double var(--sdp-rule-strong);
   padding-bottom: 9px;
-  color: var(--sdp-ink-muted);
-  font-family: var(--sdp-font-ui);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
   line-height: 1.5;
-  text-transform: uppercase;
+}
+
+.chapter-opener {
+  margin: 0 0 clamp(20px, 3vw, 30px);
 }
 
 .chapter-opener a {
@@ -549,7 +545,7 @@ body {
   white-space: nowrap;
 }
 
-.chapter-opener:lang(ja) {
+.running-head:lang(ja) {
   letter-spacing: 0.1em;
 }
 
@@ -961,45 +957,50 @@ body {
   color: var(--sdp-data);
 }
 
-/* Diagrams keep their coloured nodes; only the plate around them is quiet. */
-.mermaid {
+/* Pass the selected edition's palette into the embedded SVG. */
+.diagram img, .sdp-figure img { color-scheme: light; }
+.dark .diagram img, .dark .sdp-figure img { color-scheme: dark; }
+
+.diagram {
   display: block;
+  width: 100%;
   margin: 1em 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0.5rem 0;
-  overflow-x: auto;
-  background: transparent;
-  box-shadow: none;
+  padding: 0 0 1.25rem;
+  border-bottom: 1px solid var(--sdp-rule);
+  cursor: zoom-in;
 }
 
-.mermaid svg {
+.diagram-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 0.9rem;
+  padding: 8px 0;
+  border-block: 1px solid var(--sdp-rule);
+  text-align: left;
+  font: 500 0.8rem/1.5 var(--sdp-font-ui);
+  color: var(--sdp-ink-muted);
+}
+
+.diagram-caption b {
+  color: var(--sdp-accent);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.diagram-caption::after {
+  content: '⤢';
+  margin-left: auto;
+  color: var(--sdp-accent);
+}
+
+.diagram img {
   display: block;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
-}
-
-/* The shared theme sets edge labels in ink on a paper chip. On the dark page that chip
-   would glare, so it takes the page's own tones instead. */
-.dark :is(.mermaid, .sdp-figure) .edgeLabel,
-.dark :is(.mermaid, .sdp-figure) .edgeLabel :is(p, span, div),
-.dark :is(.mermaid, .sdp-figure) .label div .edgeLabel {
-  color: var(--vp-c-text-1) !important;
-  background-color: var(--vp-c-bg-soft) !important;
-}
-
-.dark :is(.mermaid, .sdp-figure) :is(.edgeLabel rect, .labelBkg) {
-  fill: var(--vp-c-bg-soft) !important;
-}
-
-.dark :is(.mermaid, .sdp-figure) .edgeLabel :is(text, tspan) {
-  fill: var(--vp-c-text-1) !important;
-}
-
-/* A diagram opens enlarged when clicked (see the theme's layout script). */
-.vp-doc .mermaid:has(svg) {
-  cursor: zoom-in;
 }
 
 .sdp-figure {
@@ -1028,27 +1029,14 @@ body {
 }
 
 .sdp-figure-sheet {
+  max-width: 94vw;
   max-height: 92vh;
   border-radius: 6px;
   padding: 28px;
   overflow: auto;
-  background-color: var(--sdp-paper-raised);
+  background-color: var(--sdp-paper);
   background-image: var(--sdp-grain);
   box-shadow: var(--sdp-shadow), 0 40px 80px -30px rgb(30 22 12 / 55%);
-}
-
-/* Mermaid's base theme otherwise emits near-white sequence signals on paper. */
-.mermaid :is(.messageLine0, .messageLine1) {
-  stroke: var(--sdp-ink-muted) !important;
-}
-
-.mermaid :is(.messageText, .labelText, .loopText) {
-  fill: var(--sdp-ink) !important;
-}
-
-.mermaid marker path {
-  fill: var(--sdp-ink-muted) !important;
-  stroke: var(--sdp-ink-muted) !important;
 }
 
 .vp-doc img:not(.VPImage) {
@@ -1268,14 +1256,13 @@ body {
     border-radius: 0;
   }
 
-  .vp-doc table,
-  .mermaid {
+  .vp-doc table {
     margin-right: 0;
     margin-left: 0;
   }
 
-  .chapter-opener {
-    font-size: 0.6rem;
+  .running-head {
+    font-size: 0.64rem;
     letter-spacing: 0.12em;
   }
 }
@@ -1302,7 +1289,7 @@ body {
   .vp-doc table th,
   .vp-doc table td,
   .vp-doc .custom-block,
-  .chapter-opener {
+  .running-head {
     border-color: CanvasText;
   }
 
@@ -1361,4 +1348,29 @@ body {
   .VPDoc .vp-doc a {
     color: #111;
   }
+}
+
+.vp-doc .worked-example {
+  margin: 1.5rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--sdp-rule);
+  color: var(--sdp-ink);
+  font: 400 .93rem/1.6 var(--sdp-font-ui);
+}
+.worked-example strong {
+  font: 600 1.18rem/1.35 var(--sdp-font-reading);
+}
+.worked-example select {
+  appearance: auto;
+  border: 1px solid var(--sdp-rule-strong);
+  border-radius: 3px;
+  color: var(--sdp-ink);
+  background-color: var(--sdp-paper-raised);
+  padding: .18rem .3rem;
+  font: 1rem var(--sdp-font-mono);
+  cursor: pointer;
+}
+.worked-example :is(button, select):focus-visible {
+  outline: 2px solid var(--sdp-accent);
+  outline-offset: 3px;
 }

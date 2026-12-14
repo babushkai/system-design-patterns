@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-159a5aea8734f9cb4837" width="218" viewBox="-8 -8 218 533.5" role="graphics-document document" aria-roledescription="flowchart-v2" height="534">
+<defs>
+  <pattern id="cut-hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse">
+    <path d="M0 3.2L3.2 0" fill="none" stroke="var(--muted)" stroke-width=".65"/>
+  </pattern>
+  <pattern id="cut-grid" width="3" height="3" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r=".82" stroke="none" fill="var(--ink)"/>
+  </pattern>
+<g id="cut-gateway" class="engraving">
+    <path d="M9 74H100V80H9Z" fill="url(#cut-hatch)"/>
+    <path d="M16 74V36A38 30 0 0 1 92 36V74H75V37A21 16 0 0 0 33 37V74Z" fill="var(--wash)"/>
+    <path d="M22 74V36A32 25 0 0 1 86 36V74M16 36H33M75 36H92M16 48H33M75 48H92M16 60H33M75 60H92M28 15L39 26M80 15L69 26M48 6L51 21M60 6L57 21" class="hair"/>
+    <path d="M9 55H64M54 46L64 55L54 64" class="accent-line"/>
+</g>
+<g id="cut-stack" class="engraving">
+    <g transform="translate(0 0)">
+<path d="M9 61L63 47L99 60V66L45 80L9 67Z" fill="url(#cut-hatch)"/>
+      <path d="M9 61L63 47L99 60L45 74Z"/>
+      <path d="M45 74L99 60V66L45 80Z" fill="var(--wash)"/>
+</g>
+<g transform="translate(0 -12)">
+<path d="M9 61L63 47L99 60V66L45 80L9 67Z" fill="url(#cut-hatch)"/>
+      <path d="M9 61L63 47L99 60L45 74Z"/>
+      <path d="M45 74L99 60V66L45 80Z" fill="var(--wash)"/>
+</g>
+<g transform="translate(0 -24)">
+<path d="M9 61L63 47L99 60V66L45 80L9 67Z" fill="url(#cut-hatch)"/>
+      <path d="M9 61L63 47L99 60L45 74Z"/>
+      <path d="M45 74L99 60V66L45 80Z" fill="var(--wash)"/>
+</g>
+<g transform="translate(0 -36)">
+<path d="M9 61L63 47L99 60V66L45 80L9 67Z" fill="url(#cut-hatch)"/>
+      <path d="M9 61L63 47L99 60L45 74Z"/>
+      <path d="M45 74L99 60V66L45 80Z" fill="var(--wash)"/>
+</g>
+    <path d="M28 25L60 17M37 28L69 20M46 31L78 23" class="green-line"/>
+</g>
+</defs>
+<style>#diagram-159a5aea8734f9cb4837{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;fill:#FFFDF8;}#diagram-159a5aea8734f9cb4837 .error-icon{fill:#F2E6CF;}#diagram-159a5aea8734f9cb4837 .error-text{fill:#0d1930;stroke:#0d1930;}#diagram-159a5aea8734f9cb4837 .edge-thickness-normal{stroke-width:2px;}#diagram-159a5aea8734f9cb4837 .edge-thickness-thick{stroke-width:3.5px;}#diagram-159a5aea8734f9cb4837 .edge-pattern-solid{stroke-dasharray:0;}#diagram-159a5aea8734f9cb4837 .edge-pattern-dashed{stroke-dasharray:3;}#diagram-159a5aea8734f9cb4837 .edge-pattern-dotted{stroke-dasharray:2;}#diagram-159a5aea8734f9cb4837 .marker{fill:#47675E;stroke:#47675E;}#diagram-159a5aea8734f9cb4837 .marker.cross{stroke:#47675E;}#diagram-159a5aea8734f9cb4837 svg{font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:18px;}#diagram-159a5aea8734f9cb4837 .label{font-family:Charter,Georgia,'Noto Serif JP',serif;color:#FFFDF8;}#diagram-159a5aea8734f9cb4837 .cluster-label text{fill:#0d1930;}#diagram-159a5aea8734f9cb4837 .cluster-label span,#diagram-159a5aea8734f9cb4837 p{color:#0d1930;}#diagram-159a5aea8734f9cb4837 .label text,#diagram-159a5aea8734f9cb4837 span,#diagram-159a5aea8734f9cb4837 p{fill:#FFFDF8;color:#FFFDF8;}#diagram-159a5aea8734f9cb4837 .node rect,#diagram-159a5aea8734f9cb4837 .node circle,#diagram-159a5aea8734f9cb4837 .node ellipse,#diagram-159a5aea8734f9cb4837 .node polygon,#diagram-159a5aea8734f9cb4837 .node path{fill:#8A4B37;stroke:#653427;stroke-width:1px;}#diagram-159a5aea8734f9cb4837 .flowchart-label text{text-anchor:middle;}#diagram-159a5aea8734f9cb4837 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#diagram-159a5aea8734f9cb4837 .node .label{text-align:center;}#diagram-159a5aea8734f9cb4837 .node.clickable{cursor:pointer;}#diagram-159a5aea8734f9cb4837 .arrowheadPath{fill:#0b0b0b;}#diagram-159a5aea8734f9cb4837 .edgePath .path{stroke:#47675E;stroke-width:2.0px;}#diagram-159a5aea8734f9cb4837 .flowchart-link{stroke:#47675E;fill:none;}#diagram-159a5aea8734f9cb4837 .edgeLabel{background-color:#E9E0D1;text-align:center;}#diagram-159a5aea8734f9cb4837 .edgeLabel rect{opacity:0.5;background-color:#E9E0D1;fill:#E9E0D1;}#diagram-159a5aea8734f9cb4837 .labelBkg{background-color:rgba(233, 224, 209, 0.5);}#diagram-159a5aea8734f9cb4837 .cluster rect{fill:#F2E6CF;stroke:hsl(39.4285714286, 17.3770491803%, 78.0392156863%);stroke-width:1px;}#diagram-159a5aea8734f9cb4837 .cluster text{fill:#0d1930;}#diagram-159a5aea8734f9cb4837 .cluster span,#diagram-159a5aea8734f9cb4837 p{color:#0d1930;}#diagram-159a5aea8734f9cb4837 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:Charter,Georgia,'Noto Serif JP',serif;font-size:12px;background:#F2E6CF;border:1px solid hsl(39.4285714286, 17.3770491803%, 78.0392156863%);border-radius:2px;pointer-events:none;z-index:100;}#diagram-159a5aea8734f9cb4837 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#FFFDF8;}#diagram-159a5aea8734f9cb4837 .cluster-label tspan{font-weight:bold;}#diagram-159a5aea8734f9cb4837 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g>
+<marker id="diagram-159a5aea8734f9cb4837_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-159a5aea8734f9cb4837_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto">
+<path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-159a5aea8734f9cb4837_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-159a5aea8734f9cb4837_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-159a5aea8734f9cb4837_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/>
+</marker>
+<marker id="diagram-159a5aea8734f9cb4837_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/>
+</marker>
+<g class="root">
+<g class="clusters"/>
+<g class="edgePaths">
+<path d="M101,136.5L101,163.5L101,185.2" id="L-GW-APP-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-GW LE-APP" style="fill:none;" marker-end="url(#diagram-159a5aea8734f9cb4837_flowchart-pointEnd)"/>
+<path d="M101,327L101,354L101,375.7" id="L-APP-DB-0" class="edge-thickness-normal edge-pattern-solid flowchart-link LS-APP LE-DB" style="fill:none;" marker-end="url(#diagram-159a5aea8734f9cb4837_flowchart-pointEnd)"/>
+</g>
+<g class="edgeLabels">
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" transform="translate(0, 0)">
+<rect rx="0" ry="0" width="0" height="0"/>
+<text style="">
+<tspan xml:space="preserve" dy="1em" x="0" class="row"/>
+</text>
+</g>
+</g>
+</g>
+<g class="nodes">
+<g class="node default default flowchart-label" id="flowchart-GW-4273" data-node="true" data-id="GW" transform="translate(101, 68.25)">
+<use href="#cut-gateway" data-drawing="gateway" transform="translate(-27 -60.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 -15.25)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">API Gateway</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Schema validation</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Size limits</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Basic type checking</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-APP-4274" data-node="true" data-id="APP" transform="translate(101, 258.75)">
+<use href="#cut-stack" data-drawing="stack" transform="translate(-27 -60.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 -15.25)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Application Layer</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Business rule validation</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Authorization checks</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Sanitization</tspan>
+</text>
+</g>
+</g>
+<g class="node default default flowchart-label" id="flowchart-DB-4275" data-node="true" data-id="DB" transform="translate(101, 449.25)">
+<use href="#cut-stack" data-drawing="stack" transform="translate(-27 -60.75) scale(0.5)"/>
+<g class="label" style="" transform="translate(0 -15.25)">
+<rect/>
+<text style="" text-anchor="middle">
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Database Layer</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Parameterized queries</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Type constraints</tspan>
+<tspan xml:space="preserve" dy="1em" x="0" class="row" text-anchor="middle">Foreign key validation</tspan>
+</text>
+</g>
+</g>
+</g>
+</g>
+</g>
+<style>/* Embedded in each standalone SVG. The host image passes on its color scheme. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f2e8;
+  --leaf: #fdfaf3;
+  --wash: #ede6d8;
+  --ink: #23201a;
+  --muted: #554e43;
+  --rule: #a69881;
+  --accent: #8a4b37;
+  --stream: #416258;
+  --sage: #e0e9df;
+  --rose: #f3e0d6;
+  --gold: #f3e7c9;
+  --blue: #dde8eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171612;
+    --leaf: #302d26;
+    --wash: #23211c;
+    --ink: #fff5e3;
+    --muted: #e1d6c3;
+    --rule: #a89b84;
+    --accent: #ffb38b;
+    --stream: #a6dbc4;
+    --sage: #223b32;
+    --rose: #442c24;
+    --gold: #40341e;
+    --blue: #243941;
+  }
+}
+text, tspan {
+  fill: var(--ink) !important;
+  font-family: Charter, Georgia, 'Noto Serif JP', serif !important;
+}
+rect.labelBox, .statediagram-note &gt; rect, rect.note {
+  fill: var(--tint, var(--gold)) !important;
+  stroke: var(--accent) !important;
+}
+.cluster rect, .statediagram-cluster rect {
+  fill: none !important;
+  stroke: var(--rule) !important;
+  stroke-width: 1.2 !important;
+}
+.cluster-label tspan, .actor tspan, text.actor, .title text {
+  fill: var(--accent) !important;
+  font-weight: bold !important;
+}
+.edgeLabel rect { opacity: 1 !important; fill: var(--paper) !important; }
+.edgeLabel tspan, .messageText, .noteText tspan { font-style: italic; }
+.flowchart-link, .transition, .messageLine0, .messageLine1, .border line {
+  stroke: var(--stream) !important;
+  stroke-width: 1.9 !important;
+}
+marker path, marker circle, marker polygon, .node .state-start, .state-end {
+  fill: var(--stream) !important;
+  stroke: var(--stream) !important;
+}
+line[id^="actor"], .actor-line, .loopLine { stroke: var(--rule) !important; stroke-width: 1.35 !important; stroke-dasharray: 4 4; }
+.sequenceNumber { fill: var(--paper) !important; }
+
+/* The drawings use a constant pen width at their native scale. */
+.engraving {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.engraving .hair { fill: none; stroke-width: 1; }
+.engraving .green-line, .engraving .accent-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--stream);
+}
+.engraving .accent-line { stroke: var(--accent); }
+/* Scope these rules to the diagram ID to outrank Mermaid's classDef colors. */
+#diagram-159a5aea8734f9cb4837 :is(.node, .strip) .label tspan { fill: var(--ink) !important; }
+#diagram-159a5aea8734f9cb4837 :is(.node, .strip) .label .row:not(:first-child) { fill: var(--muted) !important; }
+.strip .step { fill: var(--accent) !important; font: bold 18px Georgia, serif; }
+
+/* An SVG viewer can put a transparent figure on a canvas opposite to its
+   advertised color scheme. Keep the letterforms intact over a narrow rim. */
+.routed text {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+/* Both arrow colors contrast with either paper, including standalone views. */
+.routed &gt; path {
+  --stream: #568e7a;
+  --accent: #bc7451;
+}
+</style>
+</svg>

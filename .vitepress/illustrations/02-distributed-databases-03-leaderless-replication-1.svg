@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="410" viewBox="0 0 760 410" role="img" aria-labelledby="title desc">
+  <title id="title">A write can succeed before replica C acknowledges</title>
+  <desc id="desc">One coordinator sends the same mutation to A, B and C. A and B durably store it and reply. The client sees success at W = 2 while C is still outstanding.</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --ink:#302a22; --muted:#655b4c;
+      --rule:#998a73; --old:#903d22; --new:#295e4d; --tint:#f5e5d6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --old:#ffaf7c; --new:#a6dbc4; --tint:#3a2a20;
+      }
+    }
+    text { font:18px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .note { font:italic 16px Charter, Georgia, serif; fill:var(--muted) }
+    .key { font:600 14px ui-monospace, monospace; letter-spacing:.5px }
+    .old { fill:var(--old) }
+    .new { fill:var(--new) }
+    .box { fill:var(--face);stroke:var(--rule) }
+    .line { stroke:var(--new); stroke-width:1.6; fill:none; marker-end:url(#arrow) }
+    .feed {stroke:var(--old);stroke-width:1.6;stroke-dasharray:6 4;fill:none;marker-end:url(#back)}
+    .label {font-weight:bold; font-size:17px}
+    .guide {stroke:var(--rule);stroke-dasharray:3 5;fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="var(--new)"/>
+    </marker>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4L4 0" stroke="var(--rule)" stroke-width=".8"/>
+    </pattern>
+    <marker id="back" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="var(--old)"/>
+    </marker>
+  </defs>
+  <text x="18" y="22" class="key" style="text-anchor:start">N = 3    W = 2</text>
+  <text x="742" y="22" class="note" style="text-anchor:end">Time runs downward</text>
+  <path d="M18 37H742" stroke="var(--rule)"/>
+  <text x="58" y="65" class="label">Client</text>
+  <text x="265" y="65" class="label">Coordinator</text>
+  <text x="456" y="65" class="label">Replica A</text>
+  <text x="578" y="65" class="label">Replica B</text>
+  <text x="700" y="65" class="label">Replica C</text>
+  <path d="M58 76V351M265 76V351M456 76V351M578 76V351M700 76V351" class="guide"/>
+  <text x="160" y="94" class="key">put(k, v, request_id)</text>
+  <path d="M58 105H265" class="line"/>
+  <rect x="259" y="106" width="12" height="222" fill="url(#hatch)" stroke="var(--rule)"/>
+  <text x="483" y="130" class="note">Fan out the same mutation, version and epoch</text>
+  <path d="M271 145H456" class="line"/>
+  <path d="M271 163H578" class="line"/>
+  <path d="M271 181H700" class="line"/>
+  <text x="359" y="216" class="note old">A durable · 1 of 2</text>
+  <path d="M456 226H272" class="feed"/>
+  <text x="427" y="258" class="note old">B durable · 2 of 2</text>
+  <path d="M578 268H272" class="feed"/>
+  <circle cx="265" cy="268" r="5" fill="var(--old)"/>
+  <text x="154" y="309" class="label new">Success</text>
+  <path d="M259 321H58" class="line"/>
+  <text x="633" y="309" class="note">C still pending</text>
+  <path d="M18 352H742" stroke="var(--rule)"/>
+  <text x="380" y="385">A read from C alone can still return the previous value.</text>
+</svg>

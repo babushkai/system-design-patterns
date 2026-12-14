@@ -67,6 +67,7 @@ observed-vs-predicted error
 The **serving data path** admits and completes work with current capacity. The **capacity control path** collects workload/resource evidence, forecasts, reserves or provisions units, validates readiness, and updates limits. A control-plane forecast failure must not unbound the serving path; admission and backpressure protect the current envelope.
 
 ~~~mermaid
+%% layout: capacity
 flowchart LR
     B[Business and product drivers] --> F[Demand scenarios]
     T[Production telemetry] --> U[Measured unit costs]

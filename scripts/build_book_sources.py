@@ -183,6 +183,8 @@ def transform_chapter(text: str, route: str, routes: set[str], renderer: Diagram
         if is_code:
             out.append(chunk)
             continue
+        # Interactive controls accompany a worked example that also stands alone in print.
+        chunk = re.sub(r"^<(?:QuorumExample|RetryExample) />\n", "", chunk, flags=re.M)
         chunk = rewrite_links(chunk, route, routes)
         if not titled:
             lines = chunk.splitlines(keepends=True)

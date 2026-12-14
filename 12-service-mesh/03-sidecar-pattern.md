@@ -21,6 +21,7 @@ The mesh takes those capabilities out of the application process and puts them i
 The price is stated in the TL;DR and should not be passed over: there is now an additional distributed system on the path of every request, with its own configuration, its own failure modes, and its own capacity to cause outages. The rest of this chapter is about making that system safe.
 
 ~~~mermaid
+%% layout: sidecar
 flowchart TB
     subgraph ControlPlane[Control plane]
         INTENT[Service, identity, and policy intent] --> COMP[Compile resource graph]

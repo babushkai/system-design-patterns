@@ -30,15 +30,15 @@ This forces the central architectural move of model monitoring: rely on **proxy 
 
 The most useful decomposition is five evidence layers, roughly ordered by time-to-observe. Operational and contract signals can identify a broken mechanism immediately. Input and prediction distributions expose changed conditions but usually cannot establish quality loss. Mature, representative outcomes can estimate quality for the observed population, but even they inherit label and selection bias. Instrument the early layers first because they catch causal infrastructure failures cheaply; never let them substitute permanently for outcome evidence.
 
-```mermaid
-flowchart LR
-    L1["Operational health<br/>seconds"] --> T["Triage + attribution"]
-    L2["Data contracts<br/>seconds"] --> T
-    L3["Input distributions<br/>minutes-hours"] --> T
-    L4["Scores + actions<br/>minutes-hours"] --> T
-    L5["Mature outcomes<br/>hours-months"] --> T
-    T --> A["contain · investigate · recalibrate · retrain"]
-```
+| First signal | Typical delay | What to check before acting |
+|---|---|---|
+| Operational health | Seconds | Did lookup timeouts divert requests to a fallback? |
+| Data contracts | Seconds | Did a producer change units or drop a required field? |
+| Input distribution | Minutes to hours | Does the shift persist within each market? |
+| Scores and actions | Minutes to hours | Did a threshold change move decisions while scores stayed stable? |
+| Mature outcomes | Hours to months | Do comparable cohorts show a loss after labels mature? |
+
+If scores shift just after a feature deployment, compare raw inputs and served values for the same requests. A broken conversion calls for a pipeline fix. Retraining on the corrupted values would preserve the error.
 
 **Layer 1: Operational health.** Latency, error rate, throughput, fallback rate, feature-lookup miss rate. This is ordinary service observability, and it catches the failures that *do* announce themselves: a crashed feature store, a timed-out model server, a deployment that won't load. It says nothing about prediction quality, but it is free, instant, and the right first thing to wire up. A model that cannot respond cannot be wrong correctly.
 

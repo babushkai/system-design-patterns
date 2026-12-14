@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="486" viewBox="0 0 760 486" role="img" aria-labelledby="title desc">
+  <title id="title">A stale process cache can mask a newer shared value</title>
+  <desc id="desc">The browser, edge and origin shield miss. The request reaches worker A. Its L1 cache still has version 41, so the lookup stops. Worker B misses L1 and reads version 42 from shared L2. A database read is only needed on an L2 miss.</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --face:#fdfaf3; --ink:#302a22; --muted:#655b4c;
+      --rule:#998a73; --old:#903d22; --new:#295e4d; --tint:#f5e5d6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --face:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --old:#ffaf7c; --new:#a6dbc4; --tint:#3a2a20;
+      }
+    }
+    text { font:18px Charter, Georgia, serif; fill:var(--ink); text-anchor:middle }
+    .note { font:italic 16px Charter, Georgia, serif; fill:var(--muted) }
+    .key { font:600 14px ui-monospace, monospace; letter-spacing:.5px }
+    .old { fill:var(--old) }
+    .new { fill:var(--new) }
+    .box { fill:var(--face);stroke:var(--rule) }
+    .line { stroke:var(--new); stroke-width:1.6; fill:none; marker-end:url(#arrow) }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="var(--new)"/>
+    </marker>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4L4 0" stroke="var(--rule)" stroke-width=".8"/>
+    </pattern>
+    <g id="bank">
+      <rect width="45" height="40" fill="url(#hatch)" stroke="var(--muted)"/>
+      <path d="M5 5H40V13H5ZM5 16H40V24H5ZM5 27H40V35H5Z" class="box"/>
+      <path d="M9 9H21M9 20H21M9 31H21" stroke="var(--ink)" stroke-width="2"/>
+      <path d="M32 9H36M32 20H36M32 31H36" stroke="var(--new)" stroke-width="3"/>
+    </g>
+  </defs>
+  <text x="12" y="21" class="key" style="text-anchor:start">GET /products/17</text>
+  <text x="749" y="21" class="note" style="text-anchor:end">Two reads after the origin commits version 42</text>
+  <path d="M12 35H748" stroke="var(--rule)"/>
+  <text x="75" y="66">Browser cache</text>
+  <text x="75" y="88" class="note">private</text>
+  <text x="278" y="66">CDN edge</text>
+  <text x="278" y="88" class="note">shared</text>
+  <text x="484" y="66">Origin shield</text>
+  <text x="484" y="88" class="note">reverse proxy</text>
+  <text x="687" y="66">Application</text>
+  <text x="687" y="88" class="note">choose worker</text>
+  <path d="M145 73H215" class="line"/>
+  <path d="M341 73H411" class="line"/>
+  <path d="M557 73H627" class="line"/>
+  <g class="key">
+    <text x="180" y="62" class="key new">miss</text>
+    <text x="376" y="62" class="key new">miss</text>
+    <text x="592" y="62" class="key new">miss</text>
+  </g>
+  <path d="M687 98V118H187V151" class="line"/>
+  <path d="M568 118V151" class="line"/>
+  <circle cx="568" cy="118" r="3" fill="var(--new)"/>
+  <rect x="12" y="152" width="350" height="88" class="box"/>
+  <rect x="398" y="152" width="350" height="88" class="box"/>
+  <use href="#bank" x="30" y="176"/>
+  <use href="#bank" x="416" y="176"/>
+  <text x="214" y="183">Worker A · process L1</text>
+  <text x="214" y="214" class="key old">HIT   product:17 → v41</text>
+  <text x="600" y="183">Worker B · process L1</text>
+  <text x="600" y="214" class="key new">MISS   product:17</text>
+  <path d="M187 240V273M178 273H196" fill="none" stroke="var(--old)" stroke-width="2"/>
+  <text x="187" y="299" class="old">A returns v41 without checking L2.</text>
+  <text x="187" y="324" class="note">Its invalidation has not arrived.</text>
+  <path d="M568 240V273" class="line"/>
+  <rect x="398" y="274" width="350" height="68" class="box"/>
+  <text x="573" y="299">Distributed L2 · shared</text>
+  <text x="573" y="325" class="key new">HIT   product:17 → v42</text>
+  <path d="M568 342V393" class="line" stroke-dasharray="5 4"/>
+  <text x="647" y="373" class="note">only on miss</text>
+  <path d="M12 356H362" stroke="var(--rule)"/>
+  <text x="187" y="389" class="new">B returns v42 from L2.</text>
+  <text x="187" y="417" class="note">Both reads used the same key.</text>
+  <text x="187" y="442" class="note">Only one reached the shared cache.</text>
+  <path d="M12 466H362" stroke="var(--rule)"/>
+  <path d="M398 407V452C398 471 748 471 748 452V407Z" class="box"/>
+  <ellipse cx="573" cy="407" rx="175" ry="12" class="box"/>
+  <text x="573" y="446">Authoritative origin · v42</text>
+</svg>

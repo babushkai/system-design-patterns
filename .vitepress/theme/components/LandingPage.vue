@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import BookVolume from './BookVolume.vue'
+import { chapterHref } from '../chapterHref'
 import bookManifest from '../../../book.manifest.json'
 
 const bookOpen = ref(false)
@@ -157,7 +158,7 @@ const resolvedDoors = computed(() =>
     return {
       id: door.id,
       order: door.order,
-      href: withBase(`/${found.chapter.route}`),
+      href: chapterHref(found.chapter.route, props.locale),
       meta: `${page.value.partLabel(found.part)} · ${found.chapter.title[props.locale]}`,
       ...page.value.doors[door.id],
     }
@@ -167,7 +168,7 @@ const resolvedDoors = computed(() =>
 const index = computed(() =>
   parts.map((part) => ({
     number: String(part.number).padStart(2, '0'),
-    href: withBase(`/${part.chapters[0].route}`),
+    href: chapterHref(part.chapters[0].route, props.locale),
     title: part.title[props.locale],
     count: page.value.chapterCount(part.chapters.length),
   }))
@@ -219,7 +220,7 @@ function focusSearch() {
 
       <div class="entrance-index">
         <section aria-labelledby="entrance-doors">
-          <h2 id="entrance-doors" class="entrance-heading">{{ page.doorsHeading }}</h2>
+          <h2 id="entrance-doors" class="entrance-heading running-head">{{ page.doorsHeading }}</h2>
           <div class="door-grid">
             <a
               v-for="door in resolvedDoors"
@@ -235,7 +236,7 @@ function focusSearch() {
         </section>
 
         <section aria-labelledby="entrance-parts">
-          <h2 id="entrance-parts" class="entrance-heading">{{ page.partsHeading }}</h2>
+          <h2 id="entrance-parts" class="entrance-heading running-head">{{ page.partsHeading }}</h2>
           <ol class="parts-index">
             <li v-for="partEntry in index" :key="partEntry.number">
               <a class="part-row" :href="partEntry.href">
@@ -314,23 +315,32 @@ function focusSearch() {
 }
 
 .entrance-utility {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: clamp(24px, 3vw, 32px) 0 0;
   padding: 0;
   list-style: none;
 }
 
+.entrance-utility li:first-child {
+  grid-column: 1 / -1;
+}
+
 .entrance-utility a,
 .entrance-utility button {
-  display: inline-flex;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   gap: 9px;
   align-items: center;
-  padding: 9px 13px;
+  min-height: 40px;
+  line-height: 1.4;
+  padding: 7px 8px;
   color: var(--sdp-ink);
   font-family: var(--sdp-font-ui);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.05em;
   text-decoration: none;
@@ -358,49 +368,46 @@ function focusSearch() {
 }
 
 .entrance-heading {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin: 0 0 clamp(20px, 2.4vw, 28px);
-  color: var(--sdp-ink-muted);
-  font-family: var(--sdp-font-ui);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-}
-
-.entrance-heading::after {
-  flex: 1;
-  height: 1px;
-  background: var(--sdp-rule);
-  content: '';
+  margin: 0;
+  color: var(--sdp-accent);
 }
 
 .entrance-index section + section {
   margin-top: clamp(48px, 6vw, 72px);
 }
 
-.door-grid {
+.door-grid,
+.parts-index {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
-  gap: clamp(20px, 2.4vw, 30px) clamp(26px, 3vw, 44px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  column-gap: clamp(26px, 3vw, 44px);
 }
 
 .door {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding-top: 17px;
+  gap: 10px;
+  padding: 22px 0;
   color: inherit;
   text-decoration: none;
-  border-top: 1px solid var(--sdp-rule);
+  border-bottom: 1px solid var(--sdp-rule);
+}
+
+/* Keep questions, summaries and destinations aligned across each pair. */
+@supports (grid-template-rows: subgrid) {
+  .door {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
 }
 
 .door-question {
   color: var(--vp-c-text-1);
   font-family: var(--sdp-font-reading);
-  font-size: 1.07rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-wrap: balance;
   line-height: 1.3;
   letter-spacing: -0.012em;
   text-decoration: none;
@@ -417,7 +424,7 @@ function focusSearch() {
 .door-answer {
   color: var(--sdp-ink-muted);
   font-family: var(--sdp-font-ui);
-  font-size: 0.83rem;
+  font-size: 0.875rem;
   line-height: 1.62;
 }
 
@@ -429,9 +436,10 @@ function focusSearch() {
 .door-meta {
   margin-top: auto;
   padding-top: 6px;
-  color: color-mix(in srgb, var(--sdp-accent) 78%, var(--sdp-ink-muted));
+  color: var(--sdp-accent);
   font-family: var(--sdp-font-ui);
-  font-size: 0.63rem;
+  font-size: 0.7rem;
+  line-height: 1.5;
   font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -452,9 +460,6 @@ function focusSearch() {
 }
 
 .parts-index {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(276px, 1fr));
-  gap: 0 clamp(30px, 4vw, 58px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -467,7 +472,8 @@ function focusSearch() {
   padding: 10px 0;
   color: inherit;
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--sdp-rule) 64%, transparent);
+  border-bottom: 1px solid var(--sdp-rule);
+  height: 100%;
 }
 
 .part-number {
@@ -479,7 +485,8 @@ function focusSearch() {
 
 .part-title {
   flex: 1;
-  font-size: 0.92rem;
+  font-family: var(--sdp-font-reading);
+  font-size: 1.02rem;
   line-height: 1.4;
   transition: color 160ms ease;
 }
@@ -492,7 +499,8 @@ function focusSearch() {
 .part-count {
   color: var(--sdp-ink-muted);
   font-family: var(--sdp-font-ui);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
@@ -512,6 +520,38 @@ function focusSearch() {
 .sdp-entrance:lang(ja) .entrance-footnote {
   font-size: 0.78rem;
   line-height: 2;
+}
+
+@media (min-width: 760px) and (max-width: 1023px) {
+  .entrance-shell:not(.is-book-open) .entrance-rail {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    column-gap: 5vw;
+    grid-template-rows: 1fr auto 1fr;
+  }
+
+  .entrance-shell:not(.is-book-open) .book-shell {
+    grid-row: span 3;
+  }
+
+  .entrance-scale {
+    align-self: end;
+  }
+
+  .entrance-utility {
+    align-self: start;
+  }
+}
+
+@media (max-width: 759px) {
+  .entrance-rail {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  .book-shell {
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 640px) {
