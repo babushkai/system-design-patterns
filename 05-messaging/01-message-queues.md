@@ -248,6 +248,20 @@ Control-plane changes (retention reduction, purge, replay, quota, consumer ident
 - reconcile inline/external payloads after expiry, quarantine, and replay;
 - fuzz malformed envelopes, oversized headers, and unauthorized operations.
 
+## Staff Review
+
+### Will the refund queue drain before support opens?
+
+A refund worker receives P1 under lease L1. The provider accepts the refund. The worker dies before recording success. When L2 takes over, rejecting an ACK from L1 protects the queue, but the provider has already moved money.
+
+Persist a refund intent keyed by payment and refund purpose before dispatch. Send the same operation key on every attempt. After an ambiguous response, reconcile by that identity. If the provider's duplicate protection has expired and the outcome cannot be queried, quarantine the intent for review. Generating a fresh key converts ignorance into a possible second refund. Acknowledge only after a durable disposition or a durable handoff.
+
+**Size recovery in completed effects.** A two-minute outage at 600 intents/s creates 72,000 pending refunds. With 900 confirmed completions/s and continued arrivals, recovery takes four minutes. Now pin half of arrivals to one merchant whose provider allows 250/s. That partition grows by 50/s even while the fleet reports spare workers. Its recovery time is unbounded under that mix.
+
+Split scheduling by merchant, reserve capacity for unaffected accounts and negotiate more quota or reduce incoming obligations upstream. Never discard an accepted obligation. During a drill, crash just after provider acceptance and compare external refund IDs, outstanding intent age by merchant and duplicate deliveries. Only the first two describe customer impact.
+
+Next review → [Why is one backend melting with equal connection counts?](../06-scaling/01-load-balancing.md#staff-review)
+
 ## Decision Framework
 
 Use a work queue when one logical worker should perform each item and buffering isolates producers from consumers. Use pub-sub when multiple independent subscriptions need the same event. Use a durable workflow engine when work contains timers, multi-step state, compensation, or human waits; see [Durable Execution](../18-workflow-job-systems/04-durable-execution-workflow-engines.md).

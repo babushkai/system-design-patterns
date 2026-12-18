@@ -495,6 +495,20 @@ Use sampling for per-key telemetry; logging every key can create a new cost and 
 
 ---
 
+## Staff Review
+
+### Why did a successful purge bring back stale inventory?
+
+At 10:00:00 a cache miss reads section A at revision 41. At 10:00:01 checkout commits revision 42 and an invalidation removes A. At 10:00:02 the delayed fill writes 41 into the empty slot with a fresh 60-second TTL. The purge succeeded. A dashboard measuring only invalidation latency stays green.
+
+For a seat map that can tolerate conflicts, let checkout reject stale selections and measure rejections per displayed revision. For a promise that an observed invalidation can never be undone, keep a per-section minimum revision. Atomically advance that floor and evict older values. A fill must atomically compare against both the floor and any resident revision before installing its value. A separate read followed by a write recreates the race.
+
+**What survives eviction?** Keep the floor independent of the cached payload. After losing that metadata, fence old fills with a new cache generation and bootstrap from the authority before accepting fills again. A delayed replica can otherwise supply revision 41 even to a brand-new request.
+
+At 40,000 reads/s and 2,000 spare origin reads/s, the hit rate must exceed 95% for headroom without coalescing. A 90% hit rate doubles the spare budget. Pause fills, issue the purge, evict the value, then release the old response. Check both the revision served and the peak origin rate during recovery.
+
+Next review → [Will the refund queue drain before support opens?](../05-messaging/01-message-queues.md#staff-review)
+
 ## References
 
 - [RFC 9111: HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html)

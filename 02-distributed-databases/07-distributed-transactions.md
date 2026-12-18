@@ -225,6 +225,26 @@ When removing 2PC in favor of a saga, change the API contract. Expose pending st
 
 Crash the coordinator and each participant immediately before and after prepare persistence, vote send, decision persistence, decision send, participant application, acknowledgement, and garbage collection. Duplicate and reorder every message. Partition the decision-record quorum, restore an old participant snapshot, change membership mid-transaction, and force lock conflicts. History checking must assert both atomic outcomes and the advertised isolation level.
 
+## Staff Review
+
+### Can you release a prepared seat when checkout times out?
+
+A group wants seats on opposite sides of a shard boundary. The product promises both or neither. At 800 orders/s, 5% cross that boundary. Each touches two shards. A coordinator outage lasting 30 seconds could strand 1,200 orders and 2,400 participant records if new prepares continue and the seats are distinct. One blocked front-row seat can hurt more than thousands of uncontested rows.
+
+Trace order T. Both participants persist PREPARED. The coordinator durably records COMMIT, tells A, then disappears before telling B. B sees a client cancellation. If it releases its seat on timeout, a second buyer can take half of a committed order.
+
+| Evidence available to B | Safe action |
+|---|---|
+| Local prepare and a silent coordinator | Keep the reservation. Expose T as pending and query the replicated decision log. |
+| Committed decision for T | Apply it once and acknowledge again on redelivery. A cancellation is a separate business operation. |
+| Authoritative abort after fencing the previous coordinator | Release only T's resources. Absence on a lagging replica proves nothing. |
+
+Keep payment outside prepare. Commit a short-lived group hold first. If the event fits one writer, partition by event and eliminate this protocol from checkout. If the hottest event exceeds that ceiling, measure cross-shard group frequency under actual seat selection before splitting it.
+
+**Recovery drill.** Kill the coordinator at each message boundary. Track the oldest unresolved prepare, stop new group requests when recovery falls behind, and verify that replay never publishes half a group.
+
+Next review → [Why did a successful purge bring back stale inventory?](../04-caching/01-cache-strategies.md#staff-review)
+
 ## Decision Framework
 
 1. Is the requirement atomic visibility, serializable isolation, or eventual workflow completion?

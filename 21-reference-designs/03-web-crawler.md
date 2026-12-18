@@ -187,6 +187,20 @@ Track fetch rate by outcome class (success, redirect, client error, server error
 
 Verify politeness with a test origin that records inter-arrival times per address. Verify robots handling against the cases in the standard. Run the crawler against a synthetic site containing traps, redirect loops, slow responses, oversized bodies, and malformed markup, and require bounded cost for each. Verify restart by killing the frontier owner mid-crawl and measuring refetched and lost URLs.
 
+## Staff Review
+
+### Can more workers rescue the crawl deadline?
+
+One billion successful pages in 30 days requires 385.8 successes/s. With one start every two seconds per host and 80% of attempts yielding useful pages, the lower bound rises from 772 continuously eligible hosts to 965. A frontier with ten billion URLs can still be starved if most are behind a handful of timers.
+
+One host contributes two million mandatory URLs. Even with perfect success, its budget is 1,296,000 starts in 30 days. No worker count closes the gap. Prioritize changed pages, negotiate a feed or revise the coverage promise. Track overdue pages by host and priority alongside global throughput.
+
+**Fail over the scheduler.** Store the host, ownership epoch and next eligible time together. Route starts through a dispatch gate that validates the epoch and advances the durable deadline before sending. Serialize actual starts per host and bound the delay between reservation and send. A worker that slept past its dispatch slot must obtain another. Include that delay bound in the spacing margin.
+
+Pause the old owner after reservation, promote a replacement, then resume both. Check observed request spacing at a test origin. A lost slot costs throughput. Two valid owners cost the origin its agreed protection.
+
+Next review → [Can a replay change yesterday's invoice?](../21-reference-designs/04-ad-click-aggregation.md#staff-review)
+
 ## Design Review Questions
 
 1. What is the target set, and how are coverage and freshness measured against it?

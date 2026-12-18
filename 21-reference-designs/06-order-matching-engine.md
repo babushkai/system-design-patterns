@@ -196,6 +196,20 @@ Track sequencer latency, commit latency to quorum, engine service time per messa
 
 Verify by replay. Every production journal is a regression test: replay it against a candidate build and require byte-identical output, or an explained difference for an intended rule change. Run randomized order flow through deterministic simulation with injected crashes at every point between sequencing, commit, matching, and output release, and check the invariants: no trade without two matching orders, quantities conserved, priority respected, and no released output without a committed input.
 
+## Staff Review
+
+### Can the standby open six seconds after a crash?
+
+The six-second replay estimate assumes ten minutes at 20,000 messages/s with no new arrivals. If the entire interval ran at 100,000/s, the tail contains 60 million messages. With continued sequencing at 100,000/s and replay at two million/s, catch-up alone takes 60 million / 1.9 million ≈ 31.6 seconds. Snapshot loading, fencing and verification consume additional time.
+
+**Replay a disputed fill.** At sequence 801, a sell for ten units rests at 42. A marketable immediate-or-cancel buy for six arrives at 802. A cancel of the sell arrives at 803. The correct result is six traded and four cancelled. Applying the cancel first during recovery produces an empty book with zero trades. Both final books look identical.
+
+Snapshot the input position, price-time queues, remaining quantities, deduplication state and any risk reservations owned by the engine. Derive a stable execution ID from partition, input sequence and fill ordinal. A publisher that crashed after sending a fill can resend that ID to a deduplicating recipient.
+
+Block new matching until the previous owner is fenced and the committed prefix is applied. Compare ordered executions and position deltas with an independent replay as well as book checksums. A checksum of resting orders cannot detect the missing trade.
+
+Next review → [Can you defend the last seat after a lost response?](../21-reference-designs/05-ticketing-inventory-reservation.md#staff-review)
+
 ## Design Review Questions
 
 1. What assigns the total order, and where is it made durable?

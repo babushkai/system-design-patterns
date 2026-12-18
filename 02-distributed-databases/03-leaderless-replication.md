@@ -220,6 +220,27 @@ Two coordinators return different answers for the same key minutes apart, usuall
 
 Foreground p99 rises while a range comparison, streaming operation, or bootstrap is running, and the temptation is to cancel recovery and buy back latency. Separate the two resource fights before choosing: check thread-pool blocked counts for the foreground stages, then compaction and streaming throughput, then per-tenant queueing, because repair degrades latency either by occupying I/O or by occupying the same request threads. Decide that recovery capacity is reserved capacity: lower the stream throughput, reduce concurrent repair ranges, and let the run proceed range by range so it can be paused at a range boundary with recorded progress instead of restarted from the beginning. Do not kill a running cluster-wide operation and immediately launch another, which doubles the debt you were trying to drain, do not disable the background job that is causing pain without scheduling it somewhere else, and do not run full repairs across every node simultaneously in an attempt to finish before peak traffic. Verify by comparing coordinator-side and replica-side latency histograms before, during, and after the run, confirming blocked counts return to zero, and confirming the repair coverage frontier advanced rather than reset.
 
+## Staff Review
+
+### Can a quorum elect a seat owner?
+
+A team proposes a three-replica store with W = 2 and R = 2. Its load test never lost an acknowledged write. Two buyers now compete for 14C. Sketch a history that breaks the purchase contract while every quorum succeeds.
+
+| Step | Buyer X | Buyer Y |
+|---|---|---|
+| 1 | Reads A and B. Both say free. | Reads B and C. Both say free. |
+| 2 | Blindly writes H1 to A and B. Both acknowledge. | Still holds the earlier answer. |
+| 3 | Receives a success receipt. | Blindly writes H2 to B and C. Both acknowledge. |
+| 4 | Starts payment. | Starts payment. |
+
+B saw both mutations. It had no instruction to reject the second one. Reconciliation may eventually select a single owner while two buyers already possess success receipts. Increasing W to 3 preserves this counterexample if the writes remain unconditional.
+
+**Decision.** Put the transition from free to held behind a linearizable conditional operation scoped to the seat, or serialize it at the event owner. Require the caller to supply the observed generation. Increment it on every successful acquisition so a delayed request cannot reuse an old observation after a release. Keep the quorum store for map projections if their latency and repair cost warrant it.
+
+**Acceptance test.** Start both calls behind a barrier after their reads, delay C, then heal the network. Assert that at most one distinct hold ID succeeded during the unexpired interval. Inspect the returned receipts as well as replica contents. A converged database can hide a history that violated the contract.
+
+Next review → [Can you release a prepared seat when checkout times out?](../02-distributed-databases/07-distributed-transactions.md#staff-review)
+
 ## Decision Framework
 
 Leaderless replication fits high-availability key-value workloads where any node may coordinate, per-request consistency is useful, and repair capacity is a first-class subsystem. It is strongest when mutations are naturally idempotent or mergeable and the working set partitions evenly.

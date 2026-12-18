@@ -494,6 +494,20 @@ Deterministic tests with seeded timing are combined with stochastic load at prod
 
 ---
 
+## Staff Review
+
+### Is there time for a second attempt?
+
+A client gives checkout 350 ms. Reserve 40 ms to return the result. The first call consumes 180 ms and jitter adds 60 ms. Only 70 ms remain for all further downstream work. The shortest useful write budget under load is 100 ms. A retry policy with two attempts left has zero useful writes left.
+
+The first call might have committed H1. Use the remaining time for a bounded operation lookup if it fits. A missing receipt while the first transaction is running is inconclusive. Return a pending status with a lookup handle if the operation was durably accepted. Otherwise report an unknown outcome and let the client resubmit the same key. Never promise that a new key is safe.
+
+**Who pays for retries?** At 8,000 original calls/s and a tested ceiling of 9,000, a 20% retry wave needs 9,600 calls/s. Cap extra calls at 5% of originals across the fleet, including lookups hitting the same pool. That leaves 600 calls/s for variation. Disable independent retries in lower layers.
+
+Drop successful responses while preserving commits. Graph attempts per original, unique holds and unresolved outcomes by age. Reduce retries when queue delay grows, even if individual callers still have time.
+
+Next review → [Would you promote a replica that is 90 seconds behind?](../15-deployment/05-disaster-recovery.md#staff-review)
+
 ## Decision Framework
 
 | Situation | Direction |
