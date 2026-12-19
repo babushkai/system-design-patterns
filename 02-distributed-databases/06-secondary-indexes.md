@@ -86,7 +86,11 @@ At-least-once delivery is expected. Stable mutation IDs and base versions make i
 
 ## Query Protocol
 
-An equality query routes to the index partition, reads entries in `(index_key, primary_key)` order, and obtains primary keys plus projection and versions. A non-covering query batches primary-key fetches by base partition. Before returning candidate-only results, it confirms that each base row is visible to the caller, still satisfies the predicate, and is at least the indexed version. A covering asynchronous index avoids base fetches but necessarily exposes its own freshness contract.
+Separate routing from the local access path. A hash of the customer ID might choose a shard while the shard uses a B-tree on customer and date. Replacing the B-tree with a hash index changes which predicates are cheap, even though routing is identical.
+
+In a [PostgreSQL hash index](https://www.postgresql.org/docs/current/hash-index.html), a lookup locates a bucket, checks hash codes on its primary and overflow pages and rechecks candidate rows for equality. Two different keys can collide. More buckets may reduce accidental collisions but cannot separate a million occurrences of the same key. For “latest ten orders for this customer,” an ordered composite index can stop after ten qualifying entries. A hash lookup still leaves the ordering work.
+
+For an ordered secondary index, an equality probe returns primary keys in index order. Batch noncovering fetches by base partition. Before returning a row, check authorization, the original predicate and the indexed version against the same snapshot. A covering asynchronous index can avoid this round trip only if its own freshness and access controls satisfy the query contract.
 
 For a local index without the base partition key, the coordinator sends the predicate and limit to all relevant partitions, each returns its local top `K`, and the coordinator performs a stable merge. Latency follows the slowest required shard; work grows with fan-out, and `LIMIT 10` does not mean only ten rows are read globally. Hedging or skipping a slow shard changes completeness and must be an API decision.
 
@@ -152,7 +156,7 @@ async catch-up requirement: apply_capacity > arrival_rate
 
 These exclude WAL, page or compaction amplification, which depend on the chosen [storage engine](../03-storage-engines/01-b-trees.md). A covering index adds projected bytes to every entry and rewrites them whenever an included value changes. Its saved base reads must repay storage, write, cache, and network cost.
 
-For a local scatter query over `P` partitions, request count is `P` and latency is approximately the maximum shard latency plus merge time. A global equality query usually costs one index lookup plus base fetches to `F` distinct partitions. If selectivity returns `K` rows of base size `Brow`, response-side work is at least `K * Brow`; an index does not make an unselective query cheap.
+A parallel lookup across 64 local indexes waits for the slowest shard plus merge time. If each independently meets a 40 ms deadline 99% of the time, only 0.99⁶⁴ ≈ 53% of complete queries meet it even before merging. Measure the joint distribution under shared load. A global equality index saves that scatter, but a noncovering lookup still needs the base rows. Count distinct base partitions and projected bytes per query before pricing the extra index writes.
 
 An asynchronous lag backlog of `L` mutations drains in at least `L / (Capply - Qarrival)` seconds while traffic continues. If `Capply <= Qarrival`, it never recovers. Admission control should bound per-tenant query fan-out, candidate count, page size, backfill bandwidth, and maintenance queue age. Pause a backfill before it starves current index updates.
 
@@ -169,6 +173,12 @@ Tests should interleave base commits, key changes, deletes, replay, and backfill
 Use a local index when writes must remain single-partition and queries already carry the base partition key, or when bounded scatter is acceptable. Use a synchronous global index for targeted reads that require transactional freshness or uniqueness and can afford cross-partition coordination. Use an asynchronous global index when low write latency matters and the product can name its stale-positive and false-negative behavior. Use denormalized query tables when one access pattern deserves an explicit schema and ownership lifecycle. Use a search engine when tokenization, relevance, and text retrieval (not merely alternate routing) are the requirement.
 
 Before adding an index, quantify the query it makes cheaper and the writes, bytes, coordination groups, backfill time, and new correctness contract it adds. “Maybe useful later” is especially expensive in a distributed database.
+
+## Staff Review
+
+**An index search returns a deleted listing and misses a new one. Will base-row verification fix both?**
+
+Verification removes false positives only. For read-after-write search, wait for the index watermark or merge recent writes from the session before ranking. Test an insertion that should displace the last result.
 
 ## References
 

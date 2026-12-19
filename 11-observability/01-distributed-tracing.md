@@ -502,6 +502,12 @@ Inject a synthetic trace across each supported protocol and failure domain. Veri
 11. How are regional fragments queried without making application traffic depend on global tracing?
 12. Can operators observe loss, schema drift, policy revision, and trace completeness?
 
+## Staff Review
+
+**Ten parallel spans last 80 ms each. Did the dependency cost 800 ms of latency?**
+
+That is aggregate work. Reconstruct the blocking path, including queue gaps before dispatch. Delay one branch and observe when it becomes the last required response.
+
 ## Key Takeaways
 
 1. A trace is a causal graph, not necessarily a synchronous tree or total timeline.

@@ -224,7 +224,7 @@ Agent traffic benefits from explicit classes:
 
 Admission reserves task concurrency, expected turns/tokens, fan-out, and KV growth. Under overload, reduce speculative candidates, fan-out, reasoning effort, or model tier only where the task's quality policy permits it. Reject work that cannot finish before its deadline. Do not let queued expired turns consume prefill merely to return a timeout afterward.
 
-Tenant fairness operates on task cost rather than raw request count. One task spawning fifty children should consume the parent's concurrency and spend allocation. Weighted fair queues and hierarchical token buckets prevent fan-out from becoming a noisy-neighbor attack.
+Charge children to the parent. With 16 execution slots and four reserved for interactive work, a background task spawning 50 children can run at most 12 at once on an empty pool. Queue the other 38 only if they can still finish on time. Also cap tokens and KV bytes, since equal slot counts can hide very different memory use.
 
 ## Observability and Capacity Planning
 
@@ -293,6 +293,12 @@ Validate the model with open-loop load and trace replay. Include cold starts, ca
 | Is the task background or evaluative? | Trade latency for batching while preserving pinned configuration and deadline feasibility. |
 
 Begin with canonical session state and task-level measurement. Add affinity only after measuring reusable-prefix value; add tiered KV only after comparing promotion with re-prefill; add speculation only after acceptance profiling; and add disaggregated or heterogeneous placement only when phase-specific goodput justifies its queues and transfers. Every optimization must degrade to correct cold execution when its derived state disappears.
+
+## Staff Review
+
+**A ten-step agent restarts its entire prompt after every tool. How expensive is history growth?**
+
+With 1k new tokens before each call and no reuse, the ten calls process 55k cumulative input tokens excluding the base prompt. Measure actual prefix reuse and lost context after compaction.
 
 ## Key Takeaways
 

@@ -125,20 +125,21 @@ A’s clock is five minutes fast. Its earlier value receives timestamp 500; B’
 
 ## Product Knob Map
 
-Leaderless clusters fail on numbers that live in a configuration file rather than in the design document: how many ranges a node owns, how long a substitute may hold a write, how long a tombstone outlives the value it buries, and how much I/O recovery is allowed to take from foreground traffic. Two of those are per-table, several ship commented out so that a configuration diff shows nothing, and one is a bucket property that most deployments never open. Read them from every node in the ring, because one host restored from an old image carries a different answer from its neighbours and therefore a different definition of durability.
+A repaired connection is weak evidence that the replica has repaired its data. Suppose a replica misses a delete, stays offline past the hint window and returns just before healthy replicas purge their tombstones. An acknowledgement count cannot tell you whether it received the delete.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| Apache Cassandra, node | `num_tokens` | one failed node costs a bounded slice of the ring, so repair and bootstrap fit inside the outage window | 16 ships in the current reference configuration, but a node configured without the key falls back to legacy single-token behaviour and owns a contiguous span of the ring: capacity looks identical on a dashboard while one failure now streams a token range instead of a vnode, which is how a routine repair becomes an hours-long recovery. |
-| Apache Cassandra, node | `hinted_handoff_enabled`, `max_hint_window` | an acknowledged write survives a short outage without waiting for scheduled repair | enabled, with a 3h window in the current shipped configuration; 4.x spells the same setting `max_hint_window_in_ms: 10800000`, so a configuration template carried across a major version can set nothing at all. Hints are not repair and not a second source of truth: once the window closes, no new hints are written for that host until it is seen alive and goes down again, so a node quietly unreachable for a week accumulates no hint debt and still returns missing data. |
-| Apache Cassandra, table | `gc_grace_seconds` | a tombstone outlives every replica, hint, snapshot, or repair source that could still reintroduce the value it shadows | 864000 (ten days), set per table and almost never compared with the measured maximum repair interval and longest observed outage. Below that horizon it resurrects deleted rows; far above it, reads carry delete history for weeks and storage grows with no writes to explain it. |
-| Apache Cassandra, node | `tombstone_warn_threshold`, `tombstone_failure_threshold` | a read that must scan excessive delete history fails loudly instead of occupying the thread pool | 1000 and 100000. The warn half only writes a log line nobody reads; the failure half aborts the query with an error that surfaces as a timeout or an overloaded cluster, so teams add hardware for what is a tombstone retention decision made years earlier. |
-| Apache Cassandra, node | `concurrent_reads`, `concurrent_writes` | foreground capacity and recovery capacity stay separable on shared disks | 32 and 32, with the shipped comment recommending roughly eight times the core count as the rule of thumb. Those values were chosen for modest machines; on a large host they oversubscribe the same device that repair needs, and raising them during an incident converts latency into thrash without adding throughput. |
-| Apache Cassandra, node | `compaction_throughput` | compaction keeps pace with writes without starving foreground I/O | 64MiB/s. The misleading part is that a healthy-looking rate says nothing about backlog: the signal is pending compaction tasks and their age, and a cap held too low leaves tombstones uncollected and read paths walking more tables, which then surfaces as read timeouts on an otherwise idle cluster. |
-| Apache Cassandra, node | `phi_convict_threshold`, `dynamic_snitch_badness_threshold` | gossip suspicion tracks real failure, and routing switches only for a measured reason | the failure threshold ships commented out at 8, so a review that greps active keys finds no policy at all; the snitch badness threshold ships at 1.0, whose shipped comment explains that the example value 0.2 means a pinned host may be twenty percent worse before routing moves, so at 1.0 a remote replica is effectively pinned until it is twice as slow. |
-| Apache Cassandra, request | consistency level `ANY`, `EACH_QUORUM` | the write path only admits acknowledgements the deployment can reason about | the level enum offers both. `ANY` can be satisfied by a hint alone, meaning a client was told success with no durable home replica holding the version; `EACH_QUORUM` demands a quorum per datastore location, so an unrelated distant region turns into failed writes. Neither appears in a capacity model, and both are one refactor away from being used. |
-| Basho Riak, bucket | `allow_mult` | concurrent writes stay visible to the merge function that is supposed to reconcile them | `buckets.default.allow_mult` ships false, so an untyped bucket silently collapses siblings and returns one value as though a winner had been chosen. The cluster reports no conflicts, the application never sees a sibling, and reconciliation logic written for vector clocks never runs on exactly the workload that needs it. |
-| Apache CouchDB, replicator | `new_edits=false`, `_local/{id}` log | the target stores the exact revision the source supplied, and a resume point survives a restart | the replicator always writes with `new_edits=false` so the replica accepts the supplied `_rev` rather than minting its own; progress lives in a `_local` document holding a session id and sequence history. A restored or pruned `_local` log resumes from the wrong sequence, and nothing in the scheduler reports that the two databases now disagree about where replication started. |
+| Cassandra control | What to compare on the affected range | Operational decision |
+|---|---|---|
+| Replication strategy, consistency level, `num_tokens` | Actual replica locations and token ownership, including pending topology changes | More tokens distribute ownership. They do not split one hot partition. Check replicas by failure domain before taking another node down. |
+| `ANY` and `EACH_QUORUM` writes | Which datacenters acknowledged and whether a hint sufficed | A hint can satisfy `ANY` without a live data replica accepting the write. `EACH_QUORUM` requires a quorum in every participating datacenter. Choose based on what a subsequent local read must observe. |
+| `hinted_handoff_enabled`, hint window and repair schedule | Oldest missed write, pending delivery, completed repairs and their range coverage | [Hints are best effort](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/hints.html). Do not use a drained hints queue as proof that an offline replica is safe. |
+| `gc_grace_seconds` and compaction | Last successful repair covering each replica, maximum outage and time needed to finish another repair | If an old store might have outlived [deletion evidence](https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/tombstones.html), keep it out of service and rebuild from known-good data. Increasing grace after a purge cannot restore the marker. |
+| Tombstone scan thresholds | Tombstones scanned per result, partition sizes, expiry pattern and query bounds | Increasing a threshold lets more work run. Fix the read shape or data layout if a request routinely crosses a large deleted range. |
+| Read/write concurrency and compaction throughput | Foreground timeouts, queued work, disk headroom and repair progress together | Raising foreground concurrency can starve compaction. Throttling compaction can prolong elevated read amplification. Replay both foreground and recovery traffic. |
+| Failure detector and dynamic snitch | Pause times, network tails and the set of endpoints selected by coordinators | Separate suspicion of failure from replica selection. A de-prioritized replica can still be live and stale. |
+
+Other stores expose conflicts differently. In Riak, inspect bucket sibling policy (`allow_mult`) and whether the client returns causal context. In CouchDB, inspect competing revision leaves as well as the replication checkpoint. A single displayed version in either product is insufficient evidence of an application merge.
+
+These probes show observations from individual nodes. Compare the reported state with the effective configuration of the deployed version. A commented line in a YAML file is not an active setting.
 
 ```bash
 # Ring shape and agreement: token policy, schema version, silent restarts
@@ -154,7 +155,7 @@ nodetool failuredetector     # live phi per peer: read this before touching any 
 nodetool tablestats app.orders     # read latency, pending compaction tasks, space per table
 grep -i tombstone /var/log/cassandra/system.log | tail -20   # the coordinator names the key it scanned
 
-# What each node believes, commented lines included (they are inherited defaults)
+# Compare file overrides with runtime values. Comments do not set values.
 grep -nE "^[#[:space:]]*(num_tokens|hinted_handoff_enabled|max_hint_window(_in_ms)?|tombstone_(warn|failure)_threshold|concurrent_reads|concurrent_writes|compaction_throughput|phi_convict_threshold|dynamic_snitch_badness_threshold)" /etc/cassandra/cassandra.yaml
 
 # Per-table delete policy, which is where gc_grace_seconds actually lives
@@ -219,6 +220,27 @@ Two coordinators return different answers for the same key minutes apart, usuall
 ### A repair or bootstrap run degrades foreground latency
 
 Foreground p99 rises while a range comparison, streaming operation, or bootstrap is running, and the temptation is to cancel recovery and buy back latency. Separate the two resource fights before choosing: check thread-pool blocked counts for the foreground stages, then compaction and streaming throughput, then per-tenant queueing, because repair degrades latency either by occupying I/O or by occupying the same request threads. Decide that recovery capacity is reserved capacity: lower the stream throughput, reduce concurrent repair ranges, and let the run proceed range by range so it can be paused at a range boundary with recorded progress instead of restarted from the beginning. Do not kill a running cluster-wide operation and immediately launch another, which doubles the debt you were trying to drain, do not disable the background job that is causing pain without scheduling it somewhere else, and do not run full repairs across every node simultaneously in an attempt to finish before peak traffic. Verify by comparing coordinator-side and replica-side latency histograms before, during, and after the run, confirming blocked counts return to zero, and confirming the repair coverage frontier advanced rather than reset.
+
+## Staff Review
+
+### Can a quorum elect a seat owner?
+
+A team proposes a three-replica store with W = 2 and R = 2. Its load test never lost an acknowledged write. Two buyers now compete for 14C. Sketch a history that breaks the purchase contract while every quorum succeeds.
+
+| Step | Buyer X | Buyer Y |
+|---|---|---|
+| 1 | Reads A and B. Both say free. | Reads B and C. Both say free. |
+| 2 | Blindly writes H1 to A and B. Both acknowledge. | Still holds the earlier answer. |
+| 3 | Receives a success receipt. | Blindly writes H2 to B and C. Both acknowledge. |
+| 4 | Starts payment. | Starts payment. |
+
+B saw both mutations. It had no instruction to reject the second one. Reconciliation may eventually select a single owner while two buyers already possess success receipts. Increasing W to 3 preserves this counterexample if the writes remain unconditional.
+
+**Decision.** Put the transition from free to held behind a linearizable conditional operation scoped to the seat, or serialize it at the event owner. Require the caller to supply the observed generation. Increment it on every successful acquisition so a delayed request cannot reuse an old observation after a release. Keep the quorum store for map projections if their latency and repair cost warrant it.
+
+**Acceptance test.** Start both calls behind a barrier after their reads, delay C, then heal the network. Assert that at most one distinct hold ID succeeded during the unexpired interval. Inspect the returned receipts as well as replica contents. A converged database can hide a history that violated the contract.
+
+Next review → [Can you release a prepared seat when checkout times out?](../02-distributed-databases/07-distributed-transactions.md#staff-review)
 
 ## Decision Framework
 

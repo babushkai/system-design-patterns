@@ -125,7 +125,7 @@ server {
 | `BYPASS` | キャッシュをスキップ（例: `Cache-Control: no-cache`） |
 | `REVALIDATED` | 条件付きリクエストでオリジンとの鮮度を確認済み |
 
-```bash
+```text
 # Cache HIT — asset served from the edge, 120 seconds old
 $ curl -I https://cdn.example.com/images/hero.jpg
 HTTP/2 200
@@ -217,7 +217,7 @@ server {
 }
 ```
 
-```bash
+```text
 # Verify Cache-Control headers for each content type
 
 # Static asset — long-lived, immutable
@@ -274,7 +274,7 @@ location ~* \.(jpg|png|webp)$ {
 }
 ```
 
-```bash
+```text
 # Two requests for the same image produce different cache entries:
 
 # WebP-capable browser at 2x resolution
@@ -366,7 +366,7 @@ server {
 }
 ```
 
-```bash
+```text
 # Edge servers point to the shield instead of directly to origin:
 # (in edge server config)
 #   proxy_pass https://shield.internal.example.com;
@@ -389,7 +389,7 @@ x-shield-cache: HIT
 
 ### URLによるパージ
 
-```bash
+```text
 # ── Purge specific URLs ───────────────────────────────────────────────
 $ curl -X POST "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/purge_cache" \
   -H "Authorization: Bearer ${CF_API_TOKEN}" \
@@ -465,7 +465,7 @@ location ~* ^/static/ {
 }
 ```
 
-```bash
+```text
 # In HTML templates:
 #   <script src="/static/app.a1b2c3d4.js"></script>
 #
@@ -559,7 +559,7 @@ server {
 }
 ```
 
-```bash
+```text
 # Verify A/B variant assignment
 $ curl -I https://cdn.example.com/landing
 HTTP/2 200
@@ -593,62 +593,9 @@ graph TD
     Akamai --> Origin
 ```
 
-```nginx
-# Multi-CDN routing via nginx as a traffic-splitting load balancer.
-# Weighted upstreams distribute traffic across CDN providers.
-# Health checks automatically remove unhealthy providers.
+上図の[重み付きDNS](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html)で、重み60の配信先を除外すると、新しい応答の配分は25/40と15/40になります。リクエスト数も同じ比率で動くと仮定すると、残る2社にはそれぞれ通常の2.5倍の負荷がかかります。例えば全体で毎秒4万件なら、毎秒1万件を受けていた配信先は毎秒2万5千件を受ける計算です。
 
-upstream cdn_backends {
-    # ── Weighted traffic split ────────────────────────────────────
-    # CloudFlare: 60%, Fastly: 25%, Akamai: 15%
-    server cf.example.com      weight=60;
-    server fastly.example.com  weight=25;
-    server akamai.example.com  weight=15;
-
-    # ── Health checks (nginx Plus / OpenResty) ────────────────────
-    # Probe each backend every 10s; mark as down after 3 failures;
-    # re-enable after 2 consecutive successes.
-    # Traffic auto-redistributes among healthy backends.
-    health_check interval=10 fails=3 passes=2 uri=/health;
-
-    # ── Failover ──────────────────────────────────────────────────
-    # If the selected backend fails, retry on the next one
-    # (up to 2 retries before returning an error to the client).
-}
-
-server {
-    listen 443 ssl http2;
-    server_name www.example.com;
-
-    location / {
-        proxy_pass https://cdn_backends;
-        proxy_set_header Host $host;
-
-        # Retry on the next upstream if the chosen one fails
-        proxy_next_upstream error timeout http_502 http_503 http_504;
-        proxy_next_upstream_tries 2;        # Max 2 failover attempts
-        proxy_next_upstream_timeout 5s;     # Time budget for retries
-
-        # Pass the selected backend name for observability
-        add_header X-CDN-Backend $upstream_addr always;
-    }
-}
-```
-
-```bash
-# Verify weighted routing — repeated requests hit different backends
-$ for i in $(seq 1 5); do
-    curl -sI https://www.example.com/ | grep x-cdn-backend
-  done
-x-cdn-backend: 104.16.132.229:443     # CloudFlare
-x-cdn-backend: 104.16.132.229:443     # CloudFlare
-x-cdn-backend: 151.101.1.57:443       # Fastly
-x-cdn-backend: 104.16.132.229:443     # CloudFlare
-x-cdn-backend: 23.215.0.136:443       # Akamai
-
-# When a backend goes down, health checks remove it automatically.
-# All traffic redistributes among remaining healthy providers.
-```
+重みが決めるのはDNS応答の割合です。再帰リゾルバのキャッシュや既存の接続があるため、同じ端末で数回アクセスしても配分は検証できません。試験用のホスト名で一社を除外し、地域別にDNS応答と実際のリクエスト数を突き合わせます。再接続の集中とキャッシュミスでオリジンへの読み出しがどこまで増えたかも測ります。
 
 ---
 
@@ -690,49 +637,13 @@ log_format cdn_metrics
 access_log /var/log/nginx/cdn_access.log cdn_metrics;
 ```
 
+1時間に125万件のうち113万7500件がヒットしたなら、件数でのヒット率は91%です。同じ時間に配信した52 GBのうちキャッシュから返したのが46.8 GBなら、バイト数でのヒット率は90%です。転送料の見積もりには後者を使います。再検証や同一リクエストの集約があるため、オリジンの実際の処理件数はオリジン側でも数えます。
+
 ```bash
-# ── Collect metrics via Cloudflare API ────────────────────────────────
-
-# Cache hit ratio, bandwidth, error rates (last 1 hour)
-$ curl -s "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/analytics/dashboard?since=-60" \
-  -H "Authorization: Bearer ${CF_API_TOKEN}" | jq '.result.totals'
-{
-  "requests": {
-    "all": 1250000,
-    "cached": 1137500,       # 91% cache hit ratio  (target: >90%)
-    "uncached": 112500
-  },
-  "bandwidth": {
-    "all": 52428800000,      # ~52 GB total
-    "cached": 47185920000,   # ~47 GB served from cache
-    "uncached": 5242880000   # ~5 GB pulled from origin
-  },
-  "threats": { "all": 342 },
-  "pageViews": { "all": 890000 },
-  "uniques": { "all": 245000 }
-}
-
-# ── Latency percentiles via curl timing ───────────────────────────────
-# Measure real edge latency from the client's perspective.
-$ curl -o /dev/null -s -w "\
-  dns:       %{time_namelookup}s\n\
-  connect:   %{time_connect}s\n\
-  ttfb:      %{time_starttransfer}s\n\
-  total:     %{time_total}s\n\
-  http_code: %{http_code}\n" \
-  https://cdn.example.com/images/hero.jpg
-  dns:       0.012s
-  connect:   0.025s
-  ttfb:      0.038s          # Time to first byte — edge latency (target: <50ms)
-  total:     0.052s
-  http_code: 200
-
-# ── Cost savings calculation ──────────────────────────────────────────
-# With 91% cache hit ratio and $0.09/GB origin egress:
-#   Bandwidth saved:  47 GB × $0.09 = $4.23/hour saved
-#   Origin load:      reduced to 9% of total traffic
-#   Effective origin capacity: 1 / (1 - 0.91) ≈ 11× multiplier
+curl -sS -o /dev/null -w 'dns=%{time_namelookup} connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total} status=%{http_code}\n' https://cdn.example.com/images/hero.jpg
 ```
+
+各時刻は要求開始からの経過秒数です。一回のTTFBには接続やオリジンの応答待ちも含まれます。地域とヒットの有無で標本を分け、分布を比較します。
 
 主要なメトリクスと目標値:
 
@@ -756,6 +667,12 @@ $ curl -o /dev/null -s -w "\
 | 無料枠 | 充実 | 制限付き | なし | 制限付き |
 | WebSocket | 対応 | 対応 | 対応 | 対応 |
 | リアルタイムログ | 対応 | 対応 | 対応 | 対応 |
+
+## 設計演習
+
+**個別応答が共有キャッシュに入った。**
+
+共有を止めキーの全変種を消す。異なる拠点と本人で再現し、ヘッダと本文を確認して再開する。
 
 ---
 

@@ -141,22 +141,23 @@ External payloads need reference accounting or expiry derived from the queue’s
 
 ## Product Knob Map
 
-Queue products disagree about which side of a claim owns time, so the mapping below starts from the invariant and walks to the setting that enforces it. In each product exactly one knob carries the correctness promise, and its default was chosen for throughput or developer convenience rather than for your deadline. Read the defaults off the running deployment before trusting any table, including this one.
+Three timers often appear on one dashboard. The handler deadline governs when the caller gives up. The broker's redelivery rule governs when another consumer may try. The effect ledger governs how long a repeated attempt is recognized. Extending one cannot substitute for either of the others.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| Amazon SQS, per queue or per receive | `VisibilityTimeout` | a claim is exclusive for a bounded window | 30 s. It is a redelivery timer, not an execution deadline: a healthy worker still running at second 31 gets a duplicate peer rather than an extension. Renew from the worker's own heartbeat with `ChangeMessageVisibility` (12 h ceiling). |
-| Amazon SQS, per queue | `RedrivePolicy.maxReceiveCount` | retry attempts are bounded and quarantine happens automatically | counts deliveries, not failures, so a crash loop burns the budget before anyone reads the payload; the DLQ then holds one message with twenty attempts. |
-| RabbitMQ, per channel | `basic.qos` prefetch count | in-flight work per consumer is bounded | 0 means unbounded, which turns one slow consumer into the queue's cold storage and makes rebalancing take minutes. Set it to a concurrency budget, not to "a bit more". |
-| RabbitMQ quorum queues | `x-delivery-limit`, `x-retry-interval` | poison work is quarantined without manual intervention | classic mirrored queues have no delivery limit at all, so a migration that keeps them silently loses the bounded-retry invariant. |
-| Apache Kafka consumer group | `max.poll.records`, `max.poll.interval.ms` | a member that stops making progress is removed | 500 records and 300 s. A batch whose p99 exceeds the interval produces a rebalance loop, not an error at the failing record. |
-| Apache Kafka consumer group | `enable.auto.commit`, `auto.offset.reset` | progress is recorded only after effects complete | background time-based commit advances the offset ahead of processing, so a rebalance loses exactly the in-flight window; `latest` skips history on a new group unless you reset it deliberately. |
-| Redis Streams consumer group | `XAUTOCLAIM` / `XCLAIM` min-idle-time | work abandoned by a dead consumer is reassigned | nothing reassigns by itself: entries stay in the pending entries list forever, and `maxmemory-policy` eviction deletes stream entries rather than rejecting the write. |
-| PostgreSQL as a queue | `SELECT … FOR UPDATE SKIP LOCKED` plus a `(status, visible_at)` partial index | claim contention stays bounded as the table grows | no delay, retry, or expiry semantics come free; without the partial index every claim scans and autovacuum falls behind the delete churn. |
-| NATS JetStream workqueue | `ack_wait`, `max_deliver`, ack-pending window | unacked work is redelivered with a bound | redelivery is driven by wall clock since delivery, not by worker liveness, so an overloaded pool sees the same message again while it is still running. |
+| Product | Setting or operation | Failure to reproduce |
+|---|---|---|
+| Amazon SQS | [VisibilityTimeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html), `ChangeMessageVisibility` | Pause A across expiry, deliver to B, then resume A. Visibility reduces duplicate delivery but cannot establish exclusive ownership even before expiry. Require one external effect. |
+| SQS redrive | `RedrivePolicy.maxReceiveCount` | Crash after receipt and before processing. The receive budget can run out without a single business attempt. Inspect the destination queue. |
+| RabbitMQ manual acknowledgements | [Consumer prefetch](https://www.rabbitmq.com/docs/consumer-prefetch) via `basic.qos` | With a per-consumer limit of 20, four consumers on a channel can hold 80 deliveries unless another limit applies. A count of zero requests no limit. Stall one consumer and observe the work it holds. |
+| RabbitMQ quorum queues | `delivery-limit` policy and dead-letter routing | Exhaust the limit and check for the original ID at the destination. A limit without a dead-letter route can discard the message. |
+| Kafka group | `max.poll.records`, `max.poll.interval.ms`, `enable.auto.commit` | Pause between polls and force an assignment change. Polling can also continue while asynchronous handlers stall. Inspect committed progress against completed effects. |
+| Redis Streams | `XPENDING`, `XAUTOCLAIM` and minimum idle time | Stop one consumer and run the recovery loop. Confirm the payload still exists. Reassignment cannot reverse a previous side effect. |
+| PostgreSQL | `FOR UPDATE SKIP LOCKED`, eligibility index and attempt generation | Crash after committing the lease. Verify another worker can reclaim it and the old generation cannot publish the result. Locks alone end at commit. |
+| NATS JetStream | Acknowledgement deadline, delivery cap and pending limit | Delay acknowledgement through a retry. Check what happens when the cap is reached and how operators discover the unresolved message. |
+
+Use the probes below to locate backlog. For an application table, substitute its actual ready predicate before interpreting queue age.
 
 ```bash
-# what the queue actually promises right now (script this into the service runbook)
+# Queue state and effective policy
 aws sqs get-queue-attributes --queue-url "$QUEUE_URL" \
   --attribute-names VisibilityTimeout MaximumMessageSize MessageRetentionPeriod \
     RedrivePolicy ReceiveWaitTimeSeconds
@@ -164,7 +165,7 @@ rabbitmqctl list_queues name type arguments state messages messages_unacknowledg
 redis-cli XINFO GROUPS orders:stream                       # pending vs largest-delivered id
 kafka-consumer-groups.sh --bootstrap-server "$BROKERS" --describe --group billing-workers
 psql -c "SELECT status, count(*) AS n, now() - min(visible_at) AS oldest_wait
-         FROM jobs GROUP BY status ORDER BY oldest_wait DESC"
+         FROM jobs WHERE visible_at <= now() GROUP BY status ORDER BY oldest_wait DESC"
 ```
 
 ## Capacity and Cost Model
@@ -247,6 +248,20 @@ Control-plane changes (retention reduction, purge, replay, quota, consumer ident
 - fill disks and stall replicas while checking admission and retention watermarks;
 - reconcile inline/external payloads after expiry, quarantine, and replay;
 - fuzz malformed envelopes, oversized headers, and unauthorized operations.
+
+## Staff Review
+
+### Will the refund queue drain before support opens?
+
+A refund worker receives P1 under lease L1. The provider accepts the refund. The worker dies before recording success. When L2 takes over, rejecting an ACK from L1 protects the queue, but the provider has already moved money.
+
+Persist a refund intent keyed by payment and refund purpose before dispatch. Send the same operation key on every attempt. After an ambiguous response, reconcile by that identity. If the provider's duplicate protection has expired and the outcome cannot be queried, quarantine the intent for review. Generating a fresh key converts ignorance into a possible second refund. Acknowledge only after a durable disposition or a durable handoff.
+
+**Size recovery in completed effects.** A two-minute outage at 600 intents/s creates 72,000 pending refunds. With 900 confirmed completions/s and continued arrivals, recovery takes four minutes. Now pin half of arrivals to one merchant whose provider allows 250/s. That partition grows by 50/s even while the fleet reports spare workers. Its recovery time is unbounded under that mix.
+
+Split scheduling by merchant, reserve capacity for unaffected accounts and negotiate more quota or reduce incoming obligations upstream. Never discard an accepted obligation. During a drill, crash just after provider acceptance and compare external refund IDs, outstanding intent age by merchant and duplicate deliveries. Only the first two describe customer impact.
+
+Next review → [Why is one backend melting with equal connection counts?](../06-scaling/01-load-balancing.md#staff-review)
 
 ## Decision Framework
 

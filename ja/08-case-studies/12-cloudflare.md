@@ -85,6 +85,12 @@ graph TD
 4. **熱い板金は安全な言語で書き直す:** 全トラフィックを通るプロキシのRust書き直し(Pingora)は、可用性への投資としてのメモリ安全性の最強の公開事例です。
 5. **危険な経路を速い経路にする:** XDPでのDDoSフィルタリング、ローカルメモリからの設定読み取り — アーキテクチャがストレス下で起きることを事前に決めており、ソフトウェアに反応を頼みません([静的安定性](../06-scaling/09-multi-region-architecture.md)、再び)。
 
+## 設計演習
+
+**1拠点で古い規則を配信した。**
+
+規則版を比較する。共通障害なら移動しても残る。移動先の余力を確認し同じ要求を再現する。
+
 ## 参考文献
 
 - [A Brief Primer on Anycast](https://blog.cloudflare.com/a-brief-anycast-primer/) / [Unimog: Cloudflare's edge load balancer](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/)

@@ -340,6 +340,8 @@ Alert: HighLatency (4つのエンドポイントが影響)
 
 ## アラートノイズの削減
 
+初動に平均8分かかる通知が1時間に12件なら、初動だけで96分必要だ。関連通知をまとめた後、別の障害を一つ混ぜ、対応可能な担当者まで届くことを確かめる。
+
 ### 重複排除
 
 ```python
@@ -391,20 +393,20 @@ inhibit_rules:
 
 ### サイレンス
 
+メンテナンス中の対象を環境とサービスで絞ります。次の例はステージング環境だけを2時間抑止します。作成時に返るIDを使い、同じAlertmanagerで対象を確認してから早期に解除します。
+
 ```bash
-# メンテナンス用のサイレンスを作成
-amtool silence add \
-  --alertmanager.url=http://alertmanager:9093 \
-  --author="jane@example.com" \
-  --comment="Planned database maintenance" \
-  --duration="2h" \
-  'service=database'
+am_url=http://alertmanager:9093
+silence_id=$(amtool --alertmanager.url="$am_url" silence add \
+  --author="jane@example.com" --comment="Planned database maintenance" \
+  --duration=2h 'environment=staging' 'service=database')
+amtool --alertmanager.url="$am_url" silence query environment=staging service=database
+```
 
-# アクティブなサイレンスを照会
-amtool silence query
+作業が完了したら、同じシェルでこのIDだけを解除します。
 
-# サイレンスを早期に期限切れにする
-amtool silence expire <silence-id>
+```bash
+amtool --alertmanager.url="$am_url" silence expire "${silence_id:?missing silence ID}"
 ```
 
 ---

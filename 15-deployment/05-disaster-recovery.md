@@ -616,6 +616,20 @@ If a design can answer only “where are the backups?”, it has described stora
 
 ---
 
+## Staff Review
+
+### Would you promote a replica that is 90 seconds behind?
+
+At 400 confirmed orders/s, a 90-second gap exposes about 36,000 orders to uncertainty. Some may already have reached the payment provider. Selling the apparently free seats again turns a recovery delay into conflicting tickets. Fence the old writer and pause sales. Keep browsing and verified receipt delivery available where their inputs are intact.
+
+Compare two incidents. If the primary lost power, retrieve its missing durable log and replay through the last acknowledged commit. If a bad migration cleared seat ownership, the newest replica may contain the same damage. Restore to before the migration in isolation, then reconstruct valid later operations from an independent journal. Replaying the destructive statement repeats the incident.
+
+**Test the recovery promise.** Copying 600 GiB at 2 GiB/s takes five minutes. With 36,000 changes already pending and 400 more per second during that copy, the backlog reaches 156,000. Applying 1,000/s against continuing arrivals takes another 260 seconds. Even ideal recovery exceeds nine minutes before validation. Recompute with zero arrivals for a write freeze.
+
+Before reopening, reconcile captures against issued orders and pending refunds, prove seat uniqueness and reject a write with the old epoch. If acknowledged history is unavailable, isolate affected events for reconciliation. A healthy replica alone cannot close that gap.
+
+Next review → [Why do short support chats stall after a ticket sale?](../08-case-studies/13-llm-inference-platforms.md#staff-review)
+
 ## References
 
 - [NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems](https://csrc.nist.gov/pubs/sp/800/34/r1/final): contingency planning, recovery strategy, testing, and maintenance

@@ -1034,6 +1034,8 @@ class SearchTool:
 
 ## 評価メトリクス
 
+同じ千問で総費用を100から90に減らしても、根拠を確認できた正答が800件から600件に減れば、正答一件の費用は0.125から0.15へ20%上がる。検索で根拠を取りこぼした件数から調べる。
+
 ```python
 from dataclasses import dataclass
 from typing import List, Set

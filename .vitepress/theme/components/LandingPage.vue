@@ -233,6 +233,11 @@ function focusSearch() {
               <span class="door-meta">{{ door.meta }} <b>→</b></span>
             </a>
           </div>
+          <p>
+            <a class="door-meta" :href="chapterHref('21-reference-designs/05-ticketing-inventory-reservation', props.locale) + (props.locale === 'ja' ? '#設計演習' : '#staff-review')">
+              {{ props.locale === 'ja' ? '18問の演習コース · 最後の一席と遅れた決済から始める' : '18 guided reviews · Start with a late payment for the last seat' }} →
+            </a>
+          </p>
         </section>
 
         <section aria-labelledby="entrance-parts">

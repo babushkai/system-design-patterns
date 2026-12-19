@@ -559,24 +559,15 @@ The failures in this section come from how applications use transactions, and no
 
 ### Lost Update Without Proper Isolation
 
-The lost update is the most common transaction bug in production. It occurs whenever the application reads a value, computes a new one, and writes it back, and two requests do this at the same time:
+Under PostgreSQL Read Committed, the row lock serializes the two writes. It cannot repair an application decision based on an old read. Start with a counter of 10 and two separate transactions.
 
-```python
-# DANGEROUS: Python with psycopg2 (PostgreSQL)
-# Two concurrent requests both try to increment a counter
+| Step | Session A | Session B |
+|---|---|---|
+| 1 | Reads 10 and computes 11. | Reads 10 and computes 11. |
+| 2 | Sets the counter to 11 and holds the lock. | Tries to set it to 11 and waits. |
+| 3 | Commits. | Acquires the row, writes the already computed 11 and commits. |
 
-# Request 1                          # Request 2
-cur.execute("SELECT count            cur.execute("SELECT count
-  FROM counters WHERE id=1")           FROM counters WHERE id=1")
-count = cur.fetchone()[0]  # 10      count = cur.fetchone()[0]  # 10
-count += 1                            count += 1
-cur.execute("UPDATE counters          cur.execute("UPDATE counters
-  SET count=%s WHERE id=1",             SET count=%s WHERE id=1",
-  (count,))                             (count,))
-# Final value: 11 (should be 12)
-```
-
-Wrapping these statements in a transaction at the default isolation level does not help, because neither transaction's read conflicts with anything. The simplest fix removes the gap between the read and the write by having the database do the arithmetic in a single statement:
+Both callers see success. The counter advanced once. Move the arithmetic into the update so the second writer increments the row it actually acquires.
 
 ```sql
 -- Correct: single atomic statement, no read-then-write race
@@ -868,6 +859,12 @@ SHOW VARIABLES LIKE 'innodb_flush_log_at_trx_commit';  -- should be 1
 SHOW VARIABLES LIKE 'innodb_doublewrite';               -- should be ON
 SHOW VARIABLES LIKE 'sync_binlog';                      -- should be 1 for durability
 ```
+
+## VoltDB and Transaction Locality
+
+The [VoltDB execution model](https://docs.voltdb.com/v7docs/UsingVoltDB/IntroHowVoltDBWorks.php) illustrates why the shape of the transaction matters. Suppose each account lives on one partition and a local procedure occupies that partition for 200 microseconds. The serial ceiling is 5,000 calls/s before overhead. A single merchant receiving 8,000 credits/s cannot be rescued by adding unrelated partitions.
+
+Try splitting merchant receipts into independent buckets. Credits can spread, but a withdrawal against the aggregate balance now needs coordination or allocated spending rights. A procedure that quietly reads another bucket breaks the single-partition assumption. Compare local credits, cross-partition transfers and a skewed merchant burst under equal total load. Track queue residence by partition and verify that concurrent withdrawals cannot overspend.
 
 ---
 

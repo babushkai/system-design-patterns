@@ -506,9 +506,9 @@ Isolation is not only runtime resources. Stage configuration/schema/deployment b
 
 ### Connection-pool tenant bleed
 
-1. Request A sets session variable `tenant=A` on a pooled connection.
+A pooled connection outlives a request. If the tenant is session state, a database can enforce every row policy correctly for the wrong customer.
 
-This trace shows how a sound isolation mechanism can be defeated by an unrelated optimization. Connection pools reuse database connections across requests to avoid the cost of opening new ones, and session state set by one request remains on the connection for the next unless something clears it. If the tenant is held in session state, a request that fails before it can set its own tenant inherits the previous request's, and row-level security then faithfully enforces the wrong tenant.
+1. Request A sets session variable `tenant=A` on a pooled connection.
 2. It returns the connection without transaction-local reset after an error.
 3. Request B checks out the same connection and assumes `tenant=B` was set.
 4. A query runs under A's RLS context.
@@ -637,6 +637,12 @@ Ask:
 12. Which adversarial isolation and performance-fault tests run continuously?
 
 Choose pooling when logical controls, fair sharing and lifecycle tooling meet the risk/cost contract. Choose bridge/cell/silo where stronger data, failure, performance, residency, key or operational boundaries justify their recurring control-plane cost. Design movement before the first tenant outgrows its tier.
+
+## Staff Review
+
+**Two tenants submit equal request counts but one runs 50 times longer. Is round robin fair?**
+
+Equal starts give the slow tenant roughly 50/51 of occupied time under sustained demand. Budget concurrent work per tenant and test short-request latency while the heavy queue stays full.
 
 ---
 

@@ -251,6 +251,12 @@ Choose the architecture in this order:
 
 Approximation is safe when its error is measured, scoped, and reversible. Unversioned geometry is not.
 
+## Staff Review
+
+**Only 1% of vectors belong to the requested tenant. Will retrieving 1,000 candidates reliably return ten?**
+
+Ten is the expectation under uniform mixing, not a guarantee. Compare against exact tenant-scoped neighbors and measure underfilled queries. Try filtered traversal or dedicated partitions for sparse tenants.
+
 ## References
 
 - [Yu. A. Malkov and D. A. Yashunin: Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs](https://arxiv.org/abs/1603.09320)

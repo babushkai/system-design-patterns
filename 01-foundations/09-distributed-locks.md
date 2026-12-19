@@ -285,6 +285,12 @@ A lock reduces concurrency and adds another availability dependency. Use it when
 9. Which effects cannot be fenced, and how are duplicates repaired?
 10. Can the lock service and protected resources survive pause, partition, herd, and restore tests?
 
+## Staff Review
+
+**Owner 7 pauses. Owner 8 writes. Why can a valid lease renewal still be dangerous?**
+
+A buffered write from 7 may already be in flight. Have the resource atomically reject tokens below its highest accepted epoch. Deliver 7 last and verify the stored value stays at 8.
+
 ## References
 
 - [Gray and Cheriton, *Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency* (SOSP 1989)](https://web.stanford.edu/class/cs240/readings/leases.pdf)

@@ -491,6 +491,20 @@ A resilience design is incomplete if its failure story ends at “retry, fail ov
 
 ---
 
+## Staff Review
+
+### Three healthy zones, one broken release
+
+Each zone can process 600 hold attempts per second at the latency objective. Peak demand is 1,000/s. After losing a zone the fleet still has 1,200/s. A new policy nevertheless cuts successful holds to zero in all three zones. The health checks exercise the transport. Every worker reads the same signed rule that rejects the new event ID.
+
+**Choose the first intervention.** Adding workers spreads the rule. Evacuating a zone removes spare capacity. Compare denial reasons by policy digest and event against a pinned cohort on the previous digest. Send a synthetic request for a reserved test event through authentication, admission and a reversible test allocation. The check must exercise the rule that changed. An HTTP 200 on the health path has little diagnostic value here.
+
+The incident commander freezes rollout. The policy owner uses an independently authorized path to restore the previous verified revision **only if** it still enforces current safety constraints. A revision that also reopens revoked access is unsafe. In that case disable new admissions for the affected event and issue a narrowly corrected revision. Existing hold confirmations retain a separate capacity budget.
+
+**Proof before reopening.** At 1,000 new attempts/s the surviving two zones have room for 200 additional attempts/s in aggregate, assuming equal work and balanced routing. A retry wave of 30% would exceed that by 100/s. Restore one cohort with retries suppressed. Record the loaded digest on every serving worker, the business success rate and the oldest pending confirmation. Rehearse this with the normal deployment service unavailable. The rollback path is itself a failure domain.
+
+Next review → [Can a quorum elect a seat owner?](../02-distributed-databases/03-leaderless-replication.md#staff-review)
+
 ## References
 
 - [Unreliable Failure Detectors for Reliable Distributed Systems](https://doi.org/10.1145/226643.226647): Chandra and Toueg's failure-detector abstractions

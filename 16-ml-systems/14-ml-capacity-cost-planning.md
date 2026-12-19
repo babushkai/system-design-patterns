@@ -597,6 +597,12 @@ For any ML workload, answer:
 
 A plan that cannot answer these is not capacity planning; it is hoping the cloud bill and p99 are friendly.
 
+## Staff Review
+
+**A replica serves 80 requests/s at target latency. How many for 400/s with one failure and 20% headroom?**
+
+At 64/s usable per replica, seven must survive. Deploy eight and remove one under replay while measuring queue delay.
+
 ---
 
 ## Key Takeaways

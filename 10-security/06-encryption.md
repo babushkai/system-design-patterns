@@ -470,6 +470,18 @@ Choose the key scope by answering:
 
 Reject a design that says only “AES-256 at rest and TLS in transit.” It names primitives but leaves the attacker, integrity contract, key custody, plaintext boundary, nonce state, recovery path, and failure behavior undefined.
 
+## Certificate Transparency
+
+[RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html) separates a log's promise to include a certificate from evidence of actual inclusion. A monitor has a signed tree head of size 1,000. It later receives a head of size 1,200 and an inclusion proof for a certificate. Which question is unanswered?
+
+Inclusion connects the certificate to the newer root. A consistency proof must also connect the older tree to that larger tree as a prefix. Preserve the signed heads, verify both proofs and compare observations with an independent monitor. Two correctly signed heads of the same size with different roots are conflicting evidence even if local inclusion checks succeed. Escalate that evidence separately from an unexpected but correctly logged issuance. Logging does not establish that the domain owner authorized a certificate.
+
+## Staff Review
+
+**An old backup restores successfully but records cannot be read. What did the restore test miss?**
+
+Backup retention exceeded key availability. Inventory key versions referenced by retained snapshots. Restore the oldest permitted copy under recovery credentials and verify a protected sample without logging plaintext.
+
 ---
 
 ## References

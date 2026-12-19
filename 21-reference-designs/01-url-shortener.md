@@ -38,8 +38,8 @@ The asymmetry between reads and writes drives the architecture. Redirects outnum
 Assume 100 million new links per month, a 100:1 redirect-to-create ratio, a 10x peak factor, 500 bytes per stored record, and five years of retention.
 
 ```text
-creates/s (mean)    = 100,000,000 / 2,592,000      = 39
-redirects/s (mean)  = 39 x 100                     = 3,860
+creates/s (mean)    = 100,000,000 / 2,592,000      ≈ 38.6
+redirects/s (mean)  = 38.6 x 100                   ≈ 3,860
 redirects/s (peak)  = 3,860 x 10                   = 38,600
 records in 5 years  = 100,000,000 x 60             = 6 billion
 storage             = 6e9 x 500 bytes              = 3 TB before replication
@@ -187,6 +187,20 @@ A crawler requests codes sequentially and harvests every destination, including 
 ### Analytics outage takes down redirects
 
 The event stream is unavailable and the redirect service blocks on publishing. Redirect latency rises until the service fails its health checks. The publish must be asynchronous with a bounded local buffer that drops when full, and the drop must be counted.
+
+## Staff Review
+
+### Can you revoke a viral link in 60 seconds?
+
+A partner requires every redirect **issued by the service** to stop within 60 seconds of an acknowledged takedown. A browser with a previously cached permanent redirect may never ask again. Exclude prior client copies explicitly and use temporary redirects with client caching disabled for revocable codes. Cache the mapping inside the edge service under a separate policy.
+
+Suppose the hottest code draws 40% of 38,600 peak redirects/s. A simultaneous purge can direct 15,440 reads/s at a single key. Collapse concurrent refreshes per edge. A hundred edges can still issue a hundred reads at once, so test the origin against synchronized expiry.
+
+**Spend the freshness budget once.** Give each positive mapping an absolute deadline 45 seconds after authoritative validation. An edge filling from a regional cache at second 44 inherits one second. Resetting the TTL there could extend exposure to 89 seconds. Reserve the remaining 15 seconds for bounded clock error and response processing. Recheck before emitting the redirect.
+
+Disconnect an edge just before revocation. After expiry, fail closed for that code if revalidation fails. Measure the last redirect from each edge against the durable takedown time. A fast purge acknowledgement from connected edges cannot prove the guarantee.
+
+Next review → [Who sets the campaign send rate?](../21-reference-designs/02-notification-delivery.md#staff-review)
 
 ## Design Review Questions
 

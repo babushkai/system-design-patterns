@@ -110,6 +110,12 @@ graph TD
 - **パターンとしての整合性トークン:** 「データを支配するスナップショットトークンをデータとともに運ぶ」は認可を超えて一般化します — read-your-writesのセッショントークン、[CDC](../13-data-pipelines/04-change-data-capture.md)のウォーターマーク、キャッシュ新鮮さの床は同じ形です。
 - 順序を再導出せずSpannerのTrueTimeの**上に**構築した — 外部整合なストレージは、他の保証を安価に築ける基盤であるという想起です([Spanner](./04-spanner.md))。
 
+## 設計演習
+
+**共有解除後に機密情報を追記した。**
+
+解除を含む最低権限版を内容に結び付ける。権限複製を遅らせ追随まで新内容の読取を保留か拒否にする。
+
 ## 参考文献
 
 - [Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC '19)](https://www.usenix.org/conference/atc19/presentation/pang)

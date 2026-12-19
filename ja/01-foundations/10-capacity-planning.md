@@ -160,6 +160,12 @@ peak = 2–5× average (events: 10×+)           provision peak, pay average
 open-loop load tests; correct coordinated omission; test past the knee + recovery
 ```
 
+## 設計演習
+
+**毎秒4千件で平均50ミリ秒が300に延びた。600枠で足りるか。**
+
+必要数は200から1,200へ増える。600枠では毎秒2千件。接続を増やす前に流入を絞り滞留時間を測る。
+
 ---
 
 ## 参考文献

@@ -307,31 +307,16 @@ Scaling on attempts, which include retries, can amplify a retry storm, since the
 
 ## Capacity and Cost Model
 
-Let:
+A replica counts toward capacity when it can complete requests at the target latency. Starting instances still cost money. Draining instances may finish old work without accepting new requests.
 
-- <code>N_ready</code>, <code>N_starting</code>, <code>N_draining</code>: actual lifecycle counts;
-- <code>mu_unit</code>: useful completions/s per ready unit;
-- <code>T_act</code>: chosen percentile of full scale-out actuation delay;
-- <code>lambda_peak</code>: peak offered/admitted work rate as appropriate;
-- <code>B_free</code>: safe free backlog capacity;
-- <code>c_unit</code>: cost per unit time;
-- <code>c_start</code>: one-time startup/warm/cache/dependency cost.
+Suppose ten ready replicas each sustain 80 requests/s. Traffic steps from 700 to 1,100 requests/s and stays there for the 40 seconds it takes new replicas to become useful. With an empty queue, no shedding and constant service, the backlog reaches (1,100 − 800) × 40 = 12,000 requests. A two-second spike at that same peak would add only 600. For variable demand, update the queue each interval, flooring it at zero whenever service catches up.
 
-The backlog that accumulates while waiting for new capacity is at least:
+Two different limits govern the response.
 
-> B_added = max(0, lambda_peak − N_ready × mu_unit) × T_act
+- **Waiting time.** If the queue may hold at most 1,600 requests, it fills in 1,600 / 300 ≈ 5.3 seconds. Extra replicas cannot arrive in time. Keep more capacity ready, defer work explicitly or reject it early.
+- **Recovery time.** If the full 12,000 can safely wait, 14 replicas provide 1,120/s. Only 20/s are available to drain the queue, so recovery takes ten minutes. To drain it in one minute, target at least 1,100 + 12,000 / 60 = 1,300/s, or 17 replicas.
 
-We require <code>B_free ≥ B_added</code>, or enough shedding to make it so. This inequality ties autoscaling to buffering. The excess of demand over current capacity, multiplied by the time it takes to add capacity, is the amount of work that has to wait somewhere. If the buffer cannot hold that much within its deadline, there are three remedies: more standing headroom, faster actuation, or load shedding.
-
-Scale-out must respect the aggregate limits of downstream systems. If each replica can open <code>k</code> calls to a dependency, the total potential concurrency is <code>N_ready × k</code>. Either a global or regional budget is allocated, or <code>k</code> is reduced as the fleet grows.
-
-Approximate capacity cost:
-
-> steady cost = integral of ready + starting + draining unit-time × c_unit
->
-> churn cost = scale events × c_start + cache/rebalance/egress work
-
-The quantity to optimize is cost per useful completion, subject to the failure and latency objectives. A controller that flaps may show a lower average replica count and still cost more, once startup, cache warming, and the load its churn places on dependencies are counted.
+Before scaling to 17, check the dependency budget. With 160 shared database connections, ten connections per replica would exceed it. Cap the pools and remeasure throughput under that cap. Compare total billed time, startup and cache warming per on-time completion.
 
 ---
 

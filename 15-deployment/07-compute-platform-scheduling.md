@@ -160,6 +160,12 @@ Prove the platform contract with evidence rather than with a diagram:
 | Isolation for untrusted code? | Separate node pools, quotas, sandboxed runtime, no host sockets | Namespace-only separation |
 | Grace period? | Measured in-flight p99 plus flush time, below the platform drain timeout | The 30 s default, and shell wrappers that eat SIGTERM |
 
+## Staff Review
+
+**A cluster has 64 free GPUs spread two per node. Why is an eight-GPU job pending?**
+
+A job requiring eight on one node has zero feasible placements. Track allocatable groups by topology. Simulate consolidation and include displaced work and checkpoint cost before preempting.
+
 ## Key Takeaways
 
 1. Requests are promises, limits are enforcement, and they are enforced by different mechanisms: weight versus bandwidth control for CPU, ceiling plus OOM policy for memory.

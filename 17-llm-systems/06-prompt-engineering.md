@@ -160,7 +160,7 @@ Tool-use tests simulate the full protocol: correct tool selected, arguments sati
 
 A model migration is a joint prompt-compiler change. Begin with the simplest prompt that expresses the product contract, add back only instructions that repair measured failures, and compare output length, tool behavior, refusal, schema validity, latency, cache share, and cost. Shadow testing discovers behavior differences; a canary limits impact; a stable request-manifest ID makes rollback and incident correlation immediate.
 
-Online experiments need outcome metrics and guardrails. Engagement alone can reward verbosity or agreeable misinformation. Include user correction, escalation, groundedness, successful tool completion, latency, and cost. Preserve experiment assignment for a session so prompt behavior does not alternate mid-conversation.
+Assign prompts by session. If completion rises from 90% to 92%, inspect the cases that changed. A shorter prompt may skip a required confirmation, raising apparent completion while authorizing the wrong action. Count confirmed outcomes and corrections, and block release on a reproducible policy violation regardless of the mean.
 
 ---
 

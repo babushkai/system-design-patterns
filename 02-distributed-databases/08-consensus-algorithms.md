@@ -195,7 +195,7 @@ commit_path >= max(local_stable_write,
 
 The slowest follower can lag without delaying a majority, but when a fast quorum member degrades, the next-fastest path defines latency. Batching amortizes log sync and packet cost across commands; larger batches increase queueing delay and recovery units.
 
-Throughput is bounded by the minimum of leader CPU/apply capacity, durable-log bandwidth and sync rate, leader replication egress, quorum follower ingest, and state-machine execution. Snapshots and catch-up consume the same disks and network. Reserve recovery capacity; a cluster sized only for foreground traffic may be unable to replace a failed voter before another failure.
+Check leader CPU, log syncs, quorum ingest and apply rate, then size for recovery. A leader sending 30 MB/s to each of four followers uses 120 MB/s of a 150 MB/s egress budget. With live replication continuing, a 90 GB snapshot takes at least 3,000 seconds (50 minutes) on the remaining link. A 30-minute replacement target already fails before disk stalls or log replay. Measure commit latency during a real catch-up.
 
 Under independent per-node availability `a`, majority availability is the binomial sum for at least `q` available nodes. This is only a sanity check. Shared racks, zones, software versions, disks, and control planes dominate real outages, so evaluate named correlated failure scenarios directly.
 
@@ -217,6 +217,24 @@ Use model checking or specification for ballot/log/membership invariants, implem
 6. How are duplicate client commands recognized after leader and process failure?
 7. Can quorum replication, snapshots, and replacement fit the latency and recovery-capacity budget?
 8. Has the implemented protocol (not only the paper algorithm) been model- and history-tested?
+
+## Megastore Entity Groups
+
+[Google's Megastore paper](https://research.google/pubs/megastore-providing-scalable-highly-available-storage-for-interactive-services/) makes the entity group a replication boundary. Consider a calendar service. One group per calendar keeps a meeting and that calendar's conflict check together. Inviting 40 people now crosses up to 40 additional groups. Consensus inside the organizer's group cannot promise that every attendee accepted.
+
+Compare two contracts. For invitations, commit the meeting and a durable fanout intent, then expose pending replies. For exclusive room bookings, place the conflicting intervals under the room's authority and obtain its decision before promising the room. Crash between the organizer write and room confirmation. A calendar entry may survive, but the UI must not display a guaranteed room without a reservation receipt.
+
+## Bitcoin and Competing Histories
+
+A majority-committed log and a proof-of-work chain expose different evidence to a reader. In the [Bitcoin paper](https://bitcoin.org/bitcoin.pdf), competing histories can be resolved as more work accumulates. Consider two branches that each contain a different spend of the same output. A reader that sees only the first branch can later discover that its observed transaction is absent from the selected history.
+
+Model the indexer as a reversible projection keyed by block identity and parent. Detach the abandoned suffix in reverse order, then attach the selected suffix in forward order. Compare balances and transaction inclusion with an independent replay from the fork point. A block height alone cannot identify the branch. Keep observed inclusion separate from downstream actions that cannot be undone.
+
+## Staff Review
+
+**Can ABC switch directly to CDE because both configurations share C?**
+
+AB and DE are disjoint majorities. During the transition require a majority of each configuration under joint consensus. Partition AB from DE with C unavailable and verify neither side independently advances the log.
 
 ## References
 

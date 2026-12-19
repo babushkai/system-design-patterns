@@ -691,6 +691,12 @@ Keep it downstream when it requires current business state, transactional invari
 9. How does a route change coordinate with upstream rollout and drain?
 10. Can an incident responder reconstruct the exact route and policy revision?
 
+## Staff Review
+
+**A gateway fans out to six required services, each succeeding independently 99.9% of the time. Can it promise 99.9%?**
+
+All six succeed about 99.40% of the time. Make optional panels degradable and test shared failures separately because independence is only a model.
+
 ## Key Takeaways
 
 1. A gateway is an edge policy-enforcement point, not merely a reverse proxy.

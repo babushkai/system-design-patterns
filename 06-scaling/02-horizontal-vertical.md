@@ -357,6 +357,12 @@ Verification should include:
 11. What evidence triggers rollback, and how long must duplicate capacity/state be retained?
 12. Which metrics prove lower cost per good result rather than higher resource consumption?
 
+## Staff Review
+
+**A service spends 20% of each request under one global lock. What can ten cores buy?**
+
+For a fixed workload with that serial fraction, ideal speedup is 1 / (0.2 + 0.8 / 10) ≈ 3.57. Measure lock wait before buying cores and test partitioning the protected state.
+
 ## References
 
 - [Amdahl, *Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities* (AFIPS 1967)](https://dl.acm.org/doi/10.1145/1465482.1465560)

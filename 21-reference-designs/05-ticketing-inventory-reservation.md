@@ -71,11 +71,16 @@ The invariant has to be enforced where concurrent writers meet, which is the sto
 **Identified items (assigned seats).** Each seat is a row. A hold is a conditional update that succeeds only from the available state or from an expired hold:
 
 ```sql
+-- Inside one transaction, lock all requested seats in ID order first.
+SELECT id FROM seats WHERE event_id = :event AND id = :seat FOR UPDATE;
+SELECT clock_timestamp() AS decision_time;
+-- Bind this result once for the whole set.
 UPDATE seats
-   SET state = 'held', holder = :buyer, hold_expires = now() + interval '8 minutes'
- WHERE id = :seat
+   SET state = 'held', holder = :buyer, hold_id = :new_hold_id,
+       hold_expires = :decision_time + interval '8 minutes'
+ WHERE event_id = :event AND id = :seat
    AND (state = 'available'
-        OR (state = 'held' AND hold_expires < now()));
+        OR (state = 'held' AND hold_expires <= :decision_time));
 -- one row updated means the hold was acquired; zero means someone else has it
 ```
 
@@ -83,13 +88,15 @@ The update either changes the row or does not, atomically. No prior read is trus
 
 For "any N adjacent or best-available seats", selecting candidates and locking them invites lock waits and deadlocks when many buyers want the same block. **Documented, PostgreSQL:** `SELECT ... FOR UPDATE SKIP LOCKED` returns rows that are not currently locked and skips the rest instead of waiting, which lets concurrent buyers each take a different free block.
 
+Sample time after lock acquisition. PostgreSQL fixes `now()` at transaction start, which can precede a long lock wait. At equality the old hold has expired. `SKIP LOCKED` can skip a seat in the middle of a row. Check physical adjacency and count before committing. A short result can mean contention, so it cannot establish a sellout.
+
 **Counted inventory (general admission, stock).** The record is a quantity, and the hold is a conditional decrement:
 
 ```sql
 UPDATE inventory
    SET available = available - :n
  WHERE item = :item
-   AND available >= :n;
+   AND :n > 0 AND available >= :n;
 ```
 
 This is correct and, on a popular item, a single hot row. Every buyer contends for the same lock. The isolation subtleties are in [Isolation Levels](../01-foundations/02-isolation-levels.md).
@@ -119,10 +126,10 @@ Payment is an external effect with three outcomes: success, failure, and unknown
 | Payment | Hold at confirm time | Action |
 |---|---|---|
 | Succeeded | Valid | Confirm the sale |
-| Failed | Any | Release the hold |
-| Succeeded | Expired, items still free | Re-acquire atomically and confirm |
-| Succeeded | Expired, items resold | Refund automatically; tell the buyer clearly |
-| Unknown | Any | Do not release; query the provider or wait for its callback, then apply a row above |
+| Terminal failure | Any | Release only a matching original hold |
+| Succeeded | Expired, items still free | Refund unless the buyer authorized atomic reacquisition |
+| Succeeded | Expired, held again or resold | Refund automatically; tell the buyer clearly |
+| Unknown | Any | Keep the original expiry. Query the provider or wait for its callback, then apply a row above |
 
 Three practices shrink the bad cases:
 
@@ -170,18 +177,18 @@ Assume 50,000 seats, two million buyers arriving in the first minute, two seats 
 ```text
 without admission    = 2,000,000 x 5 requests / 60 s    = 167,000 requests per second on the hold path
 orders needed        = 50,000 / 2                       = 25,000
-admit at 1,000/s, 60% conversion
-  admitted to sell out = 25,000 / 0.60                  = 41,700 buyers = 42 seconds of admission
+assuming 1,000 successful holds/s while open, 60% convert
+  expected holds       = 25,000 / 0.60                ≈ 41,667 holds (41.7 active seconds)
 hot counter ceiling  = 1 / 5 ms lock hold               = 200 transactions per second on one row
 ```
 
-Three conclusions follow. Admission reduces load on the contended path by two orders of magnitude and loses no sales, because the inventory was always the limit. A single counter row cannot serve even the admitted rate, so allocation or a single-writer queue is required. And holds outlive their usefulness:
+The first 25,000 holds yield about 15,000 orders. Another 20,000 seats must return to circulation. The 41.7 seconds count only active acquisition time. Wall time depends on abandonment, expiry and further waves. Even the admitted rate exceeds the single counter ceiling.
 
 ```text
 seats held after 25 s of admission at 1,000 buyers/s x 2 seats = 50,000
 ```
 
-Every seat is held within half a minute, the event appears sold out, and then 40% of those holds expire over the next eight minutes and seats trickle back. Buyers who left are gone. Admit in proportion to remaining inventory, keep holds short, release immediately on abandonment, and tell waiting buyers that held seats may return.
+Every seat is held within half a minute, the event appears sold out, and the unconverted 40% return on release or expiry. Buyers who left are gone. Admit in proportion to remaining inventory, keep holds short, release immediately on abandonment, and tell waiting buyers that held seats may return.
 
 ## Failure Traces
 
@@ -220,6 +227,52 @@ Track holds created, confirmed, expired, and cancelled; hold-to-confirm conversi
 
 Verify with concurrency tests that would fail a naive design: thousands of simultaneous holds for the last unit, asserting exactly one success; confirm racing with expiry; duplicate confirm callbacks; a killed sweeper; and a process crash between payment success and confirm. Run a full on-sale rehearsal at the expected arrival rate with the waiting room in place.
 
+## Staff Review
+
+### Can you defend the last seat after a lost response?
+
+**Review brief.** Two million buyers arrive in a minute for 50,000 seats. A buyer can open two tabs. The bank may report a capture nine minutes after checkout began. You have eight-minute holds, one write region per event and a waiting room. Decide which operations must stop if that region becomes unreachable. Write down what you will return when the client retries after a timeout.
+
+#### Work backward from a disputed charge
+
+At 12:00 the database commits hold H1 on 14C. The response is lost. A retry with the original key recovers H1 and the buyer starts payment P1. At 12:08 the same buyer acquires H2 for 14C in another tab. At 12:09 the provider reports that it captured payment P1 for H1. The buyer ID matches, the seat matches and the current deadline is in the future. **Every one of those checks passes for the wrong purchase.**
+
+A request identifies an attempt to create a hold. A hold identifies one interval of ownership. A payment identifies a movement of funds. Each identity answers a different recovery question.
+
+| Interface | Durable identity | Result after a lost response |
+|---|---|---|
+| `POST /events/E/holds` with seats and an idempotency key | Unique `(event, buyer, key)` with a canonical request digest | Same input returns the original hold ID and deadline, even after expiry. Reject a changed seat list under the same key. |
+| `GET /holds/H1` | Immutable hold ID, checked against the authenticated buyer | Return current status and the original deadline. A stale seat map cannot extend it. |
+| Payment notification | Unique `(provider, account, payment_id)` bound to H1, amount and currency | Authenticate the notification. Resolve the persisted payment binding before reading the current seat owner. |
+| Refund dispatch | Unique `(payment_id, full_refund)` in this single-capture design | Retry the same provider operation or reconcile its result before issuing another. |
+
+**Commit boundary.** Route every mutation for E to its fenced owner. Keep its seats, holds, operation receipts and outbox together. In one transaction, claim the request key, lock the distinct requested seats in canonical order, read the database clock, update every seat and save the receipt. Roll back the entire set on a conflict. An ambiguous timeout goes back to the same owner with the same key. Retain the receipt beyond the longest supported replay horizon. A fresh key represents a new attempt.
+
+Allow one winning capture per hold. Enforce uniqueness on the order’s hold ID and reconcile any additional capture against the winner. For a capture, first lock the payment record and return a previously committed disposition on replay. Lock the seats, then sample the clock once. The essential guard for each row is:
+
+```sql
+UPDATE seats
+   SET state = 'sold', order_id = :order_id
+ WHERE event_id = :event AND id = :seat
+   AND state = 'held' AND hold_id = :payment_hold_id
+   AND hold_expires > :decision_time
+RETURNING id;
+```
+
+Check the entire set **before** applying the updates. If any row fails, leave all seats untouched. Under the strict policy below, record the captured payment as refund due and enqueue its compensation in the same commit. A successful transaction records the order, payment disposition and ticket issuance intent together. Keep provider calls outside the locks. A second delivery of P1 must find the disposition before it sees a sold seat and mistakenly schedules a refund.
+
+<HoldRace />
+
+#### What would make you stop the sale?
+
+At 1,000 admissions per second and two seats per buyer, 25 seconds can consume all free inventory. A three-minute median checkout means conversion data arrives too late to control that first wave. If the inventory feed is five seconds behind, up to 10,000 seats of attempted demand can already be in flight. Reserve admission capacity for outstanding tokens. Never use that estimate as authority to sell.
+
+Keep browsing open through a partition with a visible freshness warning. Pause new grants and confirmations for the affected event until the old writer is fenced and the successor has every acknowledged mutation. A separately durable callback inbox can still accept payment evidence. Without one, return a retryable failure and reconcile from the provider. A missing decision is a reason to investigate, never proof that no money moved.
+
+**Release test.** Drop the reply after the hold commits. Deliver P1 twice after H2 takes over. Crash the refund worker after the provider accepts the refund but before it saves the receipt. Verify one H1, H2 untouched, zero tickets for P1 and exactly one external refund. Join the provider ledger to the order and compensation records to verify the last assertion. A database-only count cannot establish it.
+
+Next review → [Can the seat map and the receipt disagree?](../01-foundations/04-consistency-models.md#staff-review)
+
 ## Design Review Questions
 
 1. Which single statement or operation enforces the no-oversell invariant, and can any code path write inventory without going through it?
@@ -239,6 +292,8 @@ Verify with concurrency tests that would fail a naive design: thousands of simul
 - [Garcia-Molina and Salem, *Sagas* (SIGMOD 1987)](https://doi.org/10.1145/38713.38742)
 - [Helland, *Life beyond Distributed Transactions: an Apostate's Opinion* (CIDR 2007)](https://www.cidrdb.org/cidr2007/papers/cidr07p15.pdf)
 - [Bailis et al., *Coordination Avoidance in Database Systems* (VLDB 2015)](https://www.vldb.org/pvldb/vol8/p185-bailis.pdf)
+- [PostgreSQL, Date/Time Functions](https://www.postgresql.org/docs/current/functions-datetime.html)
+- [Stripe, Webhooks](https://docs.stripe.com/webhooks)
 - [PostgreSQL documentation, *SELECT* (the locking clause and `SKIP LOCKED`)](https://www.postgresql.org/docs/current/sql-select.html)
 - [PostgreSQL documentation, *Explicit Locking*](https://www.postgresql.org/docs/current/explicit-locking.html)
 - [AWS Solutions, *Virtual Waiting Room on AWS*](https://aws.amazon.com/solutions/implementations/virtual-waiting-room-on-aws/)

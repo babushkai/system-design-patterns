@@ -255,7 +255,7 @@ Measure architecture against repository and workload baselines:
 | Review handoffs and ownership fanout | How many authorities must understand a routine change? |
 | Generated-artifact drift | Are derivatives reproducible from the declared source? |
 
-File length, coverage percentage, or number of files touched can be investigation triggers, not acceptance criteria. Calibrate using defects and review outcomes. A cohesive 700-line parser may be safer than seven mutually coupled 100-line wrappers; 90% line coverage may still omit the transaction failure that matters.
+Suppose a 700-line parser becomes seven files. Replay a grammar change and a malformed-input fix on both versions. Compare misdirected edits, review time and missed regressions. If each change now touches six wrappers and the same malformed input still passes, the split bought little. Test the invariant at the parse boundary.
 
 ---
 
@@ -301,6 +301,12 @@ Split a module when it contains independently changing responsibilities with a s
 Adopt schema generation when multiple consumers need a stable machine-readable contract; keep hand-written types for local details that do not cross a trust or version boundary. Add repository maps when the graph cannot be discovered cheaply from normal tooling; generate them from authoritative metadata rather than maintaining a second architecture by hand.
 
 Design repositories so intent, authority, dependency, evidence, and migration are explicit enough for reviewers to verify changes without tribal memory.
+
+## Staff Review
+
+**An agent can change a billing rule only by editing six services. Where should ownership move?**
+
+Identify the invariant's authority and expose a versioned decision contract. Replay one invoice against both versions. Move consumers incrementally and check they no longer recompute the rule.
 
 ---
 

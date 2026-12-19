@@ -590,7 +590,7 @@ $$
 
 Serialized bundle size can significantly understate expanded evaluator memory. Benchmark load, steady state, activation overlap, and garbage collection using realistic policy/data shapes.
 
-Decision latency is part of action latency. Size for the required percentile under the joint distribution of selector complexity, input size, explanation mode, cache state, and update concurrency. Keep a bounded local evaluator near the enforcement point when network policy-service latency or availability would violate the action contract; central management can still distribute and observe its bundles.
+A run with 40 serial checks at 15 ms each spends 600 ms on policy calls alone. If the run has 250 ms left for policy, test a local evaluator with centrally distributed, versioned bundles. Trace complete runs under cold caches and concurrent updates. Simulate a missed revocation and check that sensitive actions stop at the bundle freshness limit.
 
 ### Sharding and hot spots
 

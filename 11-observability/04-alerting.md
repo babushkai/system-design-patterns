@@ -352,7 +352,7 @@ $$
 H_{\text{attention}} = \frac{N_p \bar{t}}{60}
 $$
 
-person-hours, before incident work. A policy that routinely exceeds staffed attention is unsafe even if the notification system can deliver it.
+person-hours before incident work. Twelve pages averaging eight minutes consume 96 minutes. A single responder cannot absorb them in one hour even if every notification arrives instantly. Replay a burst of correlated pages through grouping, then inject an independent failure and verify it still reaches someone with capacity to act.
 
 ## Security, Privacy, and Multi-Region Operations
 

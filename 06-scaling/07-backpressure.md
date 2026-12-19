@@ -359,7 +359,7 @@ To meet a drain objective <code>T_drain</code> for backlog <code>B</code> with r
 
 The downstream must be able to tolerate that rate. If it cannot, the objective has to change, the backlog has to be shed, or drain capacity has to be isolated from live traffic.
 
-The quantity that matters is cost per **useful** completion. During overload, high CPU utilization spent completing work that has already expired is a sign of poor goodput and should not be mistaken for efficiency.
+Count on-time completions per unit cost. At the same spend, a policy that admits 1,000/s and finishes 40% before expiry delivers 400 useful results/s. Rejecting 300/s early and finishing 90% of the remaining 700 yields 630/s. Report both against original demand so rejected requests cannot disappear from the denominator.
 
 ---
 
@@ -466,6 +466,12 @@ Tests need to run long enough to expose retention, dead-letter, and replay loops
 The first row may be surprising. For a synchronous request with a short deadline, the best queue is very small or absent. A queue helps only if the work can still be useful after waiting, and an interactive request that has waited longer than its caller's patience is useless. A small concurrency limit with immediate rejection serves such traffic better than any buffer.
 
 The last row marks the limit of what design can do. If the producer cannot slow down, work cannot be rejected, loss is forbidden, and storage is bounded, then the requirements contradict one another as soon as arrival exceeds completion. One of the four has to give, and it is better to choose which in a design review than to find out in production.
+
+## Staff Review
+
+**A queue holds 30k items and grows by 500/s. When does its 60k limit help?**
+
+It buys 60 seconds. If the oldest request expires in ten, memory capacity is irrelevant. Reject by predicted completion time and verify accepted work finishes before its deadline.
 
 ---
 

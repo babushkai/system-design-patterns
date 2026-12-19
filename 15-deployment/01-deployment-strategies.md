@@ -595,6 +595,12 @@ Before choosing, we ask:
 
 The strategy matters less than the protocol around it. A well-instrumented rolling deployment with tested compatibility and revision fencing is safer than a nominal canary whose cohort, metrics, or rollback has never been defined.
 
+## Staff Review
+
+**A 1% canary sees no failures in 50 requests. Can it rule out a 1% defect?**
+
+With independent requests the chance of zero failures is 0.99⁵⁰ ≈ 61%. Increase relevant exposure and include rare routes deliberately. Gate on sample count as well as elapsed time.
+
 ---
 
 ## References

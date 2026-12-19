@@ -407,7 +407,7 @@ B_{\text{backend capacity}}
 B_r + B_{\text{replay}}.
 $$
 
-Unlimited outage tolerance means unlimited disk and is not a design. Declare queue horizon and loss policy by event class.
+Suppose the queue receives 20 MB/s after filtering. A 15-minute outage adds 18 GB before overhead. At 25 MB/s of sustained backend throughput in the same units, only 5 MB/s drains old records. Catch-up takes an hour. To recover in 30 minutes, provision at least 30 MB/s before headroom. Decide which event classes can be shed if the queue fills.
 
 ### Volume drivers
 

@@ -198,6 +198,12 @@ Most choices follow from the cardinality of the feature, how fast its identifier
 
 Before approving a sparse model platform, we ask what bounds each table's size and who watches it; what the sharding plan was balanced on and when it was last recomputed; which parameters are updated synchronously and why the rest need not be; which checkpoints are consistent cuts; how the identifier mapping is guaranteed to match between training and serving; and whether memory or compute sets the size of the serving fleet, since the answer decides where the next optimization should go.
 
+## Staff Review
+
+**A billion 128-dimensional embeddings use two bytes per value. Will 256 GB suffice?**
+
+That covers raw vectors exactly in decimal units. Add IDs, optimizer state and replicas. Measure traffic skew before assigning equal-sized shards because a few hot IDs can dominate bandwidth.
+
 ---
 
 ## Key Takeaways

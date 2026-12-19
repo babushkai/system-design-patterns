@@ -642,7 +642,7 @@ async def create_order(request):
 
 ### バージョニング戦略
 
-```python
+```text
 # URL versioning
 /api/v1/users
 /api/v2/users
@@ -651,7 +651,9 @@ async def create_order(request):
 GET /api/users
 Accept-Version: v1
 
-# Implementation
+```
+
+```python
 class VersionRouter:
     def __init__(self):
         self.version_routes = {
@@ -689,6 +691,12 @@ class VersionRouter:
 | パフォーマンス | キャッシュ、集約 | 追加のネットワークホップ |
 | 結合度 | クライアントがサービスから分離 | ゲートウェイがサービスに結合 |
 | 開発 | チームが独立して作業可能 | ゲートウェイチームがボトルネックに |
+
+## 設計演習
+
+**必須6系が独立に各99.9%。全体も同じか。**
+
+全成功は約99.40%。任意部分を縮退させ共通障害は別に試す。
 
 ---
 

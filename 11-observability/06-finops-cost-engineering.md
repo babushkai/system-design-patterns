@@ -538,6 +538,12 @@ When we design or review a cost system, or a single cost report, we work through
 11. How do regions, currencies, transfer, commitments, and failover affect the view?
 12. Can every number reconcile to immutable sources and a versioned policy?
 
+## Staff Review
+
+**A cheaper instance costs 30% less and serves half as many requests. Is the migration profitable?**
+
+At equal utilization its unit cost is 0.7 / 0.5 = 1.4 times the original. Compare completed requests meeting latency targets, including redundancy and transfer costs.
+
 ## Key Takeaways
 
 1. Build a reconciled versioned cost ledger before optimizing.

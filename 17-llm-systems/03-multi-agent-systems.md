@@ -341,6 +341,12 @@ Choose the topology from state semantics:
 
 Then define ownership, logical identities, message delivery, budget propagation, cancellation, and observability before tuning prompts. If those fields cannot be written down precisely, adding more agents will make the system harder to reason about rather than more capable.
 
+## Staff Review
+
+**Three agents agree on a claim. Is that independent confirmation?**
+
+Trace citations back to original evidence. Three summaries of one stale document share one failure mode. Withdraw that document and check whether any independent support remains.
+
 ## Key Takeaways
 
 - Multi-agent design is distributed-systems design: ownership, consistency, delivery, leases, backpressure, and recovery dominate personas.

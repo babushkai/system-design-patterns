@@ -159,6 +159,12 @@ Most tunable changes (memtable size, compression, filter policy, or background c
 
 Choose an LSM when sustained ingest, sequential device writes, immutable snapshots, and high write concurrency outweigh added read and background complexity. Choose a [B+-tree](./01-b-trees.md) for predictable point/range latency and update locality in a cacheable working set. For TTL data, choose a file policy that can expire whole time windows rather than creating per-key deletion debt. The decisive capacity question is not “can the foreground append this fast?” but **can the whole system rewrite, read, repair, and reclaim this stream indefinitely?**
 
+## Staff Review
+
+**Ingest is 80 MB/s and total write amplification is 6. Can a 400 MB/s device keep up?**
+
+It needs 480 MB/s for writes alone. A larger buffer buys time while compaction debt grows. Run past the buffer horizon and measure pending bytes after ingest stops.
+
 ## References
 
 - O’Neil, P., Cheng, E., Gawlick, D., and O’Neil, E. [The Log-Structured Merge-Tree](https://doi.org/10.1007/s002360050048). Acta Informatica, 1996.

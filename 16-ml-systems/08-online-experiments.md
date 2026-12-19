@@ -323,6 +323,12 @@ Then specify the evidence contract. The randomization unit must contain plausibl
 
 Finally, bind operations to inference. Safety guardrails may stop at any time. A positive product claim follows the predeclared fixed or sequential rule. Allocation changes create epochs, not overwritten configuration. An invalid integrity state yields no ship verdict. This prevents rollout urgency from quietly changing the causal question after data arrives.
 
+## Staff Review
+
+**A household shares devices across experiment arms. Is user randomization valid?**
+
+Treatment may spill over. Assign by household when identifiable and analyze uncertainty at the same unit. Check assignment balance and cross-arm exposure before interpreting lift.
+
 ---
 
 ## Key Takeaways

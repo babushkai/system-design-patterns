@@ -208,6 +208,12 @@ The single-writer choice removes distributed write-write reconciliation for an o
 | Metadata scale | Relational colos behind a proxy | Cross-entity transactions dominate and cannot be colocated; revisit boundaries rather than hiding them behind fan-out |
 | Browser engine | C++ compiled to Wasm | DOM accessibility/layout is the primary workload, or native code complexity outweighs renderer control |
 
+## Staff Review
+
+**A designer moves a group while a collaborator drags its child. Which coordinates survive?**
+
+Define whether the drag targets world or parent coordinates. Reapply both orders under a rotated parent and compare final transforms. Matching property values alone can hide a visual jump.
+
 ## Design Review Questions
 
 1. What is the exact conflict unit: character, property, object, subtree, or whole document?

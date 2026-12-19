@@ -173,7 +173,7 @@ Isolation limits what executed code can observe and change; policy decides wheth
 
 Agent evaluation separates end state, trajectory, and operating envelope. End-state checks determine whether the environment satisfies the task contract. Trajectory checks capture redundant actions, unsafe proposals, policy interventions, recovery, and irreversible effects that a good final answer could hide. Operating metrics include wall time, tail latency, tokens, tool cost, and human attention per successful task.
 
-Because execution is stochastic, report the distribution across repeated runs and distinguish “at least one success” from “all repeated runs succeed.” Public benchmarks compare model–harness pairs on standardized environments; product release decisions require representative internal tasks and real policy boundaries. [LLM Evaluation and Observability](./10-llm-evaluation.md) covers dataset design, judge calibration, statistics, and production feedback.
+If independent attempts at one task succeed 80% of the time, three attempts give a 99.2% chance of at least one success but only a 51.2% chance of three successes. Can a verifier pick the winner before any side effect? If failures share a missing permission, retries cannot fix them. Measure both rates on real tasks and policy boundaries. See [LLM Evaluation and Observability](./10-llm-evaluation.md).
 
 ---
 

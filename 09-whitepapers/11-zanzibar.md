@@ -230,6 +230,12 @@ Denormalizing every effective permission makes reads cheap but writes explode wi
 6. The paper does not benchmark open-source systems, public-cloud multitenancy, or policy languages added later.
 7. `Expand` returns a structural userset representation; enumerating every member of enormous groups remains undesirable.
 
+## Staff Review
+
+**A document is shared, then edited to include sensitive material after revocation. Which authorization snapshot is safe?**
+
+Bind the content version to a minimum authorization revision that includes the revocation. Delay the permission replica and require pending or denied reads for the new content until it catches up.
+
 ## Design Review Questions
 
 1. What exact interleaving creates a “new enemy” in this product, and where is its freshness token persisted?

@@ -131,6 +131,12 @@ Choose a Dynamo-like design only after answering:
 6. Can one hot key exceed a node's capacity?
 7. Is exposing reconciliation to every application worth the availability gained over a leader-based design?
 
+## Staff Review
+
+**A replica rejoins after a long outage. Can read repair alone restore cold keys?**
+
+Unread keys never trigger it. Compare range digests at compatible ownership boundaries, descend only through mismatches and measure remaining divergence after deliberately withholding reads.
+
 ## References
 
 - [DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* (SOSP 2007), official author-hosted PDF](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)

@@ -251,9 +251,9 @@ Speculation is safe only when attempts are isolated:
 
 ### Concrete failure trace: the losing attempt publishes
 
-1. Task attempt A writes <code>part-17</code> slowly to the final directory.
+Speculative execution races two attempts to finish one partition. Finishing first and acquiring the right to publish are separate events.
 
-The background to this trace is speculative execution. When one task runs much slower than its peers, the engine may start a second copy of it elsewhere and take whichever finishes first. That is a sound defense against a slow machine, and it means that two attempts of the same task are writing at the same time. If both write directly to the final output location, the slower one may overwrite or add to the result of the faster, and the output depends on timing. Correct engines have each attempt write to a private location and let a coordinator promote exactly one attempt's output when the stage commits.
+1. Task attempt A writes <code>part-17</code> slowly to the final directory.
 2. The scheduler launches speculative attempt B.
 3. B finishes first and writes another object named <code>part-17</code>.
 4. The job succeeds and readers start scanning.
@@ -375,6 +375,12 @@ Verification should assert invariants at the protocol boundary, not only compare
 | Must readers see one atomic generation? | Natural fit | Requires transactional/upsert sink | Common serving contract |
 
 Prefer the simplest execution mode that meets freshness, replay, and correction requirements. Add a second path only after naming the invariant that one path cannot satisfy.
+
+## Staff Review
+
+**A join has 1,000 reducers but one key owns 40% of input. Where does extra parallelism stop helping?**
+
+All values for that key converge. Salt the large side into 20 buckets and replicate only that key's small-side rows. Each salted slice now carries about 2% of original input before replication. Compare output multiplicities, especially unmatched rows for outer joins.
 
 ---
 

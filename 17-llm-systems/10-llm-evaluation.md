@@ -118,7 +118,7 @@ Do not spend all evaluation budget on model selection. Repeatedly choosing the b
 
 Calibrate a judge by task slice, not one global agreement number. A judge can agree with experts on easy English cases while failing on code, multilingual input, refusals, or subtle grounding. Keep human labels blinded to model identity, randomize pair order, measure false-accept and false-reject rates for each rubric dimension, and route judge-human disagreements to review.
 
-Use multiple judges only when their errors are sufficiently independent or their disagreement is itself a triage signal. Averaging three correlated judges creates a precise estimate of shared bias. Objective assertions (schema, test result, citation existence, authorization, latency, spend) should remain outside the judge.
+Two releases pass 178 and 182 of the same 200 cases. The gain could be four fixes and no regressions, or 20 fixes and 16 regressions. Inspect the paired changes, especially critical failures. Keep permissions, schema and spend checks deterministic. Three judges sharing one blind spot can all approve the same regression.
 
 ### End-to-end versus component attribution
 
@@ -171,6 +171,12 @@ Use the cheapest evaluator that can make the decision trustworthy:
 | Production drift | Trace-linked sampled scoring and outcome feedback |
 
 Choose the dataset before the grader, and the acceptance decision before tuning the system. If no evaluator can distinguish an improvement from a regression, the product requirement is underspecified; adding a more confident judge does not solve it. Evals become an engineering function when they own dataset lineage, grader calibration, release thresholds, production sampling, and the path from incident to permanent regression case.
+
+## Staff Review
+
+**A judge prefers the new answer 60% of the time. Does ordering explain the win?**
+
+Swap answer positions on the same examples, blind model names and audit inconsistent pairs manually. Report ties separately and compare against human decisions on consequential errors.
 
 ## Key Takeaways
 

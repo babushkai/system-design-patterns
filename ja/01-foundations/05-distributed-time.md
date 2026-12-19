@@ -108,7 +108,7 @@ Step correction (offset = 500ms ahead):
 
 ### `chronyc tracking`の読み方
 
-```shell
+```text
 $ chronyc tracking
 Reference ID    : A9FEA97B (169.254.169.123)    # NTP server IP
 Stratum         : 3                                # Our stratum level
@@ -710,6 +710,12 @@ class FencedStorage:
 - **順序付きべき等性キー：** 詳細なパターンは`08-idempotency.md`を参照
 
 重要な洞察：**非同期システムにおいて、ロックだけでは相互排他を保証できません。** フェンシングトークンか、ロックを書き込みパスに紐づける合意プロトコルが必要です。
+
+## 設計演習
+
+**Bの時計はAより1秒早い時刻を示す。BはAを読めたか。**
+
+時計差で逆転する。Bに依存先Aを記録しAが見えるまで公開を待つ。逆向きの時計差で返信だけが出ないか試す。
 
 ---
 

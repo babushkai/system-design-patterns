@@ -391,6 +391,12 @@ Hybrid systems often use providers for frontier or burst traffic and self-hosted
 
 Prefer the least operationally complex architecture that meets quality, policy, availability, latency, and cost requirements. Self-hosting for theoretical token price or multi-provider routing for an untested availability story adds infrastructure without necessarily adding product resilience.
 
+## Staff Review
+
+**A tenant sends 100 requests each with 32k input tokens. Does a request quota protect others?**
+
+It admits 3.2 million prompt tokens. Budget queued input and reserved output separately. Interleave small prompts and observe their first-token delay under the same request rate.
+
 ## Key Takeaways
 
 - LLM infrastructure is a deadline- and budget-aware serving system; admission and degradation matter as much as model execution.

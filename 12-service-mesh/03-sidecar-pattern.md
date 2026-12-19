@@ -710,6 +710,12 @@ Avoid or narrow it when:
 
 Use sidecars where per-workload L7 isolation is essential, shared/node layers where amortization and L4 policy dominate, and kernel assistance for capture/acceleration where its semantic limits are acceptable. Hybrid is a design, not a failure to choose.
 
+## Staff Review
+
+**A sidecar needs 80 MiB per pod. What does a fleet of 5,000 pay?**
+
+About 391 GiB before surge capacity. Compare per-node sharing against the larger failure domain. Restart one shared proxy and count simultaneously affected workloads.
+
 ## Key Takeaways
 
 1. A mesh is a distributed data plane plus a configuration and identity control plane.

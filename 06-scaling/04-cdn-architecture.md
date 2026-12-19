@@ -132,7 +132,7 @@ Many networks combine them: DNS selects service/region or address pool; anycast 
 
 Routing inputs include transport reachability, regional capacity, origin/shield health, legal constraints, protocol support, attack state, and measured client performance. Apply hysteresis so small metric noise does not flap clients between PoPs. Keep emergency withdrawal separate from normal optimization.
 
-**Inference.** DNS caches and established transport sessions outlive a routing decision, so a control-plane withdrawal cannot guarantee immediate evacuation. PoP failure plans must tolerate a decaying tail of old routes and a correlated reconnect wave toward survivors.
+In a 60/25/15 [weighted DNS pool](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html), removing the first provider leaves 25/40 and 15/40 of new answers. Under proportional traffic both survivors take 2.5 times their usual load. Resolver caches and open connections delay that shift. Measure actual requests, reconnects and cold-cache origin reads by region during a withdrawal drill.
 
 ### Connection migration and drain
 
@@ -383,6 +383,12 @@ Canary new cache-key/config logic by request shadowing: compute old and new keys
 10. restrict direct origin access only after edge rollback and emergency procedures are proven.
 
 Changing CDN provider repeats this discipline. Dual-CDN routing can improve failure isolation, but purge, key semantics, TLS configuration, log definitions, and stale rules must be reconciled; otherwise the two providers serve different security policies.
+
+## Staff Review
+
+**One personalized response enters a shared edge cache. Is purging its URL sufficient?**
+
+Stop shared caching for the route, enumerate cache-key variants and invalidate them. Replay requests from two identities at different edges. Inspect response bodies as well as hit headers before reopening.
 
 ## Design Review Questions
 

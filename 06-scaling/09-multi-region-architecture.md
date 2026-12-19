@@ -463,6 +463,12 @@ A diagram review is not evidence. Run the state machine with real traffic and co
 
 Choose posture per data class. Start from authority and failure semantics, then select routing and infrastructure that implement them.
 
+## Staff Review
+
+**Two regions run at 60% each. Is active-active enough to survive a loss?**
+
+An equal survivor would need 120%. Preclassify at least one sixth of offered work as deferrable or add capacity. Evacuate during peak and measure successful critical writes.
+
 ---
 
 ## References

@@ -240,6 +240,12 @@ If the platform cannot state what reset or isolation guarantee applies to a devi
 | Mixed prefill/decode interference | Compare co-located chunking with disaggregation; split only when reduced interference and independent placement exceed KV transfer, extra queues, and stranded capacity |
 | Deciding whether to buy compute or bandwidth | Use phase-specific roofline and goodput benchmarks; do not infer from peak FLOPS alone |
 
+## Staff Review
+
+**A 16-token allocator holds 1,000 sequences of length 17. How much capacity is stranded?**
+
+Each needs 32 slots, leaving 15,000 unused in the final blocks without sharing. Compare smaller blocks against metadata and scheduling overhead on the real length distribution.
+
 ---
 
 ## Key Takeaways

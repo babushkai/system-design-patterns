@@ -410,6 +410,12 @@ Before choosing, answer:
 7. How does the scheduler recover without double-counting transitions?
 8. How are live work and backfills isolated at every dependency?
 
+## Staff Review
+
+**Yesterday's partition is corrected after today's aggregate publishes. Which tasks rerun?**
+
+Follow data dependencies, including rolling windows. A seven-day trailing sum can depend on that partition for seven output dates. Recompute affected outputs and verify untouched partitions retain their digests.
+
 ---
 
 ## Key Takeaways

@@ -47,17 +47,7 @@ Horizontal: More machines
 
 ### ハッシュベースのパーティショニング
 
-```python
-# Simple hash mod
-node_id = hash(key) % num_nodes
-
-key = "user:123"
-hash("user:123") = 7429
-7429 % 3 = 1
-→ Node 1
-
-Problem: Adding/removing node reshuffles most keys
-```
+各ノードが同じバイト列を同じ方法でハッシュする。例としてハッシュ値が7429なら、3台では7429 % 3 = 1、4台でも7429 % 4 = 1で担当は変わらない。7431なら3台で0、4台で3に移る。増設試験では実際のキー別頻度で移動量を測る。 [Pythonの文字列ハッシュ](https://docs.python.org/3/reference/datamodel.html#object.__hash__)は標準設定でプロセスごとに変わりうるため、ノード間の振り分けには固定した方式を使う。
 
 ### コンシステントハッシュ
 
@@ -719,6 +709,8 @@ Redis: data structures (sorted sets, streams, pub/sub),
 ---
 
 ## 分散キャッシュの障害モード
+
+実効100 GiBの8台に各90 GiBを置く。1台失い残り7台に再分配すると均等でも各約103 GiBで収まらない。専用レプリカを昇格する場合とは分けて試験し、次の障害に備えて複製を作り直す時間も測る。
 
 ### ノード障害とサンダリングハード
 

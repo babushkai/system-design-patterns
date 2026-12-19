@@ -555,6 +555,12 @@ Choose B-tree when:
     modest — you'll pay the read and operational tax for nothing.
 ```
 
+## 設計演習
+
+**毎秒80 MBで書込増幅6倍。毎秒400 MBで足りるか。**
+
+書込だけで480 MB必要だ。バッファを超えるまで流し、停止後の圧縮待ち量を測る。
+
 ---
 
 ## 重要なポイント

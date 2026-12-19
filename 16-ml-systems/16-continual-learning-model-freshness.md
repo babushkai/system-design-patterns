@@ -137,7 +137,7 @@ Progressive validation is the continual system's main instrument, and the public
 
 When the gate fails, the safe action is to stop publishing and keep serving the last good generation, which grows stale gracefully. Continuing to train while publication is held is usually a mistake if the cause lies in the data, because the trainer is absorbing the bad interval into its weights. Recovery then requires rolling the trainer back as well as the server.
 
-Progressive metrics share the stream's label bias, so they cannot detect a miscalibration that the delayed-feedback correction introduced. That is the job of the slow path: a daily job that re-scores a sample against matured labels and compares the result with what the gate believed at the time.
+If 4 of 100 impressions convert on day one and 6 more by day seven, the provisional 4% becomes 10%. Reconcile each daily prediction cohort against mature labels. Compare its saved estimate with the final rate by segment. Reusing the same delay correction in both checks hides its bias.
 
 ---
 

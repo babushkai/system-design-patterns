@@ -304,6 +304,20 @@ See [LLM Evaluation](../17-llm-systems/10-llm-evaluation.md) for model-quality g
 | Local SSD | Dense and cheap | Read amplification, wear, and millisecond tails |
 | Remote tier | Fleet-wide sharing and durability options | Network congestion, privacy boundary, coordination |
 
+## Staff Review
+
+### Why do short support chats stall after a ticket sale?
+
+One support replica has 24 GiB left for KV after weights, runtime and safety margin. Assume 32 layers, eight KV heads, head dimension 128 and two bytes per element. With no sharing or sharding, each token needs 2 × 32 × 8 × 128 × 2 = 131,072 bytes for keys and values. A session with 7,168 input tokens and 1,024 reserved output tokens consumes 1 GiB at its limit. Twenty-four such sessions exhaust the pool before any extra allocation overhead.
+
+Now admit 20 of those sessions together. Memory fits, but 143,360 prompt tokens compete with ongoing decode steps. A long pause between streamed tokens can violate the user promise while aggregate tokens/s improves.
+
+Run the same arrival trace twice. First batch by request count. Then reserve rounded KV blocks for active sequences and limit prefill tokens per scheduler iteration. Compare p95 time to first token for new arrivals and p99 inter-token gap for established streams separately. Smaller chunks may protect streaming at the cost of slower prompt admission.
+
+If neither run meets both objectives, route order status directly to the authenticated receipt service. Shed optional summaries first. The model must never infer a refund from an incomplete conversation.
+
+Next review → [Can you revoke a viral link in 60 seconds?](../21-reference-designs/01-url-shortener.md#staff-review)
+
 ## Design Review Questions
 
 1. What exact arrival, input-length, output-length, and prefix-reuse distributions drive capacity?

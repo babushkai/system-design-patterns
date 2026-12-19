@@ -144,7 +144,7 @@ A request-scoped agent is upgraded by deploying the new version; the next task u
 
 ## Forking and Replay
 
-Because the log is the agent, an agent can be forked: copy the log up to a sequence number, attach a new identity with no live credentials, and run it forward. Forks are how we investigate an incident without touching the live agent, test a prompt change against a real history, and answer the question "what would it have done if this email had not arrived."
+Fork just before event 842, where an email changed the plan. First replay the recorded suffix with the original tool results and verify the same pending actions. Then omit the email and regenerate dependent decisions in a separate branch. Reusing the original decisions would silently put the email’s effect back into the experiment.
 
 A fork must be isolated from the world. Its tool gateway is a recording stub or a simulated environment, its timers do not fire into the production scheduler, and its outbox goes nowhere. The failure this guards against is a debugging session that sends the customer a second email.
 
@@ -175,6 +175,12 @@ The runtime choice follows from how long the agent waits and how costly a repeat
 | Large fleet, code execution, strict isolation | A managed agent runtime, or the brain, hands, and session split built in-house |
 
 Whichever is chosen, four questions should have written answers before the agent holds real authority. What is the unit of re-execution after a crash? Which tools are not idempotent, and what does the agent do when one is in doubt? What does a new context read first, and how does it verify it? And how is a new model version tested against this agent's own history before it acts?
+
+## Staff Review
+
+**A session log ends with a tool call and no result. What should recovery append?**
+
+Record the outcome as unresolved and query by operation ID before repeating effects. Simulate a crash after external success and verify recovery appends evidence without issuing another command.
 
 ## Key Takeaways
 

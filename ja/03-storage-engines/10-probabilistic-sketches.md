@@ -168,6 +168,12 @@ p99.9のレイテンシSLOを、順位誤差0.5%のスケッチから計算し�
 
 出荷の前に3つの条件を確かめる。利用側に誤差が伝えられていること。スケッチのパラメータがデータとともに保存されていること。そして下流のどこも、推定値を正確で監査可能な数として扱っていないことである。
 
+## 設計演習
+
+**日別の利用者が8万と7万。週15万以上か。**
+
+両日だけなら8万から15万。同じ識別子と方式で要約を統合する。1区画だけハッシュ種を変えて拒否を確認する。
+
 ## 参考文献
 
 - [Flajolet, Fusy, Gandouet, and Meunier, *HyperLogLog: The Analysis of a Near-optimal Cardinality Estimation Algorithm* (2007)](https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf): HyperLogLogの原論文

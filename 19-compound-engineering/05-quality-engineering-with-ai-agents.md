@@ -309,7 +309,7 @@ Connect task, candidate, evidence, approval, integration, deployment, incident, 
 
 Use repository-specific baselines and distributions. A high rejection rate can indicate effective review, poor task definition, weak generation, or an overzealous verifier. Metrics need causal investigation, not universal targets or incentives to hide failures.
 
-Feed escaped defects back into acceptance claims, fixtures, properties, policy, and repository architecture. Do not merely add a prompt reminder; put the learning at the deterministic boundary that would have caught the recurrence.
+A retry writes a second invoice, yet every generated test passes. Run the new test against the faulty revision with a lost response after commit. Require one invoice after two attempts and verify the test fails before the fix. Track which escaped defects now have a reproducer independent of the implementation.
 
 ---
 

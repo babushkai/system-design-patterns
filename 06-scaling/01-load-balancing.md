@@ -316,6 +316,18 @@ Test at four layers:
 
 Success is not “the proxy stayed up.” It is bounded admitted load, correct routing authority, predictable remapping, and preserved end-user SLOs through the declared failures.
 
+## Staff Review
+
+### Why is one backend melting with equal connection counts?
+
+Eight backends each hold 100 connections. Most carry 5 requests/s. One HTTP/2 connection carries 3,200 requests/s from a gateway. Its backend sees 3,695 requests/s against a tested limit of 1,500. The fleet average is only 899.4. Adding eight backends and leaving the hot connection intact cannot save it.
+
+Keep the four-tuple stable at the transport layer. Move the scheduling decision to a gateway that terminates HTTP/2 and can assign each new request independently. With roughly equal request costs, even distribution puts each backend below its limit. If checkout requests occupy a worker ten times longer than map reads, compare outstanding work by route before trusting equal request counts.
+
+**Migration test.** Replay the same multiplexed connections through the proposed gateway. Check maximum per-backend in-flight work, queue delay and gateway CPU. Drain an old endpoint by stopping new streams with GOAWAY and allowing accepted work to finish. A disconnected checkout with an uncertain result still needs its original operation key. If the gateway itself saturates, bound new map traffic before the checkout pool loses its deadline budget.
+
+Next review → [Can two regions sell the same admission budget?](../06-scaling/05-rate-limiting.md#staff-review)
+
 ## Decision Framework
 
 1. Is the assignable unit a flow or a request, and can one unit contain unbounded work?

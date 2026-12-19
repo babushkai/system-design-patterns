@@ -326,6 +326,12 @@ The migration controller should be model-checked or systematically fault-injecte
 
 This is an online [migration strategy](../15-deployment/06-migration-strategies.md), not merely a schema migration.
 
+## Staff Review
+
+**A tenant moves shards during an export. Why are some rows duplicated?**
+
+The scan visited the old owner before handoff and the new one after. Pin a routing generation and snapshot for the export. Move a range mid-page and verify each stable row ID appears once.
+
 ## Design Review Questions
 
 1. Which measured single-shard limit requires sharding now?

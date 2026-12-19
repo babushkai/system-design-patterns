@@ -163,6 +163,16 @@ Measure candidates returned per result kept (filter precision), cells or nodes v
 
 Verify against brute force: generate random points and regions, compute the exact answer by scanning everything, and compare. Include points on cell boundaries, regions spanning shard borders, the antimeridian, and high-latitude areas. For moving objects, replay a recorded trace at several times real speed and check that no query returns an object older than the staleness bound.
 
+## Nearest Open Restaurants
+
+A diner asks for the ten nearest open restaurants. The ten closest venues are closed. Filtering after a top-ten lookup returns nothing even when the eleventh venue is open.
+
+Keep stable location and category in the spatial index. Resolve holiday hours, temporary closures and eligibility at the requested instant. Visit cells by a conservative lower bound on distance. Maintain the best ten **eligible** venues using exact distance and a stable ID tie-breaker.
+
+Suppose the tenth eligible result is 840 m away. A neighboring cell has its center 1,200 m away but its nearest edge is 760 m away. Visit it. If that cell improves the cutoff to 800 m and every remaining lower bound exceeds 800 m, stop. At equality another ID can still win the tie. A distance bound must use geometry compatible with the final metric.
+
+Change the objective to shortest driving time and the same stopping rule fails. A bridge can put a farther venue minutes ahead. Without a valid travel-time bound, either broaden the search or label the result approximate. Compare the returned IDs against a full scan for a border location, a holiday and a river crossing.
+
 ## Decision Framework
 
 | Situation | Choice | Reason |

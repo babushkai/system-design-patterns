@@ -311,7 +311,7 @@ C_{success} = \frac{C_{ingestion} + C_{storage} + C_{query} + C_{generation} + C
 {N_{verified\ successful\ answers}}.
 $$
 
-A cheaper embedding that lowers recall may increase expensive generation retries and human escalation. Optimize the system objective, not one API line item.
+Suppose a cheaper embedding cuts total spend from 100 to 90 units per 1,000 queries, but verified answers drop from 800 to 600. Cost per success rises from 0.125 to 0.15 units, a 20% increase. Inspect retrieval misses before tuning generation.
 
 ## Evaluation and Observability
 

@@ -124,6 +124,12 @@ The 2017 *Spanner: Becoming a SQL System* paper documents the move from a storag
 
 Later Spanner product features should be evaluated from their own documentation and papers. They must not be back-projected into the 2012 protocol.
 
+## Staff Review
+
+**Clock uncertainty doubles. Must commit latency also double?**
+
+Only the wait remaining after overlapping work is exposed. Track timestamp assignment, replication completion and safe visibility separately. Widen uncertainty in a model and verify no later reader observes reversed commits.
+
 ## Design Review Questions
 
 1. Which transactions actually span ranges or regions, and what latency does their quorum/2PC path imply?

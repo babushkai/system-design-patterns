@@ -125,9 +125,29 @@ At publication, LinkedIn reported hundreds of gigabytes and close to one billion
 
 ## What Later Kafka Changed
 
-Apache Kafka's later replication design added a leader and replicas for each partition, an in-sync replica set (ISR), a high watermark for committed records, and producer acknowledgement choices. That design changes both failure recovery and the meaning of “published.” Subsequent releases added broker-managed consumer offsets, idempotent producers, transactions, stream processing, and eventually a Raft-based metadata quorum. These are significant new protocols, not implementation details hidden in the 2011 paper.
+The 2011 paper predates three distinct authorities in modern Kafka. Ask what must change next before interpreting a healthy status light.
 
-What survived is the architectural core: partitioned append logs, immutable offsets, batched sequential I/O, pull-based consumers, replay, and retention decoupled from individual subscriptions.
+| Decision | Authority | Evidence during an incident |
+|---|---|---|
+| Which broker leads partition P? | [KRaft controller quorum](https://kafka.apache.org/41/operations/kraft/) and its metadata log | Compare the elected controller, committed metadata and the leader epoch observed by brokers. A controller election need not move P. |
+| Which prefix of P has replicated? | Partition leader and in-sync replicas | Compare the leader's log end with the high watermark. A controller quorum never acknowledges each payload. Transaction visibility can lag this replicated prefix. |
+| Which member reads P next, and where does it resume? | [Consumer group coordinator](https://kafka.apache.org/42/implementation/distribution/), assignment protocol and committed offsets | Check member assignments and the next offset for this group. A rebalance can move P between consumers while its broker leader stays put. |
+
+In a test cluster, replace one consumer, then separately move a partition leader. Record group assignment, broker leadership and the first offset processed after each change. These two incidents can produce the same lag graph while requiring different repairs.
+
+### A committed record and a missing effect
+
+In [modern Kafka](https://kafka.apache.org/41/design/design/), a producer gets a successful acknowledgement for record 89. A broker fails. A new consumer takes over at offset 90, yet the order represented by 89 never reaches the warehouse. Which evidence would distinguish a lost record from a skipped one?
+
+| Boundary | Evidence to collect | What it establishes |
+|---|---|---|
+| Partition replication | Producer acknowledgement mode, in-sync replicas at the write, leader changes and the surviving log | With [acks=all](https://kafka.apache.org/41/configuration/producer-configs/) the in-sync set acknowledges. The configured replication factor alone cannot tell you which copies were current. |
+| Consumer ownership | Group generation, assignment history and committed next offset | A new owner starting at 90 normally skips 89. Committing 90 says nothing about a warehouse transaction. |
+| External effect | Warehouse receipt keyed by event ID | A matching receipt can resolve a lost reply. An absent receipt calls for reconciliation before replay. |
+
+Reproduce the incident by pausing the handler for 89 after polling it. Commit the poll position, force a rebalance and inspect the new owner's first fetch. Then repeat with progress limited to the first unfinished record. In the second run, 89 returns. A later record that already finished may return too, so commit its receipt with its warehouse update.
+
+A Kafka transaction can couple consumed offsets to output records in Kafka. It cannot include this separate warehouse commit. Moving log segments to cheaper storage changes the cost and latency of replay without repairing a cursor that skips work.
 
 ## Design Review Questions
 
