@@ -11,7 +11,7 @@
 <p>
   <a href="https://design.babushkai.com/"><img alt="Read online" src="https://img.shields.io/badge/read-online-8a5a3b?style=flat-square"></a>
   <a href="https://github.com/babushkai/system-design-patterns/releases/latest"><img alt="PDF and EPUB" src="https://img.shields.io/github/v/release/babushkai/system-design-patterns?style=flat-square&label=pdf%20%C2%B7%20epub&color=8a5a3b"></a>
-  <img alt="22 parts, 194 chapters" src="https://img.shields.io/badge/22%20parts-194%20chapters-4a3a30?style=flat-square">
+  <img alt="22 parts, 195 chapters" src="https://img.shields.io/badge/22%20parts-195%20chapters-4a3a30?style=flat-square">
   <a href="https://design.babushkai.com/ja/"><img alt="English and Japanese" src="https://img.shields.io/badge/English-%E6%97%A5%E6%9C%AC%E8%AA%9E-4a3a30?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4a3a30?style=flat-square"></a>
 </p>
@@ -166,13 +166,14 @@ Each case study starts from a product you can use today and works back to the me
 | [Figma](08-case-studies/11-figma.md) | [Conflict Resolution](02-distributed-databases/04-conflict-resolution.md), [Collaborative Sync & CRDTs](07-real-time/07-crdts-collaborative-editing.md), [Write-Ahead Logging](03-storage-engines/04-write-ahead-logging.md) |
 | [Cloudflare](08-case-studies/12-cloudflare.md) | [Multi-Region Architecture](06-scaling/09-multi-region-architecture.md), [Multi-Tenant Isolation & Lifecycle](06-scaling/12-multi-tenancy.md), [SLOs & Error-Budget Control](11-observability/05-slos-error-budgets.md) |
 | [LLM Inference Platforms](08-case-studies/13-llm-inference-platforms.md) | [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md), [FinOps & Cost Engineering](11-observability/06-finops-cost-engineering.md) |
+| [OpenAI Skydive](08-case-studies/14-openai-skydive.md) | [WebRTC Media Systems](07-real-time/05-webrtc.md), [Agent Inference](17-llm-systems/12-agent-inference.md), [Effect Commit Protocols for Workflows](18-workflow-job-systems/06-retry-idempotency-compensation.md) |
 
 </details>
 
 ## Table of Contents
 
 <details open>
-<summary><strong>22 parts, 194 chapters</strong></summary>
+<summary><strong>22 parts, 195 chapters</strong></summary>
 
 <!-- BOOK_TOC:START -->
 
@@ -263,6 +264,7 @@ Each case study starts from a product you can use today and works back to the me
 - [Figma System Design](08-case-studies/11-figma.md)
 - [Cloudflare System Design](08-case-studies/12-cloudflare.md)
 - [LLM Inference Platforms: Serving Tokens at Planetary Scale](08-case-studies/13-llm-inference-platforms.md)
+- [OpenAI Skydive: Near-Real-Time Computer Use](08-case-studies/14-openai-skydive.md)
 
 ### Part 9: Whitepapers
 - [MapReduce (OSDI 2004): Evidence-First Paper Analysis](09-whitepapers/01-mapreduce.md)

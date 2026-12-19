@@ -356,3 +356,4 @@ See [LLM Evaluation](../17-llm-systems/10-llm-evaluation.md) for model-quality g
 - [GPU Inference Internals](../17-llm-systems/11-gpu-inference-internals.md): continuous batching and paged attention pay off only once you accept the bandwidth model
 - [Multi-Tenant Isolation and Tenant Lifecycle Architecture](../06-scaling/12-multi-tenancy.md): noisy neighbors matter most when a single request holds a GPU for minutes
 - [FinOps and Cost Engineering](../11-observability/06-finops-cost-engineering.md): token economics is the cost model this architecture forces you to publish and defend
+- [OpenAI Skydive](./14-openai-skydive.md): a worked timing trace separates inference delay from capture, review and application response

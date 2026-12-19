@@ -328,3 +328,4 @@ Begin with canonical session state and task-level measurement. Add affinity only
 - [Context Management](08-context-management.md): a session is a context budget, and its history is what you are caching
 - [LLM Infrastructure](05-llm-infrastructure.md): the platform boundary where sessions, retries, and tenant fairness live
 - [Model Serving](../16-ml-systems/03-model-serving.md): single-request serving, still the right baseline to compare against
+- [OpenAI Skydive](../08-case-studies/14-openai-skydive.md): a live desktop session can invalidate an action while its model is still computing it
