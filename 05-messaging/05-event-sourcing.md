@@ -190,24 +190,25 @@ Recovery validates the latest complete store checkpoint/snapshot, replays commit
 
 ## Product Knob Map
 
-Event store settings decide how much history you can still reconstruct, which is the promise customers actually rely on. The knobs below are grouped by the invariant each one carries: contiguity, concurrency fencing, snapshot subordination, retention honesty, and command identity. Several stay invisible until a replay disagrees with your current state, so read them from production rather than from a framework default file.
+A fast replay that starts too late can produce a plausible but wrong state. Pick an aggregate with a known deletion and a subsequent recreation. Reconstruct it from the oldest supported starting point and compare decisions at intermediate versions, not just the final row.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| EventStoreDB or Kurrent DB stream | append expected version (`Any`, `StreamExists`, exact version) | two commands based on one version cannot both commit | an unconditional expected version is convenient in tests, so a code path copied into a command handler removes optimistic concurrency while the aggregate code still assumes it. Fencing must be asserted per append, not inherited from a repository helper. |
-| EventStoreDB or Kurrent DB stream metadata | `$maxCount`, `$maxAge`, `truncateBefore` plus scavenging | reconstruction is possible from the earliest retained event | these are silent history truncation: scavenging physically removes events, so temporal queries and alternative projections stop working at an unannounced boundary while writes keep succeeding. Record the truncation boundary as a product decision with a named owner. |
-| Apache Kafka compacted topic used as a store | `cleanup.policy=compact` with `min.compaction.lag.ms`, `delete.retention.ms` | every key's latest value survives and tombstones expire predictably | compaction removes intermediate facts by design and drops tombstones after the retention window, so a lagging consumer can neither replay history nor prove deletion. A compacted topic is a state table with a changelog, not an event store. |
-| Kafka Streams or ksqlDB projection | `processing.guarantee=exactly_once_v2`, `transaction.timeout.ms`, changelog topic policy | a failed task republishes nothing and recoverable state survives restart | changelog and repartition topics need compaction while cleanup defaults to delete, so inheriting it leaves the state store unrecoverable after a long outage. Under exactly-once, Streams sets `transaction.timeout.ms` to 10 s instead of the 60 s producer default, requires at least `commit.interval.ms`, and cannot exceed the broker's 15-minute `transaction.max.timeout.ms`: a commit slower than that timeout aborts and fences the producer, which surfaces as restart loops rather than as slow processing. |
-| PostgreSQL event table | unique `(stream_id, aggregate_version)` plus sequence `CACHE n` on the global position | per-stream contiguity is enforced by the store rather than by application discipline | a cached sequence allocates in blocks and jumps after a restart, so the global position legitimately has holes; using it as an aggregate version turns every restart into phantom gaps. Keep stream versions separate from commit positions and document which one readers may assume is dense. |
-| Axon Server retention and deduplication | events-to-keep with snapshot-based retention; command deduplication time-to-live | pruning keeps a valid reconstruction point and retried commands are recognized | snapshot-based retention discards events preceding the newest retained snapshot, so "we keep everything" is false after the first prune. Deduplication expires on a timer, which means a command retried after that window becomes a second accepted transition. |
-| Debezium or logical decoding feed off the event table | `snapshot.mode`, replication slot lifetime | a rebuilt consumer sees history exactly once | re-snapshotting to fix lag re-reads rows that projections already applied, and a dropped slot forces a fresh snapshot rather than resuming, which reads like recovery and is a history rewrite. Consumers needing resume semantics belong on the outbox feed, not on a new connector. |
-| Field-level encryption for privacy-sensitive event payloads | key custody and scheduled deletion window | erasure is provable without rewriting immutable events | crypto-shredding works only if every copy is covered by the same key policy; a deletion pending window shorter than your backup restore policy, or an unencrypted duplicate in a debug export, makes erasure unverifiable. Verify with a restore drill rather than a ticket closure. |
+| Store or layer | Inspect | Test |
+|---|---|---|
+| EventStoreDB or KurrentDB | Append precondition, stream revision, maximum age and count, truncation policy | Race two distinct commands based on the same revision. An unconditional append can accept both. Verify the advertised replay horizon after scavenging. |
+| SQL event table | Unique stream/version pair **and** conditional head advance in one transaction | Uniqueness prevents two rows at 8 but permits 9 after 7. Lock or compare the head, allocate the next version and append before committing. |
+| Kafka compacted log | Key semantics, `cleanup.policy` and tombstone retention | A [compacted log](https://kafka.apache.org/41/design/design/) may omit intermediate facts. A reader offline past deletion retention may need a rebuild from empty state. |
+| Stream processor | Transaction boundary, input positions, state changelog and output visibility | Kill a task after updating state but before commit. Compare recovered state with the input prefix visible to a committed reader. |
+| Snapshots and CDC | Schema version, last included event, retained suffix and source position | Restore the oldest snapshot with the current reader. Re-snapshotting current database rows cannot regenerate missing business events. |
+| Sensitive fields | Which historical records, backups and exports still contain readable values | Key rotation alone does not establish erasure. Test the permitted projection after removing protected data. |
+
+The query below checks a retained interval of **unique integer** versions for internal holes. It cannot detect a missing prefix or suffix. Compare both endpoints with the retention boundary and authoritative head. Restrict large scans to sampled streams on a suitable replica.
 
 ```bash
 # read-only: does the live store still honor the promises its schema implies?
-psql "$EVENT_DB" -c "SELECT stream_id, count(*) AS rows, max(aggregate_version) AS top_version
-                     FROM events GROUP BY 1 HAVING count(*) <> max(aggregate_version)
-                     LIMIT 20"                                # streams with version holes
+psql "$EVENT_DB" -c "SELECT stream_id, min(aggregate_version), max(aggregate_version)
+  FROM events GROUP BY stream_id
+  HAVING count(*) <> max(aggregate_version) - min(aggregate_version) + 1
+  LIMIT 20"                                # streams with version holes
 psql "$EVENT_DB" -c "SELECT min(created_at) AS oldest_command_result,
                             now() - max(created_at) AS newest_result_age FROM command_results"
 psql "$EVENT_DB" -c "SELECT slot_name, active, restart_lsn,
@@ -215,7 +216,6 @@ psql "$EVENT_DB" -c "SELECT slot_name, active, restart_lsn,
                      FROM pg_replication_slots"
 kafka-topics.sh --bootstrap-server "$BROKERS" --describe --topic orders.projection.changelog \
   | grep -E 'cleanup.policy|min\.compaction\.lag|delete\.retention'
-aws kms get-key-rotation-status --key-id "$FIELD_KEY_ID"      # crypto-shred feasibility input
 ```
 
 ## Capacity and Cost Model

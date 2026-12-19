@@ -177,18 +177,17 @@ Expiry is a semantic event. After 72 hours, the same ID can repeat unless the ef
 
 ## Product Knob Map
 
-Guarantee settings are spread across producer, broker, coordinator, and the downstream endpoint, and no single product surface shows the composed contract. The rows below name the knob whose default was picked for throughput or compatibility, together with the guarantee it silently decides. Treat every default as unverified until you read it from your own deployment, because managed offerings differ by region and API version.
+Choose an effect to count before choosing a delivery setting. Consider a consumer that publishes a receipt to Kafka and charges a separate payment API. The receipt and input offset can share a Kafka transaction. The external charge still requires a provider operation ID and reconciliation.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| Apache Kafka producer and topic | `acks=all` with `min.insync.replicas` | an acknowledged append survives the loss of any in-sync replica except the last | `min.insync.replicas` defaults to 1, so `acks=all` degrades to "written to the leader" and one broker loss discards acknowledged records. Set both together and assert them at deploy time. |
-| Apache Kafka transactions | `transactional.id`, `transaction.timeout.ms`, `transaction.state.log.replication.factor` | only one live session per transactional identity can commit, and coordinator loss preserves that fact | the internal transaction state topic is functional at a replication factor of 1 with in-sync minimum 1, so an environment sized on defaults can lose coordinator state and fence nothing. Raising the client timeout past the broker ceiling also lengthens how long read-committed consumers wait for a stable watermark. |
-| Apache Kafka consumer group | `enable.auto.commit`, commit ordering | progress advances only over effects that are durable | background time-based commit runs independently of your handler, so a rebalance loses the in-flight window; committing after a batch that partially failed skips the failed members. Commit an explicit contiguous prefix after the effect commits. |
-| Amazon SQS | `VisibilityTimeout`, `RedrivePolicy`, FIFO `ContentBasedDeduplication` | retry is bounded and same-intent retries collapse | FIFO deduplication covers a short identity window, so it removes an immediate retry storm and not a replay issued days later; the redrive counter bounds delivery attempts rather than outcomes, and standard queues suppress only best-effort duplicates. |
-| RabbitMQ classic mirrored versus quorum queues | publisher confirms plus queue type | a confirm means the record survived the failure domains you claim | a confirm on a classic mirrored queue is issued by the primary alone, so failover can drop confirmed publishes; quorum queues confirm after a quorum write. The acknowledgement semantics are identical, which is why the migration looks risk-free in tests. |
-| RabbitMQ AMQP channel transactions | `select_transaction` scope | local consumption and publication commit together | the transaction covers only broker operations on that channel, never your database or external call, and it serialises throughput. Reaching for it usually means the boundary belongs in an outbox. |
-| Amazon SNS and Lambda asynchronous invocation | endpoint retry policy, function event-invoke destinations | a failed delivery is retained somewhere queryable | retries stop at the configured ceiling and, without an on-failure destination, the payload is discarded rather than quarantined; the retry counter is per invocation, so fan-out multiplies it across protocols. |
-| Google Cloud Pub/Sub exactly-once delivery | `enableExactlyOnceDelivery` with ordering keys and storage policy | at most one outstanding delivery per ordering key in a region | the guarantee is scoped per ordering key and per region rather than globally; a global or topic-mapped topic can hold one outstanding delivery in each region, so "exactly once" needs its scope named out loud. It also raises the minimum acknowledge deadline and lowers throughput ceilings. |
+| Boundary | Control | Evidence after a crash |
+|---|---|---|
+| Kafka append | `acks=all`, `min.insync.replicas`, clean election policy | Record the actual in-sync set. With a minimum of one, a lone in-sync leader can accept a write with no other current copy. |
+| Kafka transaction | `transactional.id`, transaction timeout and consumer isolation | Fence an obsolete producer with the same logical identity. Check outputs with a committed reader and verify the input offsets were included in that transaction. |
+| External consumer | Disable automatic commits when taking responsibility for offsets. Advance through completed work only. | Crash after the sink commit and before the offset commit. Redelivery must find the original effect receipt. |
+| Amazon SQS | Visibility timeout, FIFO deduplication ID and redrive policy | A producer retry and a consumer replay cross different boundaries. Test them independently, including a retry after the deduplication window. |
+| RabbitMQ | [Publisher confirms and consumer acknowledgements](https://www.rabbitmq.com/docs/confirms), queue durability and routing | A publisher confirm can cover an unroutable publication. Check mandatory returns where routing matters. Neither a confirm nor a broker transaction commits a consumer's database. |
+| SNS and asynchronous Lambda | Endpoint retry policy, event age, retry limit and failure destination | Trace acceptance by the invocation service separately from function completion. Test that exhausted events arrive at the configured destination. |
+| Google Cloud Pub/Sub | [Exactly-once delivery](https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery) on a supported pull subscription within its regional scope | Verify the acknowledgement result. An external write followed by a failed acknowledgement can still be attempted again. A new publication can carry a different message ID. |
 
 ```bash
 # read-only: assemble the end-to-end contract from live settings
@@ -203,9 +202,9 @@ aws sqs get-queue-attributes --queue-url "$QUEUE_URL" \
 aws lambda get-function-event-invoke-config --function-name charges \
   --query '{retries:MaximumRetryAttempts,maxAge:MaximumEventAgeInSeconds,destinations:DestinationConfig}'
 gcloud pubsub subscriptions describe billing-worker \
-  --format 'config(enableMessageOrdering,exactlyOnceDeliveryConfig,retryPolicy,deadLetterPolicy)'
+  --format 'yaml(enableMessageOrdering,enableExactlyOnceDelivery,retryPolicy,deadLetterPolicy)'
 psql -c "SELECT min(received_at) AS oldest_identity,
-                now() - max(retire_before) AS horizon_slack FROM inbox"
+                min(retire_before) - now() AS time_to_first_expiry FROM inbox"
 ```
 
 ## Capacity and Latency Model

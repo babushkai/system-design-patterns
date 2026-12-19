@@ -389,7 +389,7 @@ def create_and_return_order(cmd):
     # Wait for read model to sync
     summary = poll_until_exists(
         f"order_summary:{order_id}",
-        timeout=5s
+        timeout=5  # seconds
     )
 
     return summary
@@ -625,6 +625,8 @@ CQRS採用前の5つの質問（3つ以上「いいえ」→ 時期尚早の可�
 ---
 
 ## 本番CQRSアーキテクチャ
+
+書込版31が検索できなければ、原本、投影先、検索結果の順に31が見えるか追う。索引内部の更新番号だけでは元データの版を示せない。旧イベントの再生で表示が戻らないよう元の版を保存して比較する。
 
 ### イベントバスの選択
 

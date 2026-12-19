@@ -289,7 +289,7 @@ Capacity gates should include:
 
 A memory cache does not degrade smoothly when full. It may:
 
-Memory exhaustion behaves like a cliff, not a slope. A cache at ninety-five percent of its memory limit may perform perfectly, and at one hundred percent it may begin evicting aggressively, rejecting writes, or, if the operating system intervenes, being killed outright. Since the transition happens with little warning in the ordinary metrics, the limit to plan against is well below the physical memory, leaving room for fragmentation, replication buffers, and the temporary copies some operations make.
+Consider eight evenly loaded primaries with 100 GiB of usable dataset space each. At 90 GiB per primary, losing one and redistributing its keys across seven requires 720 / 7 ≈ 103 GiB each. Even perfect balance cannot fit. A ready replica that takes over the lost shard changes this calculation. Test promotion and redistribution separately, including the time until a new replica is safe to promote.
 
 - evict useful entries, increasing origin load;
 - reject writes under no-eviction policy;

@@ -162,7 +162,7 @@ Most wakes should not reach the large model at all. Chapter 2 builds the gate th
 
 ## Service Levels for a Standing Agent
 
-We cannot run a service we do not measure, and the usual agent metrics, task success and tokens per task, assume someone defined the task. A standing agent needs indicators that hold when the agent chooses its own work.
+A service that responds on time to 98 of 100 wakes looks healthy. If the source recorded 120 events that required action and 20 never woke it, timely coverage is only 98/120, or 81.7%. Reconcile source IDs with outcomes. An agent cannot log a trigger it never received.
 
 | Indicator | Definition | What it catches |
 |---|---|---|

@@ -118,7 +118,7 @@ The cheapest standard of all is structural. An anti-corruption layer or a port-a
 
 ## Sizing the Machinery
 
-Thresholds here are heuristics, not measurements: **Inference**, treat the numbers as starting points to be corrected by your own queue latency.
+A board reviewing eight proposals a week while ten arrive accumulates eight more in four weeks. Route reversible, local decisions to owning teams and measure age of the oldest unresolved cross-team risk. Treat the headcounts below as starting hypotheses.
 
 | Organization size | Default mechanism | What to refuse to build yet |
 |---|---|---|

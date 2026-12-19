@@ -203,7 +203,7 @@ A checkpoint records a consistent cut of:
 
 With **aligned checkpoints**, barriers flow through the graph. An operator waits for a barrier on each input and temporarily blocks inputs that arrived first, preventing post-barrier records from entering the snapshot. Under backpressure or skew, alignment can become the dominant checkpoint delay.
 
-With **unaligned checkpoints**, in-flight buffers may be captured so barriers can overtake queued data. This reduces barrier delay under backpressure but increases checkpoint I/O and recovery work. It does not remove the underlying throughput bottleneck.
+With [unaligned checkpoints](https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/checkpointing_under_backpressure/), an operator can capture in-flight buffers instead of waiting for every queue to drain. Suppose an aligned checkpoint spends 12 seconds waiting and four writing state. Capturing an additional 3 GiB through a shared 200 MiB/s path costs about 15.4 seconds of transfer alone. If writes serialize, even eliminating the full wait loses time. If they overlap, compare the critical path and the extra bytes read on restore. Rehearse a restart under peak load before changing the mode.
 
 Incremental checkpoints upload changed state rather than every state file, but compaction and shared-file lifetime affect actual bytes. Measure full and incremental size, upload duration, barrier travel, alignment, and restore, not just checkpoint interval.
 

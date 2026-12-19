@@ -528,41 +528,24 @@ kafka-configs.sh --bootstrap-server localhost:9092 \
 
 ## ZooKeeper連携
 
-### メタデータ管理
+### 旧構成とKRaftで確認先を分ける
+
+ZooKeeperを使っていた構成では、ブローカーの登録、パーティションのリーダーと同期中のレプリカ、コントローラーを別々に確認できます。
 
 ```shell
-# ── ZooKeeperベースのメタデータ（KRaft以前、Kafka < 3.3）───────────
-
-# 登録済みブローカーの一覧
 zookeeper-shell.sh localhost:2181 ls /brokers/ids
-
-# ブローカー詳細の取得
-zookeeper-shell.sh localhost:2181 get /brokers/ids/0
-
-# パーティション状態の取得（Leader、ISR）
-zookeeper-shell.sh localhost:2181 \
-  get /brokers/topics/clicks/partitions/0/state
-
-# 現在のコントローラーの取得
+zookeeper-shell.sh localhost:2181 get /brokers/topics/clicks/partitions/0/state
 zookeeper-shell.sh localhost:2181 get /controller
-
-# ── KRaftモード（Kafka 3.3+、ZooKeeper不要）────────────────────
-
-# クラスターIDの生成
-kafka-storage.sh random-uuid
-
-# KRaft用のストレージディレクトリをフォーマット
-kafka-storage.sh format \
-  --config server.properties \
-  --cluster-id <generated-uuid>
-
-# クラスターメタデータの確認（KRaft）
-kafka-metadata.sh --snapshot /var/kafka-logs/__cluster_metadata-0/00000000000000000000.log \
-  --cluster-id <cluster-id>
-
-# KRaftモードでのブローカー一覧
-kafka-broker-api-versions.sh --bootstrap-server localhost:9092
 ```
+
+[Kafka 3.9のKRaft構成](https://kafka.apache.org/39/operations/kraft/)では、まずメタデータのクォーラムを調べ、次に対象トピックの状態と比較します。稼働中のクラスタを調べるためにストレージを初期化する必要はありません。
+
+```shell
+kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status
+kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic clicks
+```
+
+一つ目のリーダーはメタデータの合意を進めるコントローラーです。二つ目のリーダーは各パーティションの書き込みを受け付けるブローカーです。前者が正常でも、後者のISRが縮小して書き込めない場合があります。
 
 ## パフォーマンス最適化
 
@@ -764,6 +747,8 @@ public class TransactionalProducerExample {
 ```
 
 ## 影響とレガシー
+
+現在のKafkaではメタデータの合意、区画ごとのデータ複製、消費者グループの割当が独立して進む。消費者を交代させる試験と区画リーダーを交代させる試験で、担当、リーダー世代、最初の取得位置を記録する。同じ遅延グラフでも対処先が違う。
 
 ### 業界への影響
 

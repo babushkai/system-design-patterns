@@ -192,20 +192,20 @@ Discard is an explicit terminal outcome with reason, authority, affected busines
 
 ## Product Knob Map
 
-A quarantine is configured in two places and only one of them is the dead-letter queue: the delivery path decides when a record is classified as poison, while the quarantine's own retention decides how long anyone has to do something about it. Teams audit the first and inherit the second from a template. Read both ends off the running platform before trusting this table, because the defaults were chosen for queues that were never meant to hold evidence.
+A source queue shrinking can mean successful processing, quarantine or expiry. Test one known failing ID from source to destination. Check the original payload, failure reason, age and replay result before relying on the route during an incident.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| Amazon SQS source queue with a redrive policy | `maxReceiveCount`, `VisibilityTimeout` | a record leaves the hot path after a bounded number of deliveries | default ten, and it counts retrievals rather than failures, so a handler whose visibility timeout expires is charged a delivery it never completed and a "retry three times" policy becomes one retry under latency. Set visibility above p99 handler duration before trusting the number, and read `ApproximateReceiveCount` off a real message instead of inferring it. |
-| Amazon SQS dead-letter queue | `MessageRetentionPeriod` on the quarantine itself | evidence outlives the investigation window | a dead-letter queue is an ordinary queue and inherits the four-day default, so Friday's poison record is deleted Tuesday with no error emitted anywhere. Fourteen days is the maximum, so any retention objective longer than two weeks needs exported evidence in durable storage. Derive the value from oldest-untriaged age plus holiday cover, never from the source queue's value. |
-| Amazon SQS redrive | `MaxNumberOfMessagesPerSecond`, `CancelMessageMoveTask` | replay runs at a declared rate and stops when told | left blank, the service chooses the rate from backlog size and varies it while the task runs; 500 messages/s is the ceiling you can declare. Only one movement task per queue is active at a time, so a second operator's task fails instead of queueing. Cancelling does not revert messages already moved, so the destination holds an unmarked partial set and consumer-side idempotency still has to hold. |
-| RabbitMQ quorum queue | `x-delivery-limit` with `x-dead-letter-exchange` | poison is removed after a bounded number of acknowledgement attempts | delivery limits exist only on quorum queues; a classic queue dead-letters on reject, TTL expiry, and max-length eviction but never counts attempts, so an infinite requeue loop looks like a healthy queue. Changing queue type silently changes the quarantine contract. |
-| RabbitMQ dead-letter exchange | `default-requeue-rejected`, `x-first-death-reason` headers | the failure cause survives the hop into quarantine | requeue-on-reject defaults on, so a nack without explicit requeue=false returns the record to the same consumer forever. TTL expiry and max-length eviction land in the same queue as failures, so "dead-lettered" is not a synonym for "failed" and triage must read the death header. |
-| Google Cloud Pub/Sub subscription | `deadLetterPolicy.maxDeliveryAttempts` | exhausted deliveries stop consuming subscriber budget | between five and one hundred, default five, counted as one plus NACKs plus ack-deadline overruns, and honored on a best-effort basis: the tracked count can reset to zero, most often on pull subscriptions with inactive subscribers, so poison is delivered well past the maximum. Attempts are counted only when the Pub/Sub service account holds publisher and subscriber roles on the dead-letter topic, granted after that topic exists; without them nothing forwards and no error surfaces. |
-| Google Cloud Pub/Sub dead-letter topic | `messageRetentionDuration` plus a subscription attached to it | quarantined payloads survive long enough to be triaged | topic retention is unset by default, which hands the decision to subscriptions; the subscription you attach defaults to seven days measured from publish time, bounded between ten minutes and thirty-one days. A message published to a topic with no subscription is dropped, so an unattached dead-letter topic is a silent delete. Forwarding wraps the payload in a new message with new identity, so replay means republishing and the original `messageId` is already gone. |
-| AWS Lambda async invocations and event-source mappings | `MaximumRetryAttempts`, `MaximumRecordAgeInSeconds`, `OnFailure` destination | a failed record survives retry exhaustion somewhere queryable | for stream sources both limits default to -1, infinite, so the default policy retries a poison batch forever and blocks its shard instead of dead-lettering it, and destinations fire only for records those limits discard. The quiet trap is reserved concurrency set to zero: the poller idles, source backlog grows, and the function reports zero failures while nothing reaches the destination. |
-| Azure Service Bus queue or subscription | `MaxDeliveryCount`, `DefaultMessageTimeToLive` | poison leaves the delivery path after bounded redelivery | default ten, incremented by an abandoned message or an expired lock rather than by a processing failure, and the behavior cannot be disabled, only raised. Expiry-driven and failure-driven quarantining land in the same place with different reason codes, so triage has to read the reason. The quarantine is a sub-queue of the entity, so recreating that entity in infrastructure code discards it while active-depth metrics stay flat. |
-| Kafka Streams / Kafka Connect | `default.deserialization.exception.handler`; `errors.tolerance` plus dead-letter topic settings | one unreadable record cannot halt a topology or connector | the default fail handler stops the task, which is usually right. Log-and-continue and `errors.tolerance=all` advance the committed position after writing the dead-letter copy, so replay needs an explicit offset reset or a re-import from the dead-letter topic, and that topic is the only surviving copy of payload and headers once source retention moves on. Context headers are copied only when explicitly enabled. |
+| Service | Boundary | What to verify |
+|---|---|---|
+| SQS source | `RedrivePolicy.maxReceiveCount`, visibility timeout and destination ARN | Count receives, including workers that crashed before business logic. A receive for inspection also affects the message. |
+| SQS dead-letter queue | [Retention semantics](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html) | A standard message moved after three days into a four-day retention window has about one day left. FIFO resets the enqueue time on transfer. Check the original timestamp before scheduling investigation. |
+| SQS redrive | Requested rate, running task and downstream spare capacity | If consumers complete 800/s and live arrivals use 720/s, even 80/s leaves no retry margin. Start below that and stop on rising live age. [Cancellation](https://docs.aws.amazon.com/cli/latest/reference/sqs/cancel-message-move-task.html) cannot retract moved messages. |
+| RabbitMQ quorum queue | Delivery-limit policy, dead-letter exchange, routing key and bindings | Exercise the actual rejection or requeue path. Inspect the destination and death headers. A missing route can lose the evidence. |
+| Google Cloud Pub/Sub | Dead-letter topic, forwarding identity, subscriptions and retention | [Delivery attempts are approximate](https://cloud.google.com/pubsub/docs/dead-letter-topics). Verify the service identity can acknowledge the source and publish to the destination. Confirm a reader or retention policy preserves the forwarded copy. |
+| AWS Lambda | Invocation mode, retry and age limits and failure destination | Asynchronous invocation settings and stream mapping settings are independent. Compare the failure event with the retained source payload before planning recovery. |
+| Azure Service Bus | Delivery count, expiry handling and dead-letter reason | Distinguish abandoned deliveries from explicit rejection or expiry. Check the dead-letter subqueue independently of source depth. |
+| Kafka consumers | Deserialization handling, source position and durable error output | Continuing past a bad record is safe only when the application permits a gap and the record is recoverable. A log message alone is insufficient. |
+
+The checks below avoid receiving messages. For a live queue use metrics for depth and age, and an isolated fixture to inspect a delivery. Check the source subscription's permissions separately from the destination topic's policy.
 
 ```bash
 # read-only: prove what both ends of the path will actually do, before the incident
@@ -214,15 +214,11 @@ aws sqs get-queue-attributes --queue-url "$SOURCE_URL" \
 aws sqs get-queue-attributes --queue-url "$DLQ_URL" \
   --attribute-names MessageRetentionPeriod ApproximateNumberOfMessages \
   --query 'Attributes.{retention:MessageRetentionPeriod,depth:ApproximateNumberOfMessages}'
-# deliveries already spent by what sits in quarantine; zero visibility hides nothing
-aws sqs receive-message --queue-url "$DLQ_URL" --max-number-of-messages 10 \
-  --visibility-timeout 0 --message-attribute-names All \
-  --query 'Messages[].{id:MessageId,deaths:MessageAttributes."aws:deadLetterQueue.RedriveCount".StringValue}'
-# redrive is rate-limited and cancellable; the last ten tasks are the audit trail
+# Cancellation stops further transfers. Already moved messages stay moved.
 aws sqs list-message-move-tasks --source-arn "$DLQ_ARN" --max-results 10 \
-  --query 'MessageMoveTasks[].{status:Status,rate:MaxNumberOfMessagesPerSecond,moved:NumMovedMessages}'
+  --query 'Results[].{status:Status,rate:MaxNumberOfMessagesPerSecond,moved:ApproximateNumberOfMessagesMoved}'
 
-rabbitmqctl list_queues name type arguments policy
+rabbitmqctl list_queues -p orders name type arguments policy
 rabbitmqctl list_policies -p orders
 
 gcloud pubsub subscriptions describe orders-worker \
@@ -230,10 +226,9 @@ gcloud pubsub subscriptions describe orders-worker \
 gcloud pubsub topics describe orders-dlq --format 'value(name,messageRetentionDuration)'
 # attempts are counted only if the service account holds both roles on the dead-letter topic
 gcloud pubsub topics get-iam-policy orders-dlq \
-  --query 'bindings[?role!=null].{role:role,members:members}'
+  --format='yaml(bindings)'
 
-aws lambda get-function --function-name billing-provision \
-  --query 'Configuration.{reserved:ReservedConcurrentExecutions,state:State}'
+aws lambda get-function-concurrency --function-name billing-provision
 aws lambda get-function-event-invoke-config --function-name billing-provision \
   --query '{retries:MaximumRetryAttempts,age:MaximumRecordAgeInSeconds,onFailure:DestinationConfig.OnFailure.Destination}'
 aws lambda list-event-source-mappings --function-name billing-provision \

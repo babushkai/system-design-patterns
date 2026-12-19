@@ -175,7 +175,7 @@ End-to-end statistical evaluation measures the model–harness pair on represent
 
 Every run receives hierarchical reservations for model tokens/spend, wall time, tool operations, fan-out, and concurrency. A child cannot escape the parent's remaining budget. Admission rejects work that cannot finish within its deadline or tenant allocation; bounded queues shed or degrade before expired work reaches an expensive model.
 
-Cost attribution includes every attempt, discarded branch, verifier, tool, storage artifact, sandbox, and human review. The denominator is verified successful tasks. Parallel reads can reduce critical-path time while increasing spend; delegation can protect parent context while multiplying prefixes; compaction saves future input but costs a generation and cache revision. Measure marginal value by task slice.
+A model that costs 30% less per turn but needs 60% more turns per verified resolution raises turn spend by 12% (0.70 × 1.60). Include failed attempts, discarded branches, verifiers, tools, storage, sandboxes and review time. Compare cost per verified task alongside latency by task type. Parallel reads can shorten the critical path while raising spend, and compaction pays off only if future input savings cover generation and cache misses.
 
 Tenant isolation covers queues, caches, memory, sandboxes, credentials, traces, and artifact stores. Weighted fair scheduling prevents one recursive agent from consuming the fleet. A global emergency control can cap fan-out, output, reasoning effort, or selected model tiers, but cannot weaken authorization or data isolation.
 

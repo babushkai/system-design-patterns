@@ -37,7 +37,7 @@ POST   /invoices/{id}:void       — better than PATCH {status: "void"} because
 
 クライアントは成功よりエラーで分岐します。散文ではなく構造(RFC 9457 *Problem Details*)を渡すこと:
 
-```json
+```http
 HTTP/1.1 422 Unprocessable Entity
 Content-Type: application/problem+json
 
@@ -139,6 +139,8 @@ graph LR
 - **リプレイ/イベント一覧API**を提供すること — 受信側は自分たちのインシデント中にイベントを*必ず*失います。`GET /events?after=...` はそれをサポートチケットからセルフサービスに変えます。(Standard Webhooks仕様がこれらの慣習の大半をパッケージ化しています。)
 
 ---
+
+毎秒200件を開始し平均60秒かかると処理中は約12,000件。各2秒間隔で確認すれば毎秒6千件の照会が加わり、処理時間が倍になると照会も倍になる。条件付き応答だけでは回数は減らない。次の照会時刻を分散させ、完了結果を返す余力を残す。
 
 ## チェックリスト
 

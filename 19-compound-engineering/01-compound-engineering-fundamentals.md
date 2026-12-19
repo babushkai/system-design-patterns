@@ -316,7 +316,7 @@ Useful platform signals include:
 - cost per accepted change, not merely cost per run;
 - escaped-defect, revert, and incident linkage with enough context to learn, not arbitrary universal targets.
 
-Measure distributions and repository-specific baselines. A fixed “10x” multiplier, file-count threshold, or target acceptance rate is not an architecture property.
+If five workers each propose two changes an hour and one reviewer can clear six, the queue grows by four per hour. Compare time to accepted change, review minutes and escaped defects on matched tasks before increasing concurrency.
 
 ---
 

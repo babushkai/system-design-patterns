@@ -289,10 +289,10 @@ Adding Shard S4:
 
 ### 良いシャードキー
 
-```python
-# 1. User ID for user-centric data
-# - Each user's data on single shard
-# - User operations don't cross shards
+```sql
+-- 1. User ID for user-centric data
+-- - Each user's data on single shard
+-- - User operations don't cross shards
 
 CREATE TABLE orders (
     order_id BIGINT,
@@ -302,9 +302,9 @@ CREATE TABLE orders (
     PRIMARY KEY (user_id, order_id)
 );
 
-# 2. Tenant ID for multi-tenant SaaS
-# - Tenant data isolation
-# - Easy per-tenant scaling
+-- 2. Tenant ID for multi-tenant SaaS
+-- - Tenant data isolation
+-- - Easy per-tenant scaling
 
 CREATE TABLE documents (
     doc_id BIGINT,
@@ -313,9 +313,9 @@ CREATE TABLE documents (
     PRIMARY KEY (tenant_id, doc_id)
 );
 
-# 3. Geographic region for location-based data
-# - Data locality
-# - Regulatory compliance
+-- 3. Geographic region for location-based data
+-- - Data locality
+-- - Regulatory compliance
 
 CREATE TABLE transactions (
     txn_id BIGINT,
@@ -326,41 +326,43 @@ CREATE TABLE transactions (
 );
 ```
 
-### 悪いシャードキー
+### 偏りを招くシャードキー
 
-```python
-# 1. Auto-incrementing ID (monotonic)
-# - All new writes go to same shard
-# - Hot spot problem
+連番や時刻で範囲分割すると最新の区画に書き込みが集中する。ハッシュで分けると時間範囲の読取先が増える。地域や顧客をキーにする場合も最大区画の負荷を測る。以下のDDLは列の例であり、実際の分割やルーティングは別途設定する。
+
+```sql
+-- 1. Auto-incrementing ID (monotonic)
+-- With range partitioning, new writes hit the newest shard
+-- - Hot spot problem
 
 CREATE TABLE events (
-    event_id BIGSERIAL,  # BAD: monotonic
+    event_id BIGSERIAL,  -- Hot tail with range partitioning
     data JSONB
 );
 
-# Problem visualization:
-# Time ──────────────────────────────►
-# Shard0: [████████] ← Old events (cold)
-# Shard1: [████████] ← Old events (cold)
-# Shard2: [████████] ← Old events (cold)
-# Shard3: [████████████████████████] ← All new events (HOT!)
+-- Problem visualization:
+-- Time ──────────────────────────────►
+-- Shard0: [████████] ← Old events (cold)
+-- Shard1: [████████] ← Old events (cold)
+-- Shard2: [████████] ← Old events (cold)
+-- Shard3: [████████████████████████] ← All new events (HOT!)
 
-# 2. Low cardinality keys
-# - Limited number of distinct values
-# - Can't scale beyond key count
+-- 2. Low cardinality keys
+-- - Limited number of distinct values
+-- - Can't scale beyond key count
 
 CREATE TABLE orders (
     order_id BIGINT,
-    status VARCHAR(20),  # BAD: only ~5 possible values
+    status VARCHAR(20),  -- BAD: only ~5 possible values
     data JSONB
 );
 
-# 3. Timestamp-based keys
-# - Similar to monotonic IDs
-# - Recent data all on same shard
+-- 3. Timestamp-based keys
+-- - Similar to monotonic IDs
+-- - Recent data all on same shard
 
 CREATE TABLE logs (
-    log_time TIMESTAMP,  # BAD: all recent logs on one shard
+    log_time TIMESTAMP,  -- Same issue with time ranges
     message TEXT
 );
 ```

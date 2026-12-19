@@ -144,7 +144,7 @@ A request-scoped agent is upgraded by deploying the new version; the next task u
 
 ## Forking and Replay
 
-Because the log is the agent, an agent can be forked: copy the log up to a sequence number, attach a new identity with no live credentials, and run it forward. Forks are how we investigate an incident without touching the live agent, test a prompt change against a real history, and answer the question "what would it have done if this email had not arrived."
+Fork just before event 842, where an email changed the plan. First replay the recorded suffix with the original tool results and verify the same pending actions. Then omit the email and regenerate dependent decisions in a separate branch. Reusing the original decisions would silently put the email’s effect back into the experiment.
 
 A fork must be isolated from the world. Its tool gateway is a recording stub or a simulated environment, its timers do not fire into the production scheduler, and its outbox goes nowhere. The failure this guards against is a debugging session that sends the customer a second email.
 

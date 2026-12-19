@@ -642,7 +642,7 @@ async def create_order(request):
 
 ### バージョニング戦略
 
-```python
+```text
 # URL versioning
 /api/v1/users
 /api/v2/users
@@ -651,7 +651,9 @@ async def create_order(request):
 GET /api/users
 Accept-Version: v1
 
-# Implementation
+```
+
+```python
 class VersionRouter:
     def __init__(self):
         self.version_routes = {

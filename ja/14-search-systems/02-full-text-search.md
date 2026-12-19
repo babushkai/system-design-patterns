@@ -203,7 +203,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### フィールドブースティング
 
-```json
+```jsonc
 // Boost matches in title higher than body
 {
   "query": {
@@ -227,7 +227,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### マッチクエリ（分析あり）
 
-```json
+```jsonc
 // Query is analyzed the same way as indexed content
 {
   "query": {
@@ -246,7 +246,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### タームクエリ（分析なし）
 
-```json
+```jsonc
 // Exact match - no analysis
 {
   "query": {
@@ -264,7 +264,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ブーリアンクエリ
 
-```json
+```jsonc
 {
   "query": {
     "bool": {
@@ -295,7 +295,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### フレーズクエリ
 
-```json
+```jsonc
 // Terms must appear in order
 {
   "query": {
@@ -327,7 +327,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ファジークエリ
 
-```json
+```jsonc
 // Matches with edit distance (typo tolerance)
 {
   "query": {
@@ -366,7 +366,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### Edge N-gram によるプレフィックスマッチング
 
-```json
+```jsonc
 // Index configuration
 {
   "settings": {
@@ -411,7 +411,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### Completion サジェスター
 
-```json
+```jsonc
 // Index with completion field
 {
   "mappings": {
@@ -422,7 +422,9 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
     }
   }
 }
+```
 
+```jsonc
 // Index document
 {
   "title": "Elasticsearch Tutorial",
@@ -431,7 +433,9 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
     "weight": 10
   }
 }
+```
 
+```jsonc
 // Query
 {
   "suggest": {
@@ -450,7 +454,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### Search-as-you-type
 
-```json
+```jsonc
 // Multi-field for different match types
 {
   "mappings": {
@@ -492,7 +496,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ファセット用アグリゲーション
 
-```json
+```jsonc
 // Search with facets
 {
   "query": {
@@ -550,7 +554,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ファセット独立性のための Post-Filter
 
-```json
+```jsonc
 // Problem: Filtering by brand hides other brands in facet
 // Solution: post_filter applies AFTER aggregations
 
@@ -590,7 +594,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ## ハイライト
 
-```json
+```jsonc
 {
   "query": {
     "match": { "content": "elasticsearch tutorial" }
@@ -633,7 +637,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### マッピング最適化
 
-```json
+```jsonc
 {
   "mappings": {
     "properties": {

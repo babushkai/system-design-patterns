@@ -125,9 +125,15 @@ At publication, LinkedIn reported hundreds of gigabytes and close to one billion
 
 ## What Later Kafka Changed
 
-Apache Kafka's later replication design added a leader and replicas for each partition, an in-sync replica set (ISR), a high watermark for committed records, and producer acknowledgement choices. That design changes both failure recovery and the meaning of “published.” Subsequent releases added broker-managed consumer offsets, idempotent producers, transactions, stream processing, and eventually a Raft-based metadata quorum. These are significant new protocols, not implementation details hidden in the 2011 paper.
+The 2011 paper predates three distinct authorities in modern Kafka. Ask what must change next before interpreting a healthy status light.
 
-What survived is the architectural core: partitioned append logs, immutable offsets, batched sequential I/O, pull-based consumers, replay, and retention decoupled from individual subscriptions.
+| Decision | Authority | Evidence during an incident |
+|---|---|---|
+| Which broker leads partition P? | [KRaft controller quorum](https://kafka.apache.org/41/operations/kraft/) and its metadata log | Compare the elected controller, committed metadata and the leader epoch observed by brokers. A controller election need not move P. |
+| Which prefix of P has replicated? | Partition leader and in-sync replicas | Compare the leader's log end with the high watermark. A controller quorum never acknowledges each payload. Transaction visibility can lag this replicated prefix. |
+| Which member reads P next, and where does it resume? | [Consumer group coordinator](https://kafka.apache.org/42/implementation/distribution/), assignment protocol and committed offsets | Check member assignments and the next offset for this group. A rebalance can move P between consumers while its broker leader stays put. |
+
+In a test cluster, replace one consumer, then separately move a partition leader. Record group assignment, broker leadership and the first offset processed after each change. These two incidents can produce the same lag graph while requiring different repairs.
 
 ### A committed record and a missing effect
 

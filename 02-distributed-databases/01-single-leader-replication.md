@@ -265,20 +265,20 @@ If apply capacity merely equals incoming rate, the follower remains perpetually 
 
 ## Product Knob Map
 
-The settings that decide this chapter's contract sit on three machines that three different reviews approve: the primary's commit path, each follower's replay path, and the coordinator that grants the write epoch. Audits read the first and inherit the rest. Read every value below off the running cluster before relying on it, because the shipped default of every product named here is asynchronous replication with unbounded log retention.
+A replica can be connected, have the bytes on disk and still serve yesterday's balance. At failover, separate three questions. What did this transaction wait for? Which copy has that history? Which writer can still accept changes?
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| PostgreSQL primary | `synchronous_commit`, `synchronous_standby_names` | a commit acknowledged to a client survives loss of the primary | streaming replication is asynchronous by default: `synchronous_commit` reads `on` while an empty standby list makes nothing wait for a follower, and `remote_apply`, `remote_write`, and `local` all collapse to the local-flush level of `on`. Loss at failover is proportional to replication delay. Set the name list first, then read who is synchronous. |
-| PostgreSQL primary | `FIRST (num_sync)` versus `ANY (num_sync)` in the standby list | commits wait for a declared count of standbys, with named substitutes that can take over | FIRST waits until WAL reaches that many highest-priority members, so naming three zones and asking for two makes commit latency the second-fastest follower. Only directly connected followers count, so a cascaded standby added for bandwidth adds zero durability while looking like a synchronous candidate in configuration. |
-| PostgreSQL primary | `max_wal_senders`, `max_replication_slots` | every consumer has a sender and a reservation | both default to 10 and both are start-time only. Lowering slots below the number of existing slots prevents the server from starting, so an inventory cleanup applied in a maintenance window can leave the primary unbootable. An abrupt client disconnect can hold a sender slot until timeout, which is why the documented advice is to sit slightly above the expected client count. |
-| PostgreSQL primary | `max_slot_wal_keep_size`, `wal_keep_size`, `idle_replication_slot_timeout` | log retention has a byte bound and abandoned consumers expire | shipped values are -1 (a slot may retain unlimited WAL), no floor, and 0 (expiry disabled), which is the disk-full failure written into the default file. `wal_keep_size` is only a minimum and does not rein in a slot. The pair that actually bounds risk is a per-slot byte cap plus an idle timeout with a named owner who is paged on invalidation. |
-| PostgreSQL follower | `hot_standby_feedback` | long-running standby queries are not cancelled by primary cleanup | default off, so analytics on the follower die when the primary recovers dead tuples; turning it on moves that cost to the primary as bloat and passes feedback upstream through every cascade. Feedback is sent no more often than `wal_receiver_status_interval`, so raising that interval delays both symptoms in each direction. |
-| PostgreSQL follower | `max_worker_processes` | a follower can run the queries it is routed | default 8, start-time only, and a standby must be at least the primary's value or queries are not allowed on it at all. A fleet template that sizes this per node role therefore produces followers that accept connections and refuse reads, and the same pool is what logical decoding and parallel work later borrow from. |
-| PostgreSQL standby | `recovery_min_apply_delay` | a known-bad change stays reversible for a declared window | default zero. A delayed follower reports lag equal to the delay by design, so freshness alerts need an explicit exception or they page continuously, and the protection only covers what a human notices inside the window. It complements archived-log point-in-time recovery; it does not replace it. |
-| MySQL 8.4 source | `rpl_semi_sync_source_enabled`, `_wait_point`, `_timeout` | an acknowledged transaction is durable somewhere else before the ack | the plugin ships disabled, so a "semi-sync" deployment is asynchronous until both ends load and enable it. After `_timeout` (default 10000 ms) with too few replicas replying, the source reverts to async and keeps serving commits; `Rpl_semi_sync_source_no_tx` counts what lost the guarantee, so downgrade duration belongs on the pager next to commit latency. |
-| MySQL 8.4 | `innodb_flush_log_at_trx_commit`, `sync_binlog` | an acknowledged transaction survives an operating-system crash | both default to 1, one flush and one sync per commit. Any relaxed combination is a documented loss window on crash that no cross-site setting can cover: relaxing either locally makes a zero-RPO claim describe only the network hop. |
-| Failover controller (Patroni-style) | `ttl`, `loop_wait`, `retry_timeout`, `maximum_lag_on_failover` | only a candidate within a declared log distance takes the epoch, and one holder has it at a time | reference values are ttl 30 s with loop and retry at 10 s. Raise `loop_wait` or `retry_timeout` without raising `ttl` and the lease expires while the controller believes it holds it. The shipped lag cap is 1048576 bytes, so one bulk load disqualifies every candidate and the next operator reads "no failover" as controller failure. |
+| Boundary | Settings and observations | Decision |
+|---|---|---|
+| PostgreSQL acknowledgement | Read `synchronous_commit` in the **writer's session** and `synchronous_standby_names` on the primary. `FIRST` selects by priority. `ANY` waits for the specified number from the candidate list. | With synchronous standbys configured, `on` waits for remote flush and `remote_apply` for replay on the acknowledging standbys. Neither makes every read replica current. An empty standby list provides no remote wait. |
+| Standby eligibility | Compare the promised commit position to `flush_lsn` and `replay_lsn` on the correct timeline. Check `recovery_min_apply_delay`. | A deliberately delayed replica may be durable enough to recover from but unsuitable for immediate reads. A retained WAL stream can still replay a bad migration. |
+| Log retention | Check sender and slot capacity, `restart_lsn`, `wal_status`, `max_slot_wal_keep_size` and free disk. | A slot can retain more than `wal_keep_size`. A slot cap is checked at checkpoints and can invalidate recovery. Compare remaining space with the write rate during repair. |
+| Read workload | Compare standby cancellations with `hot_standby_feedback`, query age and dead tuples on the primary. | Feedback trades some cleanup conflicts for retained row versions. It cannot prevent every cancellation. |
+| MySQL 8.4 | Inspect semi-sync plugin status, wait point and timeouts alongside `sync_binlog` and `innodb_flush_log_at_trx_commit`. | A semi-sync acknowledgement concerns receipt in a replica's relay log. Apply can lag. After timeout the source can fall back to asynchronous replication. Check which mode was active **when the client got its reply**. |
+| Promotion | Read the failover controller's effective candidate and lease policy. In Patroni compare `maximum_lag_on_failover`, `ttl`, `loop_wait` and `retry_timeout` with observed failover time. | A sampled byte gap cannot establish zero loss. Fence the old primary and verify the required history on the candidate before reopening writes. |
+
+For a concrete test, pause replay while reception continues. Compare the reply time of a synchronous write with the earliest fresh read on each replica. Repeat after changing the read route. See [PostgreSQL standby behavior](https://www.postgresql.org/docs/current/warm-standby.html) and [MySQL semi-synchronous replication](https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html).
+
+Use the relevant probes below. The local psql defaults select the primary. MySQL plugin variables require the source plugin to be loaded.
 
 ```bash
 # PostgreSQL primary: who is synchronous, and where each follower actually is
@@ -288,15 +288,16 @@ psql -X -Atc "SELECT application_name, state, sync_state, sent_lsn, write_lsn,
               FROM pg_stat_replication ORDER BY application_name;"
 # which consumer pins WAL, and how much of it
 psql -X -Atc "SELECT slot_name, slot_type, active, restart_lsn,
-                     COALESCE(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn), 0) AS retained
+                     wal_status, pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) AS retained
               FROM pg_replication_slots ORDER BY retained DESC;"
 psql -X -Atc "SHOW synchronous_commit; SHOW synchronous_standby_names;
-              SHOW max_slot_wal_keep_size; SHOW idle_replication_slot_timeout;
+              SHOW max_slot_wal_keep_size;
               SHOW wal_keep_size; SHOW max_wal_senders; SHOW max_replication_slots;
-              SHOW max_worker_processes;"
+              SHOW hot_standby_feedback;"
 # follower's own view: receive and replay positions are different numbers
 psql "$FOLLOWER_DSN" -X -Atc "SELECT pg_is_in_recovery(),
-                                     pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn();"
+                                     pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn();
+  SHOW hot_standby_feedback; SHOW recovery_min_apply_delay;"
 
 # MySQL 8.4: semi-sync participation, the downgrade counter, and the local durability pair
 mysql -NBe "SHOW GLOBAL STATUS LIKE 'Rpl_semi_sync%';"

@@ -105,7 +105,7 @@ The mechanics that hold up:
 
 ## Compliance as a Testable Property
 
-Auditable controls are engineering artifacts: a control is a statement about system behaviour, and statements about behaviour can be checked automatically. The mapping exercise is short and its payoff is permanent:
+Use a test identity in two stores and a backup. Delete it, restore the backup into isolation and reapply the erasure log before serving reads. Test both stores. A completed job with a surviving search hit is evidence of a failed control.
 
 | Control intent | Manual version | Automated version |
 |---|---|---|

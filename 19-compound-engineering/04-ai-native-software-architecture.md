@@ -255,7 +255,7 @@ Measure architecture against repository and workload baselines:
 | Review handoffs and ownership fanout | How many authorities must understand a routine change? |
 | Generated-artifact drift | Are derivatives reproducible from the declared source? |
 
-File length, coverage percentage, or number of files touched can be investigation triggers, not acceptance criteria. Calibrate using defects and review outcomes. A cohesive 700-line parser may be safer than seven mutually coupled 100-line wrappers; 90% line coverage may still omit the transaction failure that matters.
+Suppose a 700-line parser becomes seven files. Replay a grammar change and a malformed-input fix on both versions. Compare misdirected edits, review time and missed regressions. If each change now touches six wrappers and the same malformed input still passes, the split bought little. Test the invariant at the parse boundary.
 
 ---
 

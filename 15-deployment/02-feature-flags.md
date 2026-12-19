@@ -327,9 +327,9 @@ Flags can also create a confused-deputy path: a low-privilege release operator t
 
 ### Rollback reshuffles users
 
-1. A rollout uses `hash(user_id + percentage)`.
+Expanding a rollout from 10% to 20% should keep the original cohort. With independent assignments, only 10% × 20% = 2% of the population would be in both. Eight of the original ten percentage points would lose the feature.
 
-Percentage rollouts depend on a property that is easy to break: a user who is in the rollout at ten percent must still be in it at twenty. That holds if each user is hashed once to a fixed number and included whenever that number is below the current percentage. It fails if the percentage is mixed into the hash, as in this trace, because then every change of percentage reshuffles who is included, and users flip between old and new behavior as the rollout proceeds.
+1. A rollout uses `hash(user_id + percentage)`.
 2. The percentage changes from 10 to 20.
 3. The hash input changes, so some original users leave while others enter.
 4. Stateful data created under the feature no longer matches exposure.

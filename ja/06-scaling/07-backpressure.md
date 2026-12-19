@@ -841,6 +841,8 @@ async def main():
 
 ## バックプレッシャーメトリクス
 
+毎秒千件すべて受けて期限内40%なら有効な完了は毎秒400件。同じ費用で300件を早く断り残り700件の90%が間に合えば630件になる。拒否した分も元の需要に含めて比べる。
+
 ```python
 from dataclasses import dataclass
 from prometheus_client import Gauge, Counter, Histogram

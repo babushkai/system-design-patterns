@@ -359,7 +359,7 @@ To meet a drain objective <code>T_drain</code> for backlog <code>B</code> with r
 
 The downstream must be able to tolerate that rate. If it cannot, the objective has to change, the backlog has to be shed, or drain capacity has to be isolated from live traffic.
 
-The quantity that matters is cost per **useful** completion. During overload, high CPU utilization spent completing work that has already expired is a sign of poor goodput and should not be mistaken for efficiency.
+Count on-time completions per unit cost. At the same spend, a policy that admits 1,000/s and finishes 40% before expiry delivers 400 useful results/s. Rejecting 300/s early and finishing 90% of the remaining 700 yields 630/s. Report both against original demand so rejected requests cannot disappear from the denominator.
 
 ---
 

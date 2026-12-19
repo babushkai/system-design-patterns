@@ -22,7 +22,7 @@ Header.Payload.Signature
 
 ### ヘッダー
 
-```json
+```jsonc
 {
     "alg": "HS256",    // Signing algorithm
     "typ": "JWT"       // Token type
@@ -36,7 +36,7 @@ Header.Payload.Signature
 
 ### ペイロード（クレーム）
 
-```json
+```jsonc
 {
     "iss": "https://auth.example.com",  // Issuer
     "sub": "user_12345",                // Subject (user ID)
@@ -421,7 +421,7 @@ Mobile/slow networks: Significant latency impact
 
 ### サイズ削減戦略
 
-```json
+```jsonc
 // BAD — embedding all user data inflates the token
 {
     "sub": "user123",

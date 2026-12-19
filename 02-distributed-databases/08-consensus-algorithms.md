@@ -195,7 +195,7 @@ commit_path >= max(local_stable_write,
 
 The slowest follower can lag without delaying a majority, but when a fast quorum member degrades, the next-fastest path defines latency. Batching amortizes log sync and packet cost across commands; larger batches increase queueing delay and recovery units.
 
-Throughput is bounded by the minimum of leader CPU/apply capacity, durable-log bandwidth and sync rate, leader replication egress, quorum follower ingest, and state-machine execution. Snapshots and catch-up consume the same disks and network. Reserve recovery capacity; a cluster sized only for foreground traffic may be unable to replace a failed voter before another failure.
+Check leader CPU, log syncs, quorum ingest and apply rate, then size for recovery. A leader sending 30 MB/s to each of four followers uses 120 MB/s of a 150 MB/s egress budget. With live replication continuing, a 90 GB snapshot takes at least 3,000 seconds (50 minutes) on the remaining link. A 30-minute replacement target already fails before disk stalls or log replay. Measure commit latency during a real catch-up.
 
 Under independent per-node availability `a`, majority availability is the binomial sum for at least `q` available nodes. This is only a sanity check. Shared racks, zones, software versions, disks, and control planes dominate real outages, so evaluate named correlated failure scenarios directly.
 

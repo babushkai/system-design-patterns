@@ -378,6 +378,8 @@ def get_service_ips(service_name: str) -> List[str]:
 
 ## サービスレジストリ
 
+2 MiBの全件情報を1万台が同時に再取得すると圧縮前で約19.5 GiBになる。毎秒1 GiBでも転送だけで約20秒かかる。差分用の帯域を残して再購読を分散し、新規接続数も別に制限する。
+
 ### Consul
 
 ```python

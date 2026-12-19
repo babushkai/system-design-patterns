@@ -6,7 +6,7 @@ A standing agent's output is not a stream that someone watches. It is an occasio
 
 Evaluation has to change shape as well, because there is no prompt to grade an answer against. We evaluate *policies over event streams*: recorded or synthetic timelines are replayed against the agent on a simulated clock, and we score what it did, what it should have done and did not, what it said, and what it cost. Long-horizon defects such as memory drift, growing cost per wake, and creeping notification volume only appear over weeks of simulated time.
 
-Operationally the agent is a service. It has service-level objectives, traces per run, an alert on silence, a cost model in which idle time is free and overhead is paid on every wake, and a rollout process that treats a prompt or model change to ten thousand living agents as a fleet migration.
+Operationally the agent is a service. It has service-level objectives, traces per run, an alert on silence, a cost model that separates standby costs from the cost of each wake, and a rollout process that treats a prompt or model change to ten thousand living agents as a fleet migration.
 
 ---
 
@@ -93,6 +93,7 @@ def run_scenario(agent, scenario) -> Scorecard:
         agent.run_until_idle(world, clock)             # gate, turns, outbox, timers
 
     clock.advance_to(scenario.end)                     # let follow-ups fire
+    agent.run_until_idle(world, clock)                 # drain due work before scoring
     return score(
         actions=world.effects,                         # what it did
         messages=agent.outbox.sent,                    # what it said, and to whom
@@ -150,7 +151,7 @@ The alert that matters most is for wake completeness, because a standing agent t
 
 ## Economics
 
-A sleeping agent spends no tokens. The bill is therefore set by how often it wakes, what every wake costs before any work is done, and how much real work there is.
+A sleeping agent uses no inference tokens. Budget storage, scheduling and monitoring separately. This model assumes one full turn per admitted wake and prices per token. For a multi-turn run, sum the actual turn costs.
 
 ```python
 def monthly_cost(wakes, gate_pass_rate, overhead_tokens, cached_fraction,
@@ -162,7 +163,7 @@ def monthly_cost(wakes, gate_pass_rate, overhead_tokens, cached_fraction,
     return wakes * gate_cost + full_turns * per_turn
 ```
 
-Four levers follow from the terms.
+Screening 10,000 wakes at 0.1 cent each costs 10 dollars. If 3% trigger a 4-cent turn, the total is 22 dollars. Halving admissions saves 6 dollars. If timely resolutions fall from 100 to 60 on the same workload, cost per resolution rises from 22 to 27 cents. Which deadlines did the cheaper gate miss?
 
 *Wake fewer times.* Events over heartbeats, a state-diff gate, and adaptive timers, from chapter 2, reduce `wakes` and `gate_pass_rate`.
 
@@ -222,7 +223,7 @@ Sample suppressed events and measure missed deadlines as well as interruptions. 
 - Evaluate policies over timelines, on a virtual clock, with must-act, must-not-act, and may-act rubrics. Score silence and interrupts as well as actions.
 - Soak-test for drift over simulated months before changing the model, prompt, or memory system.
 - Trace per run, alert on absent runs from outside the scheduler's failure domain, and watch fixed overhead and cached fraction as the leading cost signals.
-- Idle is free. Cost is wakes times per-wake overhead plus real work, and cadence interacts with cache lifetime.
+- Track inference spend and cost per timely resolution. A tighter gate can cut the bill while making useful work more expensive.
 - Operate the fleet with cohort rollouts, an inventory with owners and expiries, and pause as the first incident action.
 
 ## References

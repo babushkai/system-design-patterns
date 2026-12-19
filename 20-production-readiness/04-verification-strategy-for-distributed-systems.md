@@ -27,7 +27,7 @@ First, the sample distribution is chosen by whoever writes the test, which means
 
 ## An Economics of Verification Layers
 
-The pyramid is not a taxonomy of test types; it is a statement about marginal cost. Cost rises along the stack for concrete reasons: setup time, runtime, nondeterminism, shared-state interference, and diagnostic quality. A defect caught at the cheap layer costs a minute to interpret; the same defect caught in an end-to-end test costs an investigation into whether the test is wrong.
+Suppose each of 100 independent checks fails spuriously on 0.1% of clean builds. The chance of at least one false alarm is 1 − 0.999¹⁰⁰ ≈ 9.5%. Shared fixtures break independence, so measure the suite on unchanged commits. Move deterministic logic into fast, isolated tests and reserve costly end-to-end runs for failures only the assembled system can expose.
 
 | Layer | Typical cost per case | Catches | Failure mode of the layer itself |
 |---|---|---|---|

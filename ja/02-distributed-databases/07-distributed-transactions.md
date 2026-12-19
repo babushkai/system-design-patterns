@@ -353,7 +353,7 @@ def publish_outbox():
                 db.execute("DELETE FROM outbox WHERE id = ?", event.id)
             except PublishError:
                 pass  # Retry next iteration
-        sleep(100ms)
+        sleep(0.1)  # seconds
 ```
 
 ### CDC（変更データキャプチャ）の代替

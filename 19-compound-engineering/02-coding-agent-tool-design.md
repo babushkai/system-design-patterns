@@ -300,7 +300,7 @@ Monitor:
 - connector effects by destination and approval class;
 - version rollout regressions.
 
-High denial rates can mean attack, poor planner affordances, or an overly narrow tool. Diagnose rather than automatically broadening permission.
+Count blocked tasks as well as denied calls. One planner retrying the same rejected request 100 times looks like 100 independent denials. Group by task, operation and policy decision. Return a terminal error for an unchanged forbidden action and test that retries stop.
 
 ---
 

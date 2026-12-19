@@ -324,27 +324,13 @@ The breaker did not fail; its recovery contract was wrong. Jitter probe schedule
 
 ## Capacity and Cost Model
 
-Let:
+For one dependency, suppose callers offer 400 requests/s at a mean service time of 50 ms. That requires an average of 20 active calls in steady state. If service time climbs to 500 ms, sustaining the same rate needs 200 calls. A bulkhead of 40 slots now completes about 80/s even at full utilization. A breaker still collecting evidence cannot prevent the queue from growing by roughly 320/s.
 
-- <code>lambda</code>: offered calls/s at one breaker scope;
-- <code>S</code>: mean dependency service time;
-- <code>L</code>: in-flight limit;
-- <code>Q</code>: pending-queue capacity;
-- <code>n</code>: outcomes in the statistics window;
-- <code>p_probe</code>: admitted probe calls/s while open;
-- <code>C_fallback</code>: fallback resource cost/call.
+At 80 completions/s, 40 requests ahead of a new arrival suggest about 500 ms of FIFO waiting. That estimate assumes steady completions. A burst of simultaneous completions or stalled calls can change it sharply. Reject work that has no plausible path through the queue and service before its deadline.
 
-Stable service without caller queueing requires dependency goodput above admitted rate. Little’s Law gives expected in-flight work near <code>lambda × S</code>; the limit <code>L</code> caps it. If work waits in a full queue:
-
-> queue wait lower bound ≈ Q / completion rate
-
-Reject requests whose remaining deadline is below plausible queue plus service time.
-
-The fastest possible time to collect <code>n</code> samples at rate <code>lambda</code> is <code>n/lambda</code>. Thus a large evidence window delays opening for low traffic and may still be statistically noisy under bursty correlated failures.
-
-While open, avoided dependency work/s is approximately ordinary attempted rate minus probe rate. Added fallback cost/s is approximately fallback rate × <code>C_fallback</code>. Include that capacity in incident planning.
-
-Memory cost is scopes × rolling buckets plus endpoint/priority dimensions. Bound dynamic scopes; per-tenant breakers can become a cardinality attack.
+- **Detection.** A scope seeing two calls/s needs roughly 50 seconds to collect 100 fresh outcomes, plus any delay in observing them. Use a time bound and an explicit low-sample policy.
+- **Diversion.** If the open breaker sends all 400/s to a fallback rated at 150/s, decide which 250/s to degrade or shed before enabling it.
+- **State.** Bound the number of breaker scopes and rolling buckets per scope. Track eviction of active scopes, since losing their history can reopen traffic prematurely.
 
 ---
 

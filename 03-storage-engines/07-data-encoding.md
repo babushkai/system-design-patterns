@@ -159,7 +159,7 @@ pipeline codec CPU     ~= Q * H * (ce + cd)
 retained bytes         ~= network_bytes/s * retention_seconds * replication
 ```
 
-Use distributions, not means, for allocation and tail latency. A few multi-megabyte messages can dominate garbage collection and queue residence. Batching amortizes headers, syscalls, compression dictionaries, and registry lookups, but adds fill delay and makes one corrupt batch affect more records. Measure payload bytes, allocations, copies, encode/decode time, compression CPU, and downstream storage, not a microbenchmark of one object.
+In a batch of 999 messages of 1 KiB each and one 4 MiB message, p99 size is 1 KiB but the outlier contributes about 80% of the bytes. A record-count cap alone cannot bound buffer use. Limit decoded bytes as well as records and batch age. Replay the size distribution through the real codec, measuring allocations, copies, CPU, queue delay and the cost of retrying a corrupt batch.
 
 Schema-cache memory is roughly active schema count times parsed-schema and generated-decoder footprint. High-cardinality per-tenant schemas can exhaust it or turn registry lookup into a denial of service. Bound schemas per subject and tenant, use eviction that respects hot assignments, and separate cache-miss latency from decode latency.
 

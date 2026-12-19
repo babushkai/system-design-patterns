@@ -75,7 +75,7 @@ Min/max skipping only works when the data is **clustered** on the filtered colum
 
 ## Execution: Vectors, Compiled Pipelines, and Operators
 
-The classical Volcano model pulls one row at a time through a tree of operators via a virtual `next()` call. On analytical workloads the per-row call overhead and branch mispredictions cost more than the actual arithmetic.
+In the Volcano model, each operator pulls a row through a `next()` call. For simple arithmetic, dispatch and branch costs can exceed the work per row. An expensive expression or storage stall changes that balance.
 
 Two designs remove that overhead:
 
@@ -179,7 +179,7 @@ A query spends 200 ms of its 1,000 ms in a filter. A native implementation runs 
 
 These are illustrative serial timings. For a parallel plan, measure elapsed time along the critical path. A conversion that overlaps a scan costs less than its CPU profile suggests. A conversion that holds both representations live can force a spill elsewhere.
 
-Pin the input snapshot, memory limit and cache state. Compare output multisets, including repeated rows, nulls and decimal boundaries. Then run the same query with one expression that forces fallback. Record the locations of conversion operators and peak live bytes. Enable the fast path only for plans where saved work exceeds boundary costs.
+Pin the input snapshot, memory limit and cache state. Compare output multisets including duplicates, nulls and decimal boundaries. Introduce one unsupported expression. A [Comet physical plan](https://datafusion.apache.org/comet/user-guide/latest/understanding-comet-plans.html) lets you check which Spark operators were replaced and where fallback occurred. Record conversion boundaries and peak live bytes. Keep the accelerated path where savings survive those costs.
 
 ## Decision Framework
 

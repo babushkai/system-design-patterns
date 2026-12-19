@@ -194,6 +194,8 @@ KStream<String, Event> deduplicated = events.transform(
 
 ## Apache Flink
 
+整列待ちが12秒の場合、未処理データ3 GiBを毎秒200 MiBで追加保存すると転送だけで約15.4秒かかる。直列なら待ちを消しても遅い。並列なら完了を決める経路を測り、復元時間も含めて比較する。
+
 ### DataStream API
 
 ```java

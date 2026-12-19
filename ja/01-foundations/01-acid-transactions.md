@@ -656,24 +656,15 @@ Tier 3: Synchronous replication to multiple standbys across AZs
 
 ### 適切な分離性なしでの更新喪失
 
-本番環境で最もよくあるトランザクションバグです。
+PostgreSQLのRead Committedで初期値10のカウンタを二つの取引が更新する。行ロックは書き込みを直列化するが、アプリが計算済みの値は変わらない。
 
-**パターン（読み取り後書き込み）：**
+| 順序 | 取引A | 取引B |
+|---|---|---|
+| 1 | 10を読み11を計算 | 10を読み11を計算 |
+| 2 | 11を書きロックを保持 | 11を書こうとして待機 |
+| 3 | 確定 | ロック取得後も計算済みの11を書いて確定 |
 
-```python
-# DANGEROUS: Python with psycopg2 (PostgreSQL 16)
-# Two concurrent requests both try to increment a counter
-
-# Request 1                          # Request 2
-cur.execute("SELECT count            cur.execute("SELECT count
-  FROM counters WHERE id=1")           FROM counters WHERE id=1")
-count = cur.fetchone()[0]  # 10      count = cur.fetchone()[0]  # 10
-count += 1                            count += 1
-cur.execute("UPDATE counters          cur.execute("UPDATE counters
-  SET count=%s WHERE id=1",             SET count=%s WHERE id=1",
-  (count,))                             (count,))
-# Final value: 11 (should be 12)
-```
+両方成功しても増加は1だけだ。更新時に取得した行の値に加算すれば12になる。
 
 **修正 — アトミックUPDATE：**
 
