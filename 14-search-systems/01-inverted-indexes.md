@@ -222,6 +222,12 @@ Test invariants at several layers:
 
 A green query test is not enough. The hard bugs live at lifecycle boundaries: acknowledgement versus durability, refresh versus commit, failover versus fencing, and publication versus reclamation.
 
+## Audio Fingerprint Search
+
+In [Wang's audio search design](https://swh.princeton.edu/~cuff/ele201/files/Wang03-shazam.pdf), pairs of spectral landmarks provide a searchable fingerprint. Index each fingerprint to postings of track ID and reference time. A query yields the same kind of key plus a time relative to the beginning of the clip. Accumulate votes by track and time difference.
+
+Suppose three query landmarks occur at seconds 1, 3 and 6. Track A matches at 42, 44 and 47. Track B matches at 10, 90 and 92. Raw counts tie. A has three votes for offset 41 while B has no agreement. Choose a tolerance for timing noise using held-out recordings. Test silence, common loops, noisy clips and unrelated audio. Report false matches at the chosen rejection threshold alongside lookup latency. A system that always returns a song can look impressive on known clips and fail badly on unknown ones.
+
 ## Decision Framework
 
 Use a database secondary index when queries are narrow, transactionally coupled to the write, and supported by the database’s index types. Use a dedicated search projection when the workload needs linguistic analysis, broad retrieval, independent scaling, relevance ranking, or rebuildable denormalized documents.

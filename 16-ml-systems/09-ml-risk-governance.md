@@ -328,6 +328,8 @@ An appeal system also needs capacity planning. If a critical model makes 1M deci
 
 Human availability is not equivalent to meaningful oversight. The reviewer needs time, competence, independent evidence, authority to disagree, and a UI that does not anchor them on the model's conclusion. Measure queue age, overturn rate by slice, inter-reviewer consistency, sampled reviewer accuracy, and repeated rubber-stamping. Hide the model recommendation during an initial independent assessment where appropriate, then reveal it for reconciliation. Overrides create append-only events and corrected [label evidence](./10-label-ground-truth-systems.md); they never mutate the original decision record.
 
+If a model sends 900 decisions per day for human review and the team clears 500, the backlog grows by 400 a day. Publish the temporary disposition while a case waits, the escalation deadline and the owner of the oldest cases. Check age by affected group. An aggregate throughput target can hide one group waiting indefinitely.
+
 ---
 
 ## Fairness as a Continuous, Gated Operational Concern

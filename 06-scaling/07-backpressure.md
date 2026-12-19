@@ -155,6 +155,8 @@ That gives the principle for sizing. A queue is sized from the wait that remains
 
 Both are enforced. A queue bounded only by count fails when items are oversized, since a thousand items of a megabyte each is a gigabyte. A queue bounded only by bytes can fail on per-item overhead such as metadata, timers, file descriptors, or scheduler state. Bounds on weighted cost protect expensive operations.
 
+A queue with 30,000 items and a limit of 60,000 has one minute left at a net growth of 500/s. That says nothing about whether a ten-second request will finish. Compare predicted wait with the remaining deadline at admission. For work that keeps its value, [Amazon describes separating old messages](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/) so recovery can proceed without making fresh work wait behind the entire backlog. Reserve a drain rate for the old queue or it may never recover.
+
 ---
 
 ## Backpressure Mechanisms
@@ -359,7 +361,7 @@ To meet a drain objective <code>T_drain</code> for backlog <code>B</code> with r
 
 The downstream must be able to tolerate that rate. If it cannot, the objective has to change, the backlog has to be shed, or drain capacity has to be isolated from live traffic.
 
-The quantity that matters is cost per **useful** completion. During overload, high CPU utilization spent completing work that has already expired is a sign of poor goodput and should not be mistaken for efficiency.
+Count on-time completions per unit cost. At the same spend, a policy that admits 1,000/s and finishes 40% before expiry delivers 400 useful results/s. Rejecting 300/s early and finishing 90% of the remaining 700 yields 630/s. Report both against original demand so rejected requests cannot disappear from the denominator.
 
 ---
 

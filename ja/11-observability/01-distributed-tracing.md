@@ -525,6 +525,8 @@ Grafana Tempo — TraceQL クエリ:
   {resource.service.name="order-service"} && {resource.service.name="payment-service"}
 ```
 
+各80ミリ秒の呼び出しを10本同時に開始すると、スパンの合計は800ミリ秒でも、全件を待つ親の待ち時間は80ミリ秒で済む。一本だけ速くしても残り9本を待つ。子の開始時刻と親が再開できた時刻を確認してから改善箇所を選ぶ。
+
 ---
 
 ## トレードオフ

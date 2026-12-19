@@ -325,6 +325,8 @@ Choose one of:
 
 Do not return HTTP success with silently missing security-sensitive or monetary fields. Do not map every child error to one generic gateway error; preserve stable problem types while redacting internal topology.
 
+If six independent dependencies must all succeed and each succeeds 99.9% of the time, the page succeeds about 99.40% of the time (0.999⁶). Let a failed recommendations panel disappear if the page still serves its purpose. A missing authorization decision must block protected data. Recalculate with observed joint failures when services share infrastructure.
+
 ### Consistency boundary
 
 Parallel reads can observe different upstream revisions. If the response requires one coherent snapshot, use a domain-owned read model, version token propagated across services, or a purpose-built aggregation service backed by consistent data. The edge cannot manufacture transactional consistency from unrelated APIs.

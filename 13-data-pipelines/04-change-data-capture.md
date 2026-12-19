@@ -180,9 +180,9 @@ Two families of correct protocol are common.
 
 ### Consistent snapshot with a coordinated log boundary
 
-1. Establish a database-consistent snapshot and the exact log position corresponding to that snapshot according to the source’s replication protocol.
+A snapshot supplies the rows missing from a truncated log. The handoff must account for every commit during the scan, including updates to rows already copied.
 
-The bootstrap problem arises because a new consumer needs two things that come from different places: the current contents of the tables, which the log no longer holds because it has been truncated, and every change from now on, which only the log provides. If the snapshot is taken and the log is then followed from its current end, changes made while the snapshot was being read fall into the gap between them and are lost. If the log is followed from a point before the snapshot began, some changes are applied twice. The procedure below ties the two together at an exact log position, so that the snapshot contains everything up to that position and the stream supplies everything after it.
+1. Establish a database-consistent snapshot and the exact log position corresponding to that snapshot according to the source’s replication protocol.
 2. Retain log history from that position.
 3. Scan rows from the consistent snapshot, recording chunk progress.
 4. Start or continue decoding from the coordinated position.
@@ -320,30 +320,13 @@ Operate outbox retention and publication lag. Deleting outbox rows too soon can 
 
 ## Capacity and Cost Model
 
-Let:
+Size the source log and the sink queue separately. A connector can keep advancing its source position while a durable broker absorbs a sink outage. In that case the backlog consumes broker retention. If the connector itself stalls, the source must keep the history.
 
-- <code>w</code>: peak source log generation bytes/s, including transactions not captured if they share the retained log.
-- <code>r</code>: captured change records/s.
-- <code>s</code>: average encoded broker bytes/change after envelope overhead.
-- <code>a</code>: downstream amplification from one source change to broker, index, and table bytes.
-- <code>p_apply</code>: sustainable sink apply records/s with retries and commits enabled.
-- <code>T_outage</code>: longest planned connector/sink outage.
-- <code>D_snapshot</code>: bytes scanned for bootstrap.
-- <code>b_snapshot</code>: source-safe snapshot scan rate.
+Suppose the database generates 40 MB/s of log traffic, of which the captured tables account for 5 MB/s. A 30-minute connector outage pins about 72 GB of log even though only 9 GB concerns those tables. With 96 GB of usable headroom, the remaining 24 GB buys ten minutes at that rate if the retained position does not move. For PostgreSQL, inspect [slot state and remaining WAL headroom](https://www.postgresql.org/docs/current/view-pg-replication-slots.html) alongside actual free disk. A lag limit can protect the source at the price of losing replay history.
 
-Source retained-log headroom is approximately:
+Now let 12,000 changes/s arrive at a sink that sustains 15,000/s **including** retries and commits. Thirty minutes offline leaves 21.6 million changes. At 3,000 spare writes/s, recovery takes two hours. Check the oldest unread record against expiry throughout catch-up. A single slow partition can invalidate the aggregate estimate.
 
-> retained bytes ≥ w × (outage + detection + repair + catch-up margin)
-
-Use the source’s total log generation, not only captured table volume. For PostgreSQL slots, monitor retained WAL against disk and configured limits; for binlogs, verify expiration exceeds recovery.
-
-Stable catch-up requires <code>p_apply > r</code>. If backlog is <code>L</code> changes:
-
-> catch-up time = L / (p_apply − r)
-
-A lower bound on bootstrap scan time is <code>D_snapshot / b_snapshot</code>, but increasing scan rate competes with production cache, storage, vacuum, and replicas. Choose the rate from a primary-load budget, then ensure log retention covers the resulting snapshot plus tail catch-up.
-
-Cost includes source storage and I/O, connector compute, broker replication/retention, schema storage, sink write amplification, snapshots, reconciliation scans, and repair capacity.
+During bootstrap, rate-limit the scan against source latency. If 1.8 TB at 100 MB/s takes five hours, a connector that pins the starting position for the whole scan would retain roughly 720 GB at 40 MB/s. With only 96 GB available, stream the tail to durable storage while scanning or change the bootstrap plan. Budget for copying and retaining that tail.
 
 ---
 

@@ -149,7 +149,7 @@ The parent must validate the epoch and either forward through a protocol that pr
 3. Storage dashboards show equal bytes, but its partition saturates CPU and queueing delay grows.
 4. Adding nodes moves cold partitions and leaves the indivisible key hot.
 
-The remedy is an application-level operation split, caching/replication for reads, or a deliberate striped representation, not another hash function.
+[Discord](https://discord.com/blog/how-discord-stores-trillions-of-messages) routes reads for the same channel to the same data service so that simultaneous requests for one row can share a database read. Measure requests per hot key and database reads per key separately. If every request writes a different value, coalescing reads cannot remove the bottleneck. Split independent writes across subkeys only if the read path can merge their results correctly.
 
 ### Correlated replica placement
 

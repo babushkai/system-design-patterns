@@ -528,41 +528,24 @@ kafka-configs.sh --bootstrap-server localhost:9092 \
 
 ## ZooKeeper連携
 
-### メタデータ管理
+### 旧構成とKRaftで確認先を分ける
+
+ZooKeeperを使っていた構成では、ブローカーの登録、パーティションのリーダーと同期中のレプリカ、コントローラーを別々に確認できます。
 
 ```shell
-# ── ZooKeeperベースのメタデータ（KRaft以前、Kafka < 3.3）───────────
-
-# 登録済みブローカーの一覧
 zookeeper-shell.sh localhost:2181 ls /brokers/ids
-
-# ブローカー詳細の取得
-zookeeper-shell.sh localhost:2181 get /brokers/ids/0
-
-# パーティション状態の取得（Leader、ISR）
-zookeeper-shell.sh localhost:2181 \
-  get /brokers/topics/clicks/partitions/0/state
-
-# 現在のコントローラーの取得
+zookeeper-shell.sh localhost:2181 get /brokers/topics/clicks/partitions/0/state
 zookeeper-shell.sh localhost:2181 get /controller
-
-# ── KRaftモード（Kafka 3.3+、ZooKeeper不要）────────────────────
-
-# クラスターIDの生成
-kafka-storage.sh random-uuid
-
-# KRaft用のストレージディレクトリをフォーマット
-kafka-storage.sh format \
-  --config server.properties \
-  --cluster-id <generated-uuid>
-
-# クラスターメタデータの確認（KRaft）
-kafka-metadata.sh --snapshot /var/kafka-logs/__cluster_metadata-0/00000000000000000000.log \
-  --cluster-id <cluster-id>
-
-# KRaftモードでのブローカー一覧
-kafka-broker-api-versions.sh --bootstrap-server localhost:9092
 ```
+
+[Kafka 3.9のKRaft構成](https://kafka.apache.org/39/operations/kraft/)では、まずメタデータのクォーラムを調べ、次に対象トピックの状態と比較します。稼働中のクラスタを調べるためにストレージを初期化する必要はありません。
+
+```shell
+kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status
+kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic clicks
+```
+
+一つ目のリーダーはメタデータの合意を進めるコントローラーです。二つ目のリーダーは各パーティションの書き込みを受け付けるブローカーです。前者が正常でも、後者のISRが縮小して書き込めない場合があります。
 
 ## パフォーマンス最適化
 
@@ -765,6 +748,8 @@ public class TransactionalProducerExample {
 
 ## 影響とレガシー
 
+現在のKafkaではメタデータの合意、区画ごとのデータ複製、消費者グループの割当が独立して進む。消費者を交代させる試験と区画リーダーを交代させる試験で、担当、リーダー世代、最初の取得位置を記録する。同じ遅延グラフでも対処先が違う。
+
 ### 業界への影響
 
 1. **ログ中心アーキテクチャ**: 追記専用ログを主流にしました
@@ -799,6 +784,12 @@ public class TransactionalProducerExample {
 │                                                               │
 └──────────────────────────────────────────────────────────────┘
 ```
+
+### 記録は残ったのに処理が消える
+
+現在のKafkaで89番の書き込みが成功した直後にブローカーが停止し、新しい消費者は90番から読み始めた。倉庫には89番の注文がない。まず応答設定、書込時の同期レプリカ、交代後のログで89番の存在を確認する。次に担当世代と保存済みの再開位置を追う。90番からの再開は倉庫への反映を証明しない。
+
+89番の処理を止め、取得位置を保存して担当を交代させる。次に最初の未完了位置までしか進めず同じ試験を行う。後者では89番を再取得できるが、完了済みの後続も届きうる。倉庫側の更新とイベントID別の処理記録を同時に確定する。Kafka内の出力と位置を結び付ける取引だけでは外部の倉庫を守れない。
 
 ## 重要なポイント
 

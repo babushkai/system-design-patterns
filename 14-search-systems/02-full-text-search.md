@@ -244,6 +244,20 @@ Do not put raw high-cardinality query text in metric labels. Use bounded query-s
 
 Relevance tests answer whether results are useful; execution tests answer whether the engine produced the intended candidate set within its resource contract. Both are required and should not be conflated.
 
+## Post Search During Deletion
+
+A post is published at revision 7, edited at 8 and deleted at 9. Two index workers deliver the changes in the order 7, 9, 8. If deletion removes the only revision marker, the delayed edit can recreate the post.
+
+Partition changes by post ID and retain a deletion marker through the supported replay horizon. Apply each change only if its revision is newer. A rebuild from an older snapshot must incorporate subsequent deletions before it serves traffic. At query time check current visibility before generating snippets, counts or suggestions. A lagging index can hide a new post. A stale access decision can expose private text.
+
+| Symptom | First discriminating test |
+|---|---|
+| A unique token never appears | Compare source position with indexed and searchable positions. An acknowledged write may still await refresh. |
+| Direct ID lookup works but the token has no postings | Compare tokens produced by index and query analyzers for the same input. |
+| The posting exists but the result is absent | Trace the ID through visibility filtering, shard candidate limits and final ranking. |
+
+Replay 7, 9, 8 during a rolling rebuild. Query both generations, including cached previews, as a former follower. Measure publication delay and deletion exposure separately. A median freshness metric can hide a single leaked result.
+
 ## Decision Framework
 
 Before adding a query feature, answer:

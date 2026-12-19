@@ -631,7 +631,7 @@ Use per-tenant fair scheduling and route cost classes. Large exports should beco
 
 ### Avoid count and polling traps
 
-An exact total count can cost more than one page and contend with writes. Polling every operation at a fixed short interval creates load proportional to waiting time, not useful progress. Use estimates/omission, conditional requests, adaptive retry hints, jitter, or event notification with polling recovery.
+At 200 new operations/s with a mean lifetime of 60 seconds, about 12,000 operations are active. Polling each every two seconds adds roughly 6,000 requests/s. If the worker slows by half and duration doubles, the polling load doubles too. A conditional response saves bytes but still reaches the status endpoint. Return a retry hint, stagger polls and reserve capacity for terminal reads. Make expensive exact page counts optional.
 
 ## Failure Modes and Traces
 

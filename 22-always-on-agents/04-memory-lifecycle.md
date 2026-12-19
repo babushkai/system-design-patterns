@@ -155,7 +155,7 @@ Writes carry the version they were based on, and a conflicting write is rejected
 
 ## Evaluating Memory
 
-A memory system is judged by what the agent does with it, so component metrics are necessary and insufficient.
+Replay 100 matched tasks with and without memory. If memory fixes 12 failures but breaks eight prior successes, the net gain of four hides eight regressions. Inspect each for stale facts, wrong scope and unsafe actions before enabling retrieval.
 
 | Measure | Question |
 |---|---|

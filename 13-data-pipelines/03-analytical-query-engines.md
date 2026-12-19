@@ -75,7 +75,7 @@ Min/max skipping only works when the data is **clustered** on the filtered colum
 
 ## Execution: Vectors, Compiled Pipelines, and Operators
 
-The classical Volcano model pulls one row at a time through a tree of operators via a virtual `next()` call. On analytical workloads the per-row call overhead and branch mispredictions cost more than the actual arithmetic.
+In the Volcano model, each operator pulls a row through a `next()` call. For simple arithmetic, dispatch and branch costs can exceed the work per row. An expensive expression or storage stall changes that balance.
 
 Two designs remove that overhead:
 
@@ -166,6 +166,20 @@ Two hundred dashboards refresh at 09:00, each issuing ten queries. Without queue
 Track bytes scanned versus bytes in the table per query (pruning effectiveness), estimated versus actual rows at each plan node (estimation error), shuffle bytes and per-partition skew, spill volume, queue wait versus execution time, planning time, and cache hit rate by snapshot version.
 
 Verify correctness by differential testing against a reference engine on generated queries and data, including `NULL` handling, empty inputs, and overflow. Verify robustness with a query at every configured limit, a worker killed mid-shuffle, a table with adversarial skew, and a statistics refresh withheld after a large load.
+
+## When a Faster Operator Slows the Query
+
+A query spends 200 ms of its 1,000 ms in a filter. A native implementation runs that filter four times faster. The other 800 ms are unchanged. The entire budget for crossing between execution formats is therefore 150 ms.
+
+| Physical plan | Filter | Conversion | Total |
+|---|---:|---:|---:|
+| Original | 200 ms | 0 ms | 1,000 ms |
+| Native filter between two row operators | 50 ms | 180 ms | 1,030 ms |
+| Native filter inside a compatible batch pipeline | 50 ms | 30 ms | 880 ms |
+
+These are illustrative serial timings. For a parallel plan, measure elapsed time along the critical path. A conversion that overlaps a scan costs less than its CPU profile suggests. A conversion that holds both representations live can force a spill elsewhere.
+
+Pin the input snapshot, memory limit and cache state. Compare output multisets including duplicates, nulls and decimal boundaries. Introduce one unsupported expression. A [Comet physical plan](https://datafusion.apache.org/comet/user-guide/latest/understanding-comet-plans.html) lets you check which Spark operators were replaced and where fallback occurred. Record conversion boundaries and peak live bytes. Keep the accelerated path where savings survive those costs.
 
 ## Decision Framework
 

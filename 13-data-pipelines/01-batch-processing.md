@@ -208,6 +208,8 @@ Choose a remedy that preserves semantics:
 
 Increasing the partition count cannot split a single indivisible key in a hash partitioner. It may create more scheduler overhead and files without reducing the hot task.
 
+Suppose one key owns 40% of the large input to an inner join. A thousand reducers still send that key to one task. Split those large-side rows evenly among 20 suffixes and copy only the matching small-side rows to all 20. Each task now handles roughly 2% of the original large input for that key. Compare output multiplicities and shuffle bytes. In an outer join, a replicated unmatched row can otherwise appear 20 times.
+
 ---
 
 ## Memory, Spill, and Local-Disk Failure
@@ -251,9 +253,9 @@ Speculation is safe only when attempts are isolated:
 
 ### Concrete failure trace: the losing attempt publishes
 
-1. Task attempt A writes <code>part-17</code> slowly to the final directory.
+Speculative execution races two attempts to finish one partition. Finishing first and acquiring the right to publish are separate events.
 
-The background to this trace is speculative execution. When one task runs much slower than its peers, the engine may start a second copy of it elsewhere and take whichever finishes first. That is a sound defense against a slow machine, and it means that two attempts of the same task are writing at the same time. If both write directly to the final output location, the slower one may overwrite or add to the result of the faster, and the output depends on timing. Correct engines have each attempt write to a private location and let a coordinator promote exactly one attempt's output when the stage commits.
+1. Task attempt A writes <code>part-17</code> slowly to the final directory.
 2. The scheduler launches speculative attempt B.
 3. B finishes first and writes another object named <code>part-17</code>.
 4. The job succeeds and readers start scanning.

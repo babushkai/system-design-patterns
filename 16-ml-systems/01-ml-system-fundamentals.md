@@ -364,7 +364,7 @@ Next bound error consequences. Estimate `E[C(a,Y)]` under plausible false-positi
 
 Finally compare adaptation time with harm time. Let `T_truth` be label delay, `T_detect` proxy-detection delay, and `T_mitigate` rollback or containment time. If plausible harm becomes unacceptable before `T_detect + T_mitigate`, the system needs a smaller actuation limit or a faster independent guardrail; monitoring alone cannot make it safe. Assign owners for the data, model, policy, labels, serving path, and retirement before launch. A team that can train but cannot staff these boundaries has not funded the system it proposes.
 
-The strongest architectures are usually *hybrids*: deterministic rules define the hard safety boundaries and the non-negotiable policy, and ML ranks or scores *inside* those boundaries where its statistical strengths pay off and its failures are bounded. The anti-pattern to avoid is using ML to paper over an undefined product policy: when the action, the fallback, and the acceptable failure mode have not been decided, no model can decide them for you.
+Suppose reviewers can handle 200 of 10,000 cases per day. Apply mandatory exclusions first. Compare a model with a simple rule on confirmed findings in the top 200, holding reviewer time fixed. Sample lower-ranked cases independently to estimate misses. Otherwise the system sees labels only where it already looks. Keep the rule as a fallback if features go stale.
 
 ---
 

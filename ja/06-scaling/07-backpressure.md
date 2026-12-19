@@ -525,6 +525,8 @@ Always exactly prefetch_count in-flight
 """
 ```
 
+上限6万件、現在3万件のキューが毎秒500件ずつ増えると、満杯まで60秒ある。それでも期限が10秒の要求は、待ち時間だけで間に合わないことがある。受付時に待ち時間の見積もりを残り時間と比べる。遅れても価値がある処理は[Amazonの事例](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/)のように別のキューに移せば、新着を先に処理できる。古いキューを処理する能力も確保しないと滞留が残り続ける。
+
 ---
 
 ## HTTPバックプレッシャー
@@ -840,6 +842,8 @@ async def main():
 ---
 
 ## バックプレッシャーメトリクス
+
+毎秒千件すべて受けて期限内40%なら有効な完了は毎秒400件。同じ費用で300件を早く断り残り700件の90%が間に合えば630件になる。拒否した分も元の需要に含めて比べる。
 
 ```python
 from dataclasses import dataclass

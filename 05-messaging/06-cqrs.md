@@ -184,18 +184,17 @@ When a projection changes ownership, transfer source contract, checkpoint histor
 
 ## Product Knob Map
 
-Read-model products ship defaults chosen for indexing throughput, and those defaults decide what a query is allowed to return. The knobs below are the ones that determine freshness, version safety, generation visibility, and whether a rebuild can be paused without an outage. Confirm each on your cluster: several differ between managed and self-hosted builds.
+A client creates version 31 and immediately searches. First locate 31 in the source, then the projection store, then the searchable view. Each boundary has a different remedy.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| Apache Kafka Streams projection | `commit.interval.ms`, `cache.max.bytes.mb` | progress is durable and each record contributes exactly once to an aggregate | commit interval trades write load against observable staleness, so "the projection is broken" is often the commit period. Caching suppresses intermediate updates per key, which silently changes aggregate results unless caching is disabled for those operators; correctness depends on a memory setting. |
-| Elasticsearch or OpenSearch read model | `refresh_interval`, `if_seq_no` with `if_primary_term` | a visible document reflects a known source version, and a stale writer cannot overwrite it | visibility lags the refresh interval, so an immediately following query legitimately misses the row; without conditional writes the index is last-write-wins, which lets a delayed update resurrect a deleted document. Setting `refresh_interval=-1` for a bulk load and forgetting it produces a permanently stale model with green health. |
-| AWS Lambda event source mapping (DynamoDB Streams, Kinesis, SQS) | `MaximumRetryAttempts`, `MaximumRecordAgeInSeconds`, `DestinationConfig` | a failing record is retried under a bound and then retained somewhere queryable | retries are unbounded and there is no failure destination by default, so one poison record either holds its shard forever or, once an age limit is added later, is discarded with no copy kept. Both outcomes look like transient consumer instability in metrics. |
-| PostgreSQL materialized view as a read model | `REFRESH MATERIALIZED VIEW CONCURRENTLY` plus a unique index over the full output | readers never see a partially refreshed model and queries are not blocked by maintenance | concurrency requires a unique index covering the output rows; without one the statement fails, and the usual fallback to a non-concurrent refresh takes an exclusive lock that stalls every query on it. Materialized views are also not incremental: each refresh re-reads the base relation. |
-| Multi-region read replica with last-writer-wins merging (for example DynamoDB global tables) | conflict resolution timestamp granularity | replicas converge to one value for a key | resolution uses coarse item timestamps, so two writes inside the same unit resolve by an implementation-defined tie-break. A projection that emits several updates per business event needs monotonic versioned writes or one writer region per key, not convergence-by-clock. |
-| Redis or Memcached in front of a read model | `maxmemory-policy`, TTLs | a served answer is either correct or explicitly absent | all-keys eviction removes projection entries under memory pressure and the client sees a miss rather than degradation, so treating an evictable store as authoritative turns capacity pressure into phantom deletions. Keep it a cache with a defined source fallback. |
-| Search index generation publication | alias swap in one atomic actions request | query traffic moves to a complete, validated generation only | pointing queries directly at a physical index exposes a half-built generation; an alias plus an atomic actions request is what makes cutover and rollback single-step operations rather than a data migration. |
-| PostgreSQL read replicas for read-your-writes | `hot_standby_feedback`, `max_standby_streaming_delay`, LSN-based session staleness | a client reads its own write without waiting arbitrarily | replica backlog is measured in WAL bytes, not seconds, and feedback trades replication lag against query cancellations on the replica. Session-staleness checks also assume you reuse the same connection, which transaction-mode pooling breaks silently: the check passes against a different backend than the query. |
+| Observation | Control to inspect | Next action |
+|---|---|---|
+| Records are being fetched but changes arrive in bursts | Kafka Streams commit interval, record cache, processing guarantee and downstream flush | Compare input, emitted change and durable checkpoint positions. A shorter interval may cost more writes without fixing a blocked sink. |
+| The document exists but search misses it | Search refresh interval, routing and alias target | Verify search visibility with the real query. Elasticsearch sequence number and primary term guard an index write. Persist the source version separately to reject stale input. |
+| A replica returns the older version | Replica replay position, snapshot and source history | Wait for the required position before taking the snapshot or use the authority. Feedback and standby query delays do not enforce read-your-writes. |
+| A view refresh blocks readers | PostgreSQL refresh mode, population and unique index | [Concurrent refresh](https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html) requires a populated view and a qualifying unique index over ordinary columns covering all rows. It can still expose the previous generation during refresh. |
+| One bad record stalls a stream mapping | AWS Lambda source-specific retry and age limits, partial failures and destination | Compare the first failed position with the oldest retained input. Verify the failure record contains enough information to recover before skipping. |
+| A cached answer regresses | Projection version, eviction, TTL and regional conflict policy | Evict the value and replay an older fill. If a separate version floor is required, verify that it survives eviction. |
+| Old and new generations are mixed | [Alias actions](https://www.elastic.co/docs/manage-data/data-store/aliases), write target and generation checkpoint | Catch the new index up, require the expected old alias on removal and inspect each action result. Read the alias back before discarding the old index. |
 
 ```bash
 # read-only: what will a query actually see right now?
@@ -204,7 +203,7 @@ curl -s "$ES_URL/search-orders-*/_settings?pretty" \
   | grep -E 'refresh_interval|number_of_replicas'
 aws lambda list-event-source-mappings --query \
   'EventSourceMappings[].{fn:FunctionName,retries:MaximumRetryAttempts,age:MaximumRecordAgeInSeconds,onFailure:DestinationConfig.OnFailure.Destination,state:State}'
-psql "$READ_DB" -c "SELECT matname, populated FROM pg_matviews"
+psql "$READ_DB" -c "SELECT schemaname, matviewname, ispopulated FROM pg_matviews"
 psql "$PRIMARY_DB" -c "SELECT client_addr, state, replay_lag,
                              pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)) AS backlog
                       FROM pg_stat_replication"

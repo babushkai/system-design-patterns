@@ -92,6 +92,8 @@ The last row is the honest one. A tool that sends an email through an API with n
 
 This protocol also shows why the choice between *journal-and-replay* and *checkpoint-and-re-execute* runtimes matters. A journaling engine such as Temporal, Restate, or DBOS records each step's result, and recovery replays the code while substituting recorded results, so a turn that made twelve tool calls and crashed on the thirteenth re-executes one. A checkpointing framework saves state at node boundaries, and if a node contains the whole turn, recovery re-executes all twelve. Either can be correct. With checkpointing, correctness depends on every tool in the node being idempotent, and the granularity of the checkpoint is the granularity of the duplicate.
 
+Suppose the log contains an intent to issue a refund, but the worker dies after the provider accepts it. The next worker must reuse the original operation identity. With an API like [Stripe’s](https://stripe.com/blog/idempotency), persist the idempotency key and request parameters before dispatch. Retry within the provider’s retention window using that same pair. Outside the window, reconcile the provider’s records before acting. A fresh key can turn recovery into a second refund.
+
 ## Recording the Model
 
 Durable execution engines require workflow code to be deterministic so that replay reaches the same state. A model call is the opposite of deterministic: the same prompt yields different output, and the provider's model behind a floating alias may change between the original call and the replay.
@@ -144,7 +146,7 @@ A request-scoped agent is upgraded by deploying the new version; the next task u
 
 ## Forking and Replay
 
-Because the log is the agent, an agent can be forked: copy the log up to a sequence number, attach a new identity with no live credentials, and run it forward. Forks are how we investigate an incident without touching the live agent, test a prompt change against a real history, and answer the question "what would it have done if this email had not arrived."
+Fork just before event 842, where an email changed the plan. First replay the recorded suffix with the original tool results and verify the same pending actions. Then omit the email and regenerate dependent decisions in a separate branch. Reusing the original decisions would silently put the email’s effect back into the experiment.
 
 A fork must be isolated from the world. Its tool gateway is a recording stub or a simulated environment, its timers do not fire into the production scheduler, and its outbox goes nowhere. The failure this guards against is a debugging session that sends the customer a second email.
 

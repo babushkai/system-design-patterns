@@ -108,7 +108,7 @@ Step correction (offset = 500ms ahead):
 
 ### `chronyc tracking`の読み方
 
-```shell
+```text
 $ chronyc tracking
 Reference ID    : A9FEA97B (169.254.169.123)    # NTP server IP
 Stratum         : 3                                # Our stratum level

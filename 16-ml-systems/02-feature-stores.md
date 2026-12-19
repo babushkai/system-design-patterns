@@ -127,7 +127,7 @@ The offline appender's write time is **not** the feature's availability time. It
 
 If consistency between the two stores is the central engineering challenge, *point-in-time correctness* is the central correctness property: the one whose violation silently destroys a model while every offline metric looks excellent. It is the same leakage concern that governs [training pipelines](./05-training-pipelines.md), surfaced here as a join problem.
 
-The rule is simple to state and easy to violate: a training row labeled at time *T* must see only feature values that were *knowable at T*. A training set is built by joining a table of labeled events (each with an entity and a timestamp) against the history of feature values. The naive implementation joins each entity to its *current* or *latest* feature value, and that join *leaks the future*. Consider a fraud label generated for a transaction at 10:05. The feature "account risk score" was recomputed at 10:40 after the fraud was discovered and the account flagged. A latest-value join hands the model the 10:40 value as if it were available at 10:05. The model learns to read the answer off a feature that, in production, will not yet contain it. Offline AUC soars; production performance collapses.
+A transaction is scored at 10:05. An investigation flags the account at 10:40 and confirms the fraud label the next day. The training target can use that label, but the features must reproduce what the scorer could read at **10:05**. Joining to the latest score or using the label timestamp as the cutoff leaks the investigation into the prediction.
 
 A correct point-in-time join is an *as-of* join: for each example whose decision happened at time *T*, take the newest feature version that both satisfies the feature's semantic cutoff and was servable by *T*. Getting this right depends on distinguishing four timestamps that are easy to conflate:
 
@@ -138,7 +138,7 @@ A correct point-in-time join is an *as-of* join: for each example whose decision
 
 Servable time enforces system knowledge: an event that happened at 10:00 but was not readable online until 10:10 cannot be used for a 10:05 decision. Event-time boundaries enforce feature semantics: a "trailing 10 minutes before the transaction" feature must also exclude events at or after the decision even if a backfill computed them earlier in wall-clock time. An honest join therefore needs bitemporal history: valid time describing the world and system time describing what each materialized generation was able to expose. Corrections append a new generation; they do not overwrite the as-served past. That permits two legitimate queries: *as served*, for reproducing a decision, and *as corrected*, for training a future model after a data repair.
 
-Mechanically, point-in-time retrieval is a nearest-preceding-version query:
+Here the online store prefers the greatest window end, then the greatest generation for that window. Replay a late correction with an earlier window end and a later publication time. It must not replace the newer window. For a missing history, the left join preserves the example with a null feature so the training path can apply the serving fallback.
 
 ```sql
 -- For each training example, find the latest feature value available at decision time.

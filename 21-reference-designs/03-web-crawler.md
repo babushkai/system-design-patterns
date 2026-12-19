@@ -159,6 +159,16 @@ concurrent hosts  = 386 / (1 request per 2 s)       = at least 772 active at all
 
 Bandwidth and CPU are modest. The binding quantities are the number of distinct hosts that can be crawled in parallel, the size of the seen-set, and storage. A crawl that is behind schedule usually needs a wider spread of hosts, not more machines.
 
+### When a single host sets the crawl deadline
+
+Fetching one billion pages successfully in 30 days requires 385.8 successes/s. With one start every two seconds per host and 80% of attempts yielding useful pages, the lower bound rises from 772 continuously eligible hosts to 965. A frontier with ten billion URLs can still be starved if most are behind a handful of timers.
+
+One host contributes two million mandatory URLs. Even with perfect success, its budget is 1,296,000 starts in 30 days. No worker count closes the gap. Prioritize changed pages, negotiate a feed or revise the coverage promise. Track overdue pages by host and priority alongside global throughput.
+
+Store the host, ownership epoch and next eligible time together. Route starts through a dispatch gate that validates the epoch and advances the durable deadline before sending. Serialize actual starts per host and bound the delay between reservation and send. A worker that slept past its dispatch slot must obtain another. Include that delay bound in the spacing margin.
+
+Pause the old owner after reservation, promote a replacement, then resume both. Check observed request spacing at a test origin. A lost slot costs throughput. Two valid owners cost the origin its agreed protection.
+
 ## Failure Traces
 
 ### Robots errors read as permission

@@ -203,7 +203,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### フィールドブースティング
 
-```json
+```jsonc
 // Boost matches in title higher than body
 {
   "query": {
@@ -227,7 +227,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### マッチクエリ（分析あり）
 
-```json
+```jsonc
 // Query is analyzed the same way as indexed content
 {
   "query": {
@@ -246,7 +246,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### タームクエリ（分析なし）
 
-```json
+```jsonc
 // Exact match - no analysis
 {
   "query": {
@@ -264,7 +264,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ブーリアンクエリ
 
-```json
+```jsonc
 {
   "query": {
     "bool": {
@@ -295,7 +295,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### フレーズクエリ
 
-```json
+```jsonc
 // Terms must appear in order
 {
   "query": {
@@ -327,7 +327,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ファジークエリ
 
-```json
+```jsonc
 // Matches with edit distance (typo tolerance)
 {
   "query": {
@@ -366,7 +366,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### Edge N-gram によるプレフィックスマッチング
 
-```json
+```jsonc
 // Index configuration
 {
   "settings": {
@@ -411,7 +411,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### Completion サジェスター
 
-```json
+```jsonc
 // Index with completion field
 {
   "mappings": {
@@ -422,7 +422,9 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
     }
   }
 }
+```
 
+```jsonc
 // Index document
 {
   "title": "Elasticsearch Tutorial",
@@ -431,7 +433,9 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
     "weight": 10
   }
 }
+```
 
+```jsonc
 // Query
 {
   "suggest": {
@@ -450,7 +454,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### Search-as-you-type
 
-```json
+```jsonc
 // Multi-field for different match types
 {
   "mappings": {
@@ -492,7 +496,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ファセット用アグリゲーション
 
-```json
+```jsonc
 // Search with facets
 {
   "query": {
@@ -550,7 +554,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### ファセット独立性のための Post-Filter
 
-```json
+```jsonc
 // Problem: Filtering by brand hides other brands in facet
 // Solution: post_filter applies AFTER aggregations
 
@@ -590,7 +594,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ## ハイライト
 
-```json
+```jsonc
 {
   "query": {
     "match": { "content": "elasticsearch tutorial" }
@@ -633,7 +637,7 @@ BM25 は TF-IDF を改良し、用語の繰り返しに対する飽和（収穫�
 
 ### マッピング最適化
 
-```json
+```jsonc
 {
   "mappings": {
     "properties": {
@@ -820,6 +824,12 @@ Operations:
 **クエリ設計**: スコアリング不要な条件にはフィルターを使用し、結果サイズと返却フィールドを制限します。ディープページネーションには `search_after` を使用し、頻繁なクエリをキャッシュします。
 
 **運用**: クエリレイテンシーとインデクシングレートを監視し、スロークエリログを設定します。インデックスライフサイクル（ロールオーバー、削除）を計画し、本番に近いデータ量でテストします。
+
+## 投稿削除と検索の競合
+
+投稿7版、編集8版、削除9版が7、9、8の順で届く。削除で版情報まで消すと遅れた編集で復活する。投稿IDで分割し、再生可能期間は削除版を残して新しい版だけ適用する。再構築した索引は後続の削除を反映してから公開する。
+
+一意な語が出ない場合、原本、索引済み、検索可能の位置を比べる。IDで引けるなら登録時と検索時の解析結果を比べ、転置リストにあれば可視性、区画別候補数、最終順位の順に追う。断片や件数を返す前に最新の権限を確認する。再構築中に7、9、8を流し、旧フォロワーで両世代と予覧キャッシュを検査する。公開遅延と削除後の露出は分けて測る。
 
 ---
 

@@ -656,24 +656,15 @@ Tier 3: Synchronous replication to multiple standbys across AZs
 
 ### 適切な分離性なしでの更新喪失
 
-本番環境で最もよくあるトランザクションバグです。
+PostgreSQLのRead Committedで初期値10のカウンタを二つの取引が更新する。行ロックは書き込みを直列化するが、アプリが計算済みの値は変わらない。
 
-**パターン（読み取り後書き込み）：**
+| 順序 | 取引A | 取引B |
+|---|---|---|
+| 1 | 10を読み11を計算 | 10を読み11を計算 |
+| 2 | 11を書きロックを保持 | 11を書こうとして待機 |
+| 3 | 確定 | ロック取得後も計算済みの11を書いて確定 |
 
-```python
-# DANGEROUS: Python with psycopg2 (PostgreSQL 16)
-# Two concurrent requests both try to increment a counter
-
-# Request 1                          # Request 2
-cur.execute("SELECT count            cur.execute("SELECT count
-  FROM counters WHERE id=1")           FROM counters WHERE id=1")
-count = cur.fetchone()[0]  # 10      count = cur.fetchone()[0]  # 10
-count += 1                            count += 1
-cur.execute("UPDATE counters          cur.execute("UPDATE counters
-  SET count=%s WHERE id=1",             SET count=%s WHERE id=1",
-  (count,))                             (count,))
-# Final value: 11 (should be 12)
-```
+両方成功しても増加は1だけだ。更新時に取得した行の値に加算すれば12になる。
 
 **修正 — アトミックUPDATE：**
 
@@ -971,6 +962,10 @@ SHOW VARIABLES LIKE 'innodb_flush_log_at_trx_commit';  -- should be 1
 SHOW VARIABLES LIKE 'innodb_doublewrite';               -- should be ON
 SHOW VARIABLES LIKE 'sync_binlog';                      -- should be 1 for durability
 ```
+
+## VoltDBと取引の局所性
+
+分割内の処理が200マイクロ秒なら直列上限は毎秒5千件。1店舗に8千件なら他の分割を増やしても解決しない。入金を分ければ分散できるが、合計残高からの引出には調停か事前配分が要る。同じ総負荷で局所入金、分割間送金、人気店集中を比べる。分割別の待ちと同時引出時の残高を調べる。 [VoltDB execution model](https://docs.voltdb.com/v7docs/UsingVoltDB/IntroHowVoltDBWorks.php)
 
 ---
 

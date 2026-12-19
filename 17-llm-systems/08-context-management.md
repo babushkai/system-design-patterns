@@ -196,7 +196,7 @@ For each model call, record the context-manifest ID, token allocation by item ty
 
 Useful operational signals include input/output headroom, compaction rate and failure, tool-output truncation, memory injection and staleness, retrieval evidence density, cached-token share, cold-prefix TTFT, context-build latency, model truncation, and cost per successful task. Quality slices should correlate failures with context length, evidence position, compaction generation, and memory age.
 
-Canary probes place required facts and constraints at controlled positions, verify recall, and exercise cache identity across request variants. Production-derived probes matter more than generic “needle” strings because formatting, distractors, and task semantics change attention behavior.
+Put the current spending limit at the start, middle and end of an otherwise identical request. Include an older, higher limit in a retrieved document. Compare the attempted action with a cold cache and a warm one. A positional failure implicates assembly or recall. A warm-only failure warrants checking the cache key and invalidation trace.
 
 ---
 

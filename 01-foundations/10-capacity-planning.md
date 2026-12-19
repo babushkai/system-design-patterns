@@ -131,6 +131,8 @@ $$
 
 Using `B/μ` ignores continuing arrivals. If `λ >= μ`, no finite drain time exists; add useful capacity, reduce admitted work, or change service demand.
 
+In [Slack’s January 2021 outage](https://slack.engineering/slacks-outage-on-january-4th-2021/), packet loss on a transit gateway slowed backend calls until the web tier exhausted resources. The same mechanism can fill a pool at a constant request rate. At 4,000 requests/s, mean occupancy rises from 200 slots at 50 ms to 1,200 at 300 ms, assuming one slot per request. A pool of 600 cannot sustain that second workload. Look for waiting or rejected requests even if the arrival graph is flat.
+
 ### Utilization is nonlinear
 
 For one illustrative M/M/1 queue with mean service time $S$ and utilization $\rho=\lambda S$:

@@ -44,7 +44,7 @@ For infrastructure-class components (queues, stream stores, workflow engines, ve
 
 ## Lock-in as a Measurable Property
 
-Lock-in is not emotional discomfort about switching; it is exit cost, and exit cost decomposes into five independent parts that are easy to price separately:
+Can the team leave in seven days? Copying 12 TB at 50 MB/s takes at least 66.7 hours. With 40 MB/s of changes sharing that link, the backlog drains at 10 MB/s and the copy takes nearly 14 days. Test change capture and cutover under live writes. Price the exit in five parts.
 
 | Lock-in type | Mechanism | Cheapest mitigation |
 |---|---|---|

@@ -233,6 +233,11 @@ function focusSearch() {
               <span class="door-meta">{{ door.meta }} <b>→</b></span>
             </a>
           </div>
+          <p>
+            <a class="door-meta" :href="chapterHref('21-reference-designs/05-ticketing-inventory-reservation', props.locale) + (props.locale === 'ja' ? '#確保期限の後に届く決済通知' : '#when-payment-arrives-after-the-hold-expires')">
+              {{ props.locale === 'ja' ? '最後の一席で決済が遅れる場合を試す' : 'Simulate a late payment for the last seat' }} →
+            </a>
+          </p>
         </section>
 
         <section aria-labelledby="entrance-parts">

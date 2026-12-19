@@ -177,19 +177,18 @@ Dual-producing without a barrier creates two incomparable total orders. Migratio
 
 ## Product Knob Map
 
-Order is produced by client configuration more often than by broker configuration, which is why an ordering incident is usually a diff of effective producer settings rather than a server log review. The knobs below are the ones that decide whether a sequence exists at all, who may assign it, and what happens to a key's history when topology changes. Read them off the running clients and brokers before trusting this table or a design document.
+Trace one key through routing, append, delivery and completion. Attach the application sequence to each observation. The first point where the sequence changes tells you which control to inspect.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| Apache Kafka producer, keyed records | `partitioner.adaptive.partitioning.enable` | records for one key are appended in the order the application produced them | enabled. Batching across partitions raises throughput and can reorder same-key records when retries are in flight; disable it wherever per-key order is the contract, accepting the throughput cost explicitly. |
-| Apache Kafka producer | `enable.idempotence` with `acks` and `max.in.flight.requests.per.connection` | a retried batch cannot duplicate or reorder within a producer session | idempotence requires `acks=all`; an override to `acks=1` disables it without a startup error in some clients, so a latency tuning change silently removes the retry-ordering guarantee. Up to five in-flight requests stay ordered only while idempotent. |
-| Apache Kafka consumer | `isolation.level` | consumers apply committed transaction prefixes only | `read_committed`. Switching to `read_uncommitted` for latency exposes aborted and not-yet-committed records, which appears downstream as phantom state rather than as a config error. |
-| Apache Kafka topic and broker | `min.insync.replicas`, `unclean.leader.election.enable` | an accepted prefix is never truncated away by a leader change | `min.insync.replicas` defaults to 1, and unclean election is off in current releases but shipped on by default for years, so an inherited broker config can keep the lossy behavior: assert it per cluster rather than assuming. Enabling it for availability discards the tail that consumers already applied, so the sequence shrinks and every consumer must treat the gap as history loss. |
-| Amazon SQS FIFO queue | `MessageGroupId`, `FIFOThroughputLimit` | one group is processed by at most one consumer at a time in receive order | throughput limit defaults to per-queue, which serializes unrelated groups behind the busiest key; sequence numbers are monotonic but explicitly not gap-free, so contiguity checks produce false alarms. |
-| Google Cloud Pub/Sub subscription | `enableMessageOrdering`, exactly-once delivery | records sharing an ordering key are delivered in publish order to one attempt at a time | off by default, and it applies per storage partition rather than globally. A publisher that omits the ordering key on some messages gets unordered best-effort delivery for exactly those messages. Ordered delivery also raises the minimum acknowledge deadline. |
-| Amazon Kinesis stream after a split | shard parent/child graph, `SequenceNumberForOrdering` | a partition key's history is read oldest shard first | the service preserves order across a split only if the consumer traverses parent to child itself. Nothing stops a parallel reader from starting the child shard while the parent still has records for that key. |
-| RabbitMQ quorum queue / NATS JetStream consumer | single active consumer; `max_ack_pending` | one lane applies a scope without interleaved redelivery | single active consumer is off by default and does not create per-key order across publishers; an in-flight acknowledgement window above one means redelivered records can be applied after newer ones. |
-| PostgreSQL logical decoding / Debezium | one replication slot per publication | the change stream carries one source log sequence number order | a single slot is one ordered lane, so throughput is bounded by that lane and its restart position; snapshot-phase rows and streaming-phase changes need explicit sequencing or the initial load lands after the changes it precedes. |
+| Boundary | Setting or identity | Counterexample |
+|---|---|---|
+| Kafka routing | Serialized key, partition count, partitioner and explicit partition override | An expansion can move the same key. An adaptive choice for unkeyed traffic does not establish order for a business entity. Drain the old lane or enforce sequence at the destination. |
+| Kafka retries | [Producer idempotence](https://kafka.apache.org/41/configuration/producer-configs/), `acks`, retries and in-flight requests | With idempotence off, a later batch can succeed before a failed earlier batch retries. Independent producers also need a common authority for business order. |
+| Kafka visibility | [Consumer isolation](https://kafka.apache.org/41/configuration/consumer-configs/), `min.insync.replicas`, leader election policy | The Java consumer defaults to `read_uncommitted`. Use `read_committed` to hide aborted transactional writes. An open transaction can hold back later records. Durability is a separate broker decision. |
+| SQS FIFO | Message-level `MessageGroupId`, queue `FifoThroughputLimit` and `DeduplicationScope` | A receive batch can contain several events from the same group. Concurrent handlers can finish them out of order. Serialize within the group. |
+| Google Cloud Pub/Sub | Publisher ordering key, publish region and subscription `enableMessageOrdering` | A key scopes the delivery order. Test one slow key alongside an unrelated key and replay an earlier message. |
+| Kinesis | Partition key, parent and adjacent parent shard IDs, checkpoints | A custom consumer that starts a child before finishing the relevant parents can apply a later change first. Check both parents after a merge. |
+| RabbitMQ and JetStream | Single active consumer or a bounded unacknowledged window | One active recipient can still issue multiple downstream writes. Preserve order through completion, including redeliveries. |
+| PostgreSQL logical decoding | Slot position, transaction boundary and destination checkpoint | A slot follows a database log. Publications select data. Multiple publications can feed one subscription. Parallel apply needs a rule for advancing the contiguous completed prefix. |
 
 ```bash
 # read-only: prove which ordering contract the deployment is actually running
@@ -198,12 +197,11 @@ kafka-configs.sh --bootstrap-server "$BROKERS" --describe --all \
   | grep -E 'min.insync.replicas|cleanup.policy|unclean'
 rg -n 'enable\.idempotence|acks|partitioner\.adaptive|max\.in\.flight' config/producer.properties
 aws sqs get-queue-attributes --queue-url "$QUEUE_URL" \
-  --attribute-names FifoQueue ContentBasedDeduplication FIFOThroughputLimit \
-    MessageGroupId DeduplicationScope
+  --attribute-names FifoQueue ContentBasedDeduplication FifoThroughputLimit DeduplicationScope
 gcloud pubsub subscriptions describe orders-auditor \
-  --format 'value(enableMessageOrdering,exactlyOnceDeliveryConfig.enableExactlyOnceDelivery)'
+  --format 'value(enableMessageOrdering,enableExactlyOnceDelivery)'
 aws kinesis list-shards --stream-name orders \
-  --query 'Shards[].{id:ShardId,parent:ParentShardId,range:[SequenceNumberRange.StartingSequenceNumber,SequenceNumberRange.EndingSequenceNumber]}'
+  --query 'Shards[].{id:ShardId,parent:ParentShardId,other:AdjacentParentShardId,range:[SequenceNumberRange.StartingSequenceNumber,SequenceNumberRange.EndingSequenceNumber]}'
 psql -c "SELECT slot_name, restart_lsn, confirmed_flush_lsn,
                 pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS retained
          FROM pg_replication_slots"

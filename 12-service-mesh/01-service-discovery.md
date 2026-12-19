@@ -391,7 +391,7 @@ M_{\text{local-health}} +
 M_{\text{connection-pools}}.
 $$
 
-Large endpoint sets can create excessive connection pools, TLS handshakes, health checks, and load-balancer state even when the encoded snapshot is small. Limit active connections independently from discovered endpoints and avoid probing every endpoint from every client.
+A 2 MiB snapshot requested by 10,000 reconnecting clients produces about 19.5 GiB of responses before compression. Even at 1 GiB/s, transfer alone takes nearly 20 seconds. Reserve bandwidth for ongoing deltas and jitter resubscription. Limit active connections separately because a small endpoint list can still create many TLS handshakes and health checks.
 
 ## Failure Modes and Traces
 

@@ -607,6 +607,12 @@ For personal data:
 
 ---
 
+## 証明書透明性
+
+ログへの収録約束と収録証明は異なる。木の大きさが千から千二百に増え、新しい根に対する収録証明を得ても、旧版からの追記だけで出来たかは整合性証明が必要だ。署名済みの根を保存し独立の監視者と照合する。同じ大きさで根が違う場合と、正しく記録された意図しない発行を分ける。収録だけでは所有者の承認を証明できない。 [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html)
+
+---
+
 ## ベストプラクティスチェックリスト
 
 ```
@@ -642,8 +648,6 @@ At Rest:
 □ Envelope encryption for scalability
 □ Secure key storage separate from data
 ```
-
----
 
 ## 参考文献
 

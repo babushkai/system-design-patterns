@@ -332,6 +332,8 @@ Cross-DC uses gossip + WAN Raft (optional)
 
 ## パフォーマンスの考慮事項
 
+リーダーが4台に各30 MB/sで複製すると、送信上限150 MB/sのうち残りは30 MB/s。通常の複製を続けながら90 GBのスナップショットを追加で送るだけで最低50分かかる。30分での交代を求めるなら、ログ再生に入る前に帯域が足りない。復旧中のコミット遅延も測る。
+
 ### レイテンシ
 
 ```
@@ -798,6 +800,14 @@ Fixes:
   - Priority-based election: prefer nodes with better hardware
   - Check quorum: leader steps down if can't reach majority
 ```
+
+## Megastoreのエンティティグループ
+
+カレンダー単位で複製すれば同じ予定表の競合を判定できるが、40人の招待は最大40個の別グループに及ぶ。主催者側の合意だけでは全員の承諾にならない。招待なら送信予定と会議を保存し回答待ちにする。会議室の排他予約は部屋側の確定を待つ。主催者の記録直後に停止し、予約証明のない部屋が確定と表示されないか確認する。 [Google's Megastore paper](https://research.google/pubs/megastore-providing-scalable-highly-available-storage-for-interactive-services/)
+
+## Bitcoinと競合する履歴
+
+同じ出力を別々に使う二つの枝では、最初に見た取引が累積作業量による履歴選択の後に外れうる。高さだけでは枝を識別できない。ブロックIDと親を保存し、旧枝を逆順に外して新枝を順に適用する。分岐点からの再生と残高、取引の所属を照合し、観測と不可逆な処理を分ける。 [Bitcoin paper](https://bitcoin.org/bitcoin.pdf)
 
 ---
 

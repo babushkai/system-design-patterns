@@ -510,6 +510,8 @@ $$
 
 Do not compare only average memory. Compare tail latency, connection reuse, noisy-neighbor isolation, restart blast radius, and control-plane stream count.
 
+At 80 MiB per sidecar, 5,000 pods need about 391 GiB just for proxies. A rollout with 20% extra pods raises that to about 469 GiB. Compare a node-shared proxy under the same traffic and restart one instance. Record the workloads that lose connectivity together alongside the memory savings.
+
 ### Control-plane fan-out
 
 Naive update delivery work is:

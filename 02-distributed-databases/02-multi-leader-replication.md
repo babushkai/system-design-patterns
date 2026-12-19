@@ -132,42 +132,40 @@ A deploys a required new field and emits version 9. B’s applier understands on
 
 ## Product Knob Map
 
-Multi-leader systems fail on settings that each look like a local preference: which operations a stream carries, what identifies a row at the far end, whether a resume point survives a promotion, and which site is allowed to accept writes today. None of them are visible in an architecture diagram, and every one of them has been the root cause of a cross-region divergence review. Read the values from each writable site rather than from the deployment template, because topology changes are exactly when these drift.
+A two-site deployment can show zero replication lag and still diverge. For a test customer, insert in A, update in B, delete in A and compare both the rows and the replication origins. Repeat with a row that crosses a publication filter and with a disconnected subscriber.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| PostgreSQL publisher | publication `publish`, row filters, column lists | every site receives the operation set its resolver can handle | the documented default publishes all DML, and that default has changed across major versions, so assert the effective list per publication instead of remembering it. A row filter or column list has no effect on `TRUNCATE`: a publication that looks scoped to one tenant still emits table-wide truncation to a subscriber that was never designed to merge it. |
-| PostgreSQL publisher and subscriber | `REPLICA IDENTITY` | an update or delete resolves to a specific row at the far end | the identity is the primary key by default, and a published table whose identity is `NOTHING`, `DEFAULT` without a primary key, or a dropped `USING INDEX` cannot replicate updates or deletes: those operations error on the publisher while inserts keep flowing, so the site silently diverges on exactly the mutations that matter. A non-`FULL` publisher identity requires an identity of the same or fewer columns on the subscriber; `FULL` avoids the error and makes far-end row lookup scan-heavy. |
-| PostgreSQL subscriber | `origin` | a change cannot loop forever through a ring or mesh | default `any` replays changes regardless of where they were written, so an A-to-B-to-A pair forwards each other's rows in perpetuity; `none` accepts only changes with no recorded origin, which breaks the loop but also drops legitimate third-site changes that a mesh expects to arrive. Loop control is a per-subscription decision made once and then invisible. |
-| PostgreSQL subscriber | `slot_name`, `create_slot`, `failover`, `synchronized_standby_slots` | the resume point survives a rename, and survives a promotion | `create_slot` defaults true and the slot name defaults to the subscription name; setting `slot_name` to `NONE` leaves no reservation, so recreation restarts from a chosen position or skips changes. `failover` defaults false, so after the publisher is promoted its logical slots do not exist on the new primary and downstream cannot resume: durability across failover needs the slot synced to standbys and the matching physical slot listed for the logical sender to wait on. |
-| MySQL 8.4 every site | `gtid_mode`, `SOURCE_AUTO_POSITION=1` | a writer can be re-pointed after failover without anyone guessing file coordinates | auto-position needs GTIDs enabled at the source, and the documented migration steps every server through `OFF_PERMISSIVE` then `ON_PERMISSIVE` before `ON`. Assert `@@global.gtid_mode` per site: a fleet that half-completed that procedure produces transactions with and without identifiers, which is precisely the state in which re-pointing a writer loses or duplicates history. |
-| MySQL 8.4 writable sites | `auto_increment_increment`, `auto_increment_offset` | two writable sites never mint the same surrogate key | increment ships at 1, the single-writer assumption. Staggering offsets per site works until a site is added, a backup is promoted, or a restored master resets its counter, and the ceiling is 65535; it also prevents only key collisions, never the logical double-entry that two accepted commands represent. Generating identifiers above the storage layer removes a coupling that has no upside. |
-| MySQL 8.4 non-writable site | `super_read_only` | a site that must not accept writes cannot, including for privileged clients | default off. Setting it on also sets `read_only`, blocks clients holding `SUPER` (unlike plain `read_only`), and still exempts replication applier threads, which is the exact asymmetry a multi-leader topology wants: enforcement lives in the server rather than in routing that a scheduled job can bypass. |
-| MySQL 8.4 source | `rpl_semi_sync_source_wait_point`, `_timeout` | an acknowledged write is visible at a peer before the client is told | `AFTER_SYNC` is the wait point that removes the window where the source has committed and applied but no peer holds the row; with the plugin enabled, a timeout (default 10000 ms) of too few replying replicas switches the source to asynchronous and keeps serving commits, so cross-region durability degrades while latency recovers. `Rpl_semi_sync_source_no_tx` counts the transactions that lost it. |
-| MySQL 8.4 applier | `replica_parallel_workers`, `replica_preserve_commit_order` | cross-site apply is parallel without breaking the order a session token depends on | four workers by default, commit order preserved by default; throughput comes from parallelism while ordering holds, and the two shipped values reflect that. Disabling order preservation to drain a backlog destroys read-your-writes and monotonic reads for every region that trusts this site, and the failure surfaces as another region's bug report rather than an alert here. |
-| MySQL 8.4 source | `binlog_format`, `binlog_row_image` | a downstream consumer can reconstruct both the before and after image | row format and full row images are the defaults, and `binlog_format` is deprecated but still session-settable in 8.4, so one tool's session can change what the next year of history contains. `MINIMAL` shrinks cross-region egress by logging a primary-key equivalent before image and only changed columns, which breaks any consumer needing the before image; `NOBLOB` omits blob columns when unchanged. |
-| CouchDB replicator | `new_edits` on bulk writes, `_local/{id}` replication log | the target stores the revision decided elsewhere and can resume where it stopped | replication always sends `new_edits=false`, so the target records the supplied `_rev` instead of minting a new one; resume depends on that local document's session id and recorded sequences picking the latest common point. A pruned or restored database without its local log re-replicates from the beginning, which is correct behavior that looks like a stall. |
+| Failure to explain | Configuration to inspect | What would distinguish it |
+|---|---|---|
+| A delete never reaches B | PostgreSQL publication `publish`, row filters, column lists and the source table's `REPLICA IDENTITY` | Inspect which operations qualify and which old columns identify the row. Default identity needs a primary key for published updates and deletes. Full identity increases log volume and may make subscriber lookups expensive. |
+| A change returns to its source | PostgreSQL subscription `origin` and the initial copy plan | `origin = none` requests locally originated changes. It also excludes forwarded writes needed by a downstream site in a chain. A fresh copy cannot recover row origins from a table scan. Test both initial and steady-state paths. |
+| A promotion strands a subscriber | Publication, subscription, slot name, failover slot configuration and synchronization status | Verify the actual slot is ready on the promotion candidate. Keeping the same connection name does not preserve the position. |
+| IDs collide after a site is restored | MySQL `auto_increment_increment` and `auto_increment_offset` on every writer, including restored sessions | Disjoint sequences separate generated numbers only. Two sites can still reserve the same business name. |
+| A replica connects but a write is missing | MySQL GTID sets, auto-position, retained binlogs, row images, replica worker errors and transaction apply status | Compare the missing transaction ID against received **and** executed sets. Semi-sync receipt and parallel apply are separate observations. |
+| A retired writer still accepts commands | Routing, server `super_read_only` and the authority that can change it | Test with the application identity after the role change. Fence old sessions before rerouting. |
+| Concurrent document revisions exist | CouchDB replication checkpoints and revision trees | Replication uses `new_edits=false` to preserve incoming revisions. A checkpoint says how far copying got. Inspect losing leaves separately before deciding whether the application merged them. |
+
+Check version support for [PostgreSQL subscription origins](https://www.postgresql.org/docs/current/sql-createsubscription.html) and [slot failover](https://www.postgresql.org/docs/current/logical-replication-failover.html). See the [CouchDB replication protocol](https://docs.couchdb.org/en/stable/replication/protocol.html) for the distinction between copying and resolution.
 
 ```bash
 # PostgreSQL publisher: what each publication actually carries, and what can identify a row
 psql "$PUB_DSN" -X -c "SELECT pubname, puballtables, pubinsert, pubupdate, pubdelete,
                               pubtruncate, pubviaroot FROM pg_publication ORDER BY 1;"
-# replica identity per table: d default, p primary key, f full, n nothing
-psql "$PUB_DSN" -X -c "SELECT relname, relreplident FROM pg_class
-                       WHERE relkind = 'r' AND relreplident <> 'p' ORDER BY 1;"
+# relreplident: d default, i replica identity index, f full, n nothing
+psql "$PUB_DSN" -X -c "SELECT c.oid::regclass AS relation, c.relreplident,
+  EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary) AS has_pk
+  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE c.relkind IN ('r','p') AND n.nspname NOT IN ('pg_catalog','information_schema')
+  ORDER BY 1;"
 psql "$PUB_DSN" -X -c "SELECT slot_name, slot_type, active, restart_lsn FROM pg_replication_slots;"
 # subscriber: definition plus live state (columns move between versions, so select star)
-psql "$SUB_DSN" -X -c '\drn+'
+psql "$SUB_DSN" -X -c "SELECT subname, subenabled, subslotname, subpublications FROM pg_subscription;"
 psql "$SUB_DSN" -X -c 'SELECT * FROM pg_stat_subscription;'
 
 # MySQL 8.4, run on every writable site: identity, authority, ordering, and image shape
-mysql -NBe "SELECT @@global.gtid_mode, @@global.auto_increment_increment,
-                   @@global.auto_increment_offset, @@global.read_only,
-                   @@global.super_read_only, @@global.binlog_format,
-                   @@global.binlog_row_image, @@global.replica_parallel_workers,
-                   @@global.replica_preserve_commit_order,
-                   @@global.rpl_semi_sync_source_wait_point,
-                   @@global.rpl_semi_sync_source_timeout\G"
+mysql -NBe "SHOW GLOBAL VARIABLES WHERE Variable_name IN
+  ('gtid_mode','auto_increment_increment','auto_increment_offset','read_only',
+   'super_read_only','binlog_format','binlog_row_image','replica_parallel_workers',
+   'replica_preserve_commit_order','rpl_semi_sync_source_wait_point','rpl_semi_sync_source_timeout');"
 mysql -NBe "SHOW GLOBAL STATUS LIKE 'Rpl_semi_sync%';"
 mysql -e "SHOW REPLICA STATUS\G" | grep -Ei "Auto_Position|Source_Host|Running|Received|Executed|Last_Error"
 

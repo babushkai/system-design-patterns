@@ -243,6 +243,8 @@ $$
 
 This split tells us who needs to act. If resource-seconds per unit rose, the software or the workload mix changed, and the owning engineering team should look for a regression. If effective cost per resource-second rose, the code is doing the same work and the change lies in purchasing, region, or capacity mix: a commitment expired, or traffic shifted to a more expensive region. Without the split, both cases produce the same alarming chart and the same unproductive meeting.
 
+A machine costing 30% less per hour serves half as many successful requests at the latency target. At equal utilization the cost per success rises to 0.70 / 0.50 = 1.4 times the original. Compare completed work at the same service level before committing to a cheaper fleet.
+
 ### Cohorts and mix
 
 Global unit cost can change even when nothing about any individual customer changed. If large enterprise tenants cost more per request than small ones, then signing several enterprise tenants raises the global figure while every cohort's unit cost stays flat. This is Simpson's paradox in a cost report. We therefore report the weighted total together with bounded cohorts:

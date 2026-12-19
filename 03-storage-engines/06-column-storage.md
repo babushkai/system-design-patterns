@@ -101,7 +101,9 @@ This improves instruction-cache locality, amortizes dispatch, enables branch-lig
 
 Batch size is a cache and latency decision. Larger batches amortize calls but consume more working memory and delay the first result; smaller batches increase dispatch overhead. Choose from measured operator and cache behavior rather than a universal row count.
 
-Apache Arrow standardizes an in-memory columnar representation with contiguous buffers, validity bitmaps, offsets for variable-length values, and nested-array layouts. Parquet and ORC optimize persisted size and skipping; Arrow optimizes interoperable in-memory access. A reader often decodes a storage page into Arrow-like vectors, but engines may use their own vector format or execute directly on encoded pages. “Parquet becomes Arrow” is a common architecture, not a correctness requirement.
+[Apache Arrow](https://arrow.apache.org/docs/format/Columnar.html) specifies an in-memory layout. For an unsliced UTF-8 array containing `["ab", null, "", "c"]`, one valid representation uses the bytes `abc`, offsets `[0, 2, 2, 2, 3]` and validity bits `[1, 0, 1, 1]` in row order. Both middle spans have length zero. Only the validity bitmap distinguishes null from an empty string. A converter that drops it silently changes `COUNT(column)` from three to four.
+
+A reader may decode a Parquet page into these buffers, use an engine-specific vector or operate directly on dictionary codes. Measure bytes materialized at that boundary. Passing an existing buffer by reference does not eliminate decoding that happened earlier.
 
 ### Early versus late materialization
 
@@ -215,7 +217,7 @@ metadata_time ~= file_count * (open/range-request/footer/scheduling cost)
 
 Even when requests run concurrently, service limits and coordinator CPU cap useful fan-out. Track files and row groups scanned, bytes read before/after pruning, bytes decoded, rows selected, and CPU per stage.
 
-Clustering maintenance is a write cost. If ingest arrives out of order, row-group min/max ranges widen and pruning decays. Re-sorting rewrites data and needs temporary space. Model it as a recurring background workload with an SLO, not a one-time `ORDER BY` choice.
+Suppose re-sorting reads and rewrites 600 GiB nightly and saves 3 GiB per scan. At equal cost per byte it takes 400 scans per night to break even on I/O. Weight reads and writes by their actual prices and include sort CPU and temporary space. Replay late arrivals over several days to measure how fast min/max pruning deteriorates between sorts.
 
 ## Production Operation and Migration
 

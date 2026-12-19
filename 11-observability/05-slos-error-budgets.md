@@ -342,6 +342,8 @@ stateDiagram-v2
 
 Exact boundaries are service policy, not universal constants.
 
+For a 99.9% request SLO over 20 million eligible requests, the allowance is 20,000 bad requests. A release causing 4,000 failures spends 20% of that allowance. If 17,000 were already spent in the same window, the release takes the service 1,000 over budget. Recovery decisions depend on the starting balance.
+
 ### Possible policy actions
 
 - review/reduce risky release cadence;

@@ -453,6 +453,14 @@ Review the library and configuration against an approved cryptographic profile. 
 
 ---
 
+## Certificate Transparency
+
+[RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html) separates a log's promise to include a certificate from evidence of actual inclusion. A monitor has a signed tree head of size 1,000. It later receives a head of size 1,200 and an inclusion proof for a certificate. Which question is unanswered?
+
+Inclusion connects the certificate to the newer root. A consistency proof must also connect the older tree to that larger tree as a prefix. Preserve the signed heads, verify both proofs and compare observations with an independent monitor. Two correctly signed heads of the same size with different roots are conflicting evidence even if local inclusion checks succeed. Escalate that evidence separately from an unexpected but correctly logged issuance. Logging does not establish that the domain owner authorized a certificate.
+
+---
+
 ## Decision Framework
 
 Use server-side storage encryption as a baseline, then add application or client-side protection only for a stated attacker and product constraint.
@@ -469,8 +477,6 @@ Choose the key scope by answering:
 8. How will algorithm and envelope versions migrate without a flag day?
 
 Reject a design that says only “AES-256 at rest and TLS in transit.” It names primitives but leaves the attacker, integrity contract, key custody, plaintext boundary, nonce state, recovery path, and failure behavior undefined.
-
----
 
 ## References
 

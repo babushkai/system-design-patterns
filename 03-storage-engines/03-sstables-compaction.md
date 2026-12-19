@@ -209,7 +209,7 @@ After the initial flush, approximate background output demand is `F * (WA_file -
 
 Point-read I/O depends on candidate runs and filter false positives. For negative lookups with candidate filters of false-positive probability `p_i`, expected false-positive data-block reads are approximately `sum(p_i)` if filter and index metadata are cached. Cache misses, L0 overlap, and correlations add cost.
 
-Peak disk space must cover current live files, new compaction outputs before commit, old inputs retained by readers/checkpoints, write bursts, and safety reserve. A job merging `I` input bytes may produce output near the surviving logical bytes, but the inputs cannot be reclaimed until publication and reference drain. Large universal/tiered merges can temporarily approach another full run's size.
+A 600 GiB merge that produces 420 GiB cannot start safely with just 300 GiB free, even though it will eventually free 180 GiB. Keep the inputs until publication and the last pinned reader release. If ingestion adds 2 GiB/min over the next 30 minutes, reserve at least 480 GiB of **additional** space plus safety margin. Test with a pinned checkpoint before relying on prompt reclamation.
 
 Compaction can be CPU-bound: checksum, key comparison, decompression, recompression, encryption, filter construction, and range-tombstone processing all consume cores. Track logical and physical bytes per CPU second rather than assuming NVMe bandwidth is the limit.
 

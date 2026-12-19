@@ -370,6 +370,8 @@ graph TD
     AG --> AS["User<br/>Config<br/>Reports"]
 ```
 
+必須の依存先6個がそれぞれ独立に99.9%で成功するとき、全件成功は 0.999⁶ で約99.40%になる。推薦欄なら省略しても目的を果たせるが、認可結果が得られないときは保護されたデータを返せない。基盤を共有する場合は同時に起きた失敗を実測する。
+
 ---
 
 ## 実装オプション
@@ -642,7 +644,7 @@ async def create_order(request):
 
 ### バージョニング戦略
 
-```python
+```text
 # URL versioning
 /api/v1/users
 /api/v2/users
@@ -651,7 +653,9 @@ async def create_order(request):
 GET /api/users
 Accept-Version: v1
 
-# Implementation
+```
+
+```python
 class VersionRouter:
     def __init__(self):
         self.version_routes = {

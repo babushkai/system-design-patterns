@@ -289,7 +289,7 @@ Snapshot creation, validation, storage, and invalidation cost may dominate when 
 
 Keep unbounded identities out of metric labels. workflow_id, run_id, business key, exception text, and payload-derived values belong in an indexed store or exemplars, not time-series dimensions. Metrics use bounded workflow type, state, error class, queue, region, and tenant tier; links lead from an aggregate signal to filtered runs.
 
-Retention must cover the longest of operational recovery, replay compatibility, audit, dispute, and regulatory windows, or explicitly archive the evidence needed for each. Verify restore time: a cheap archive that takes days to hydrate may not satisfy the repair objective.
+Keep the evidence each recovery, dispute or audit window requires. Then time a restore. In a 60-minute repair window, 45 minutes to hydrate an archive plus 20 minutes to replay already misses the target before verification. Keep a recent checkpoint online or move the archive to a faster tier and repeat the drill.
 
 ---
 

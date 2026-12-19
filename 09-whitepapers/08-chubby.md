@@ -49,7 +49,7 @@ A client establishes a session with the master and maintains it using KeepAlive 
 
 This lease is not proof that the process holding a lock is still capable of safely touching an external resource. Pauses, partitions, and delayed messages can make the former owner continue running after the service reassigns the lock.
 
-Chubby therefore exposes a **sequencer** containing the lock name, acquisition mode, and monotonically increasing generation. A protected server can reject operations carrying an older generation. Where the resource cannot validate sequencers, Chubby supports a lock-delay period after session loss before another client may acquire the lock. Sequencers are stronger because they fence the old owner at the resource; delay only reduces risk under a timing assumption.
+Chubby exposes a **sequencer** with the lock name, mode and generation. Pause holder 41, let its session expire and have holder 42 write. Resume 41 and deliver its delayed write. The protected resource must reject 41 even though its request arrived last. Check the generation atomically with the mutation. Chubby’s lock-delay option gives old messages time to drain when a resource cannot validate sequencers, but a pause longer than the delay defeats it.
 
 Clients cache file contents, metadata, open handles, and negative lookups. Cache validity is tied to the session. Before modifying cached data, the master sends invalidations and waits for acknowledgements or for the relevant cache leases to expire. Only then does it perform the update. This keeps reads cheap without allowing a disconnected client to treat stale cached content as indefinitely current.
 

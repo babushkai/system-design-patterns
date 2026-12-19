@@ -309,6 +309,8 @@ work_units = base + rows_scanned*w_r + bytes*w_b + gpu_ms*w_g + fanout*w_f
 
 Estimate before admission and reconcile with actual usage for future enforcement/billing. Cap maximum query/import/document size independently.
 
+Two tenants start the same number of jobs. One holds a slot for 50 times as long. Under steady demand with no queueing, its share of occupied slot time is 50/51, about 98%. Rate limits alone leave little room for the faster tenant. Reserve concurrency for latency-sensitive work and charge long jobs against occupied time.
+
 ### Fair queues
 
 One global FIFO lets a whale's import place every other tenant behind millions of jobs. Use per-tenant/subqueue state with weighted fair/deficit scheduling and per-tenant concurrency. Preserve priority without starvation: high tiers may have reservations and larger weights, but background work needs an aging/minimum-share policy.
@@ -506,9 +508,9 @@ Isolation is not only runtime resources. Stage configuration/schema/deployment b
 
 ### Connection-pool tenant bleed
 
-1. Request A sets session variable `tenant=A` on a pooled connection.
+A pooled connection outlives a request. If the tenant is session state, a database can enforce every row policy correctly for the wrong customer.
 
-This trace shows how a sound isolation mechanism can be defeated by an unrelated optimization. Connection pools reuse database connections across requests to avoid the cost of opening new ones, and session state set by one request remains on the connection for the next unless something clears it. If the tenant is held in session state, a request that fails before it can set its own tenant inherits the previous request's, and row-level security then faithfully enforces the wrong tenant.
+1. Request A sets session variable `tenant=A` on a pooled connection.
 2. It returns the connection without transaction-local reset after an error.
 3. Request B checks out the same connection and assumes `tenant=B` was set.
 4. A query runs under A's RLS context.

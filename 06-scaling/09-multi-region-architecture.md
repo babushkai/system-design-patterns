@@ -330,6 +330,8 @@ Include:
 
 Compare against a multi-zone single-region design and a stated business loss. “Multi-region” is not automatically the optimal availability investment.
 
+Two equal regions at 60% utilization would need 120% on the survivor. An emergency plan that launches more instances assumes that the launch path works during the outage. In [the 2017 S3 disruption](https://aws.amazon.com/message/41926/), new EC2 launches in the affected region also suffered. Test failover with provisioning disabled. Decide which requests to shed if the surviving region has only its preallocated capacity.
+
 ---
 
 ## Concrete Failure Trace: Automated Split Brain

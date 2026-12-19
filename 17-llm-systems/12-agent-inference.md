@@ -99,6 +99,8 @@ where prices and the mapping from provider usage fields to mutually exclusive bi
 
 Without reuse, a transcript that appends roughly $\Delta$ tokens per turn produces triangular prefill work. With perfect prefix reuse, prior prefix computation is retained and fresh prefill is closer to the sum of increments. Real systems sit between those bounds because caches expire, routing changes, compaction rewrites the prefix, workers fail, and storage tiers add transfer cost.
 
+For example, append 1,000 tokens before each of ten calls. Excluding the fixed prompt, cold prefill processes 1,000 + 2,000 + … + 10,000 = 55,000 tokens. Perfect reuse needs only 10,000 fresh tokens. Compare the measured uncached total with those bounds to see what routing or compaction actually saved.
+
 ### Cost per successful task
 
 The product denominator is verified success:
@@ -224,7 +226,7 @@ Agent traffic benefits from explicit classes:
 
 Admission reserves task concurrency, expected turns/tokens, fan-out, and KV growth. Under overload, reduce speculative candidates, fan-out, reasoning effort, or model tier only where the task's quality policy permits it. Reject work that cannot finish before its deadline. Do not let queued expired turns consume prefill merely to return a timeout afterward.
 
-Tenant fairness operates on task cost rather than raw request count. One task spawning fifty children should consume the parent's concurrency and spend allocation. Weighted fair queues and hierarchical token buckets prevent fan-out from becoming a noisy-neighbor attack.
+Charge children to the parent. With 16 execution slots and four reserved for interactive work, a background task spawning 50 children can run at most 12 at once on an empty pool. Queue the other 38 only if they can still finish on time. Also cap tokens and KV bytes, since equal slot counts can hide very different memory use.
 
 ## Observability and Capacity Planning
 

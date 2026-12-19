@@ -181,31 +181,31 @@ Subscription metadata can dominate control-plane operations. With 60 subscriptio
 
 If one replay reads the full seven-day logical corpus in 12 hours, it adds about 1.3 GiB/s before replication and downstream writes. Allocate replay capacity explicitly.
 
+An analytics subscription that stops for six hours at 2 MB/s falls 43.2 GB behind. On a shared log that is a retention requirement. With a private queue it is backlog storage. If the subscriber resumes at 3 MB/s while 2 MB/s keeps arriving, allow another 12 hours to catch up. Give order confirmation an independent cursor and protect its read capacity during replay.
+
 ## Product Knob Map
 
-Every product below stores subscription progress somewhere different, and that difference decides what a paused consumer costs you. Locate the position store first, then read the retention knob that garbage-collects it.
+A subscription can be caught up and still receive none of the intended events. Publish three fixtures with distinct IDs. Match one by attribute only, one by body only and one by neither. Observe routing before diagnosing delivery lag.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| Apache Kafka topic and group | `retention.ms` against `offsets.retention.minutes` | replay is possible for as long as a subscription may be paused | both default to seven days. A group idle longer than the offset window loses its committed positions, and on restart `auto.offset.reset` decides silently whether it re-reads everything or skips everything. |
-| Google Cloud Pub/Sub subscription | `ackDeadlineSeconds`, exactly-once flag | a delivery is owned by one attempt for a bounded time | 10 s unless extended. Long handlers see redelivery while still working; enabling ordered or exactly-once delivery raises the minimum deadline and changes throughput ceilings. |
-| Google Cloud Pub/Sub subscription | `messageRetentionDuration`, `retainAckedMessages` | undelivered backlog is bounded and observable | unacknowledged messages are held seven days from the moment of publication by default, bounded between ten minutes and thirty-one days, so the clock starts before the first failed delivery. With no dead-letter topic attached an expired message is simply gone: a consumer paged on Monday cannot recover Tuesday's backlog. |
-| Amazon SNS subscription | `FilterPolicy`, endpoint `DeliveryPolicy` | routing and retry are decided on metadata the broker may see | filters match message attributes, never the body, which pushes teams to duplicate business fields into attributes; endpoint retries stop at the policy ceiling and drop unless a dead-letter queue is attached. |
-| Amazon SNS FIFO topic | `ContentBasedDeduplicationId` window | duplicate publications collapse into one delivery | deduplication uses a short rolling window of message digests, so it protects against an immediate retry storm and not against a replay written last week. |
-| RabbitMQ exchange or stream | binding pattern, stream `x-stream-offset` | one publication reaches many independent readers | bindings match routing keys only, so payload predicates become consumer-side scans; a stream offset stored per application name survives restarts while a client-held cursor does not. |
-| NATS JetStream consumer | `deliver_policy`, `max_ack_pending` | a new reader states where history begins | an omitted start policy means deliver-all, so recreating a durable consumer replays retained history and the team reads legitimate redelivery as a duplicate bug; switching it to deliver-new to stop that silently skips everything published during the outage instead. In-flight caps bound worker memory rather than correctness. |
-| Azure Service Bus subscription | `DefaultMessageTimeToLive`, `MaxDeliveryCount`, `AutoDeleteOnIdle` | abandoned subscriptions expire by policy rather than by surprise | a per-subscription TTL shorter than the topic's, or an idle auto-delete, removes replayable state during a quiet quarter with no incident attached. |
+| Product | What to inspect | How a subscriber loses history |
+|---|---|---|
+| Kafka | Topic `retention.ms`, byte limits, cleanup policy, group offset retention and reset policy | The group offset and log start can expire independently. Compare each partition's committed next offset with its earliest available position. |
+| Google Cloud Pub/Sub | Subscription filter, `ackDeadlineSeconds`, `messageRetentionDuration`, `retainAckedMessages` and topic retention | Extending an acknowledgement deadline does not extend replay retention. Test recovery of an acknowledged event separately from redelivery of an outstanding one. |
+| Amazon SNS | Per-subscription [FilterPolicyScope](https://docs.aws.amazon.com/cli/latest/reference/sns/get-subscription-attributes.html), `FilterPolicy` and endpoint delivery policy | The filter can inspect message attributes or the JSON body. A successful publish can legitimately yield no delivery to a filtered endpoint. |
+| SNS FIFO | `ContentBasedDeduplication` or explicit `MessageDeduplicationId` | [Content-based deduplication](https://docs.aws.amazon.com/sns/latest/dg/fifo-message-dedup.html) considers the body. Two distinct events differing only in attributes can collapse within the deduplication interval. |
+| RabbitMQ | Exchange type, binding and queue per subscription, or stream start offset | Consumers on one queue compete. If each service needs a copy, give each a routed queue or its own stream position. |
+| NATS JetStream | Delivery start policy, durable consumer identity and pending limit | Recreating a consumer with a different starting policy changes the replay boundary. |
+| Azure Service Bus | Subscription filters, message lifetime, delivery count and idle deletion | Expiring a message and deleting an idle subscription have different recovery paths. Verify both before promising an offline window. |
 
 ```bash
-# read-only: what each subscription is actually promised (changes go through the control plane)
-gcloud pubsub subscriptions describe orders-auditor --format \
-  'config(ackDeadlineSeconds,messageRetentionDuration,enableMessageOrdering,filter,deadLetterPolicy)'
-aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
-  --query 'Subscriptions[].{proto:Protocol,filters:FilterPolicy}'
-kafka-get-offsets.sh --bootstrap-server "$BROKERS" --topic orders          # log end offsets
-kafka-consumer-groups.sh --bootstrap-server "$BROKERS" --describe --all-groups \
-  | awk '$6 != "-" && $6 > 0 {print}'                                      # groups with committed lag
-nats consumer inspect orders auditor                                       # ack floor vs stream state
+# Use one actual subscription ARN and one group so the results are comparable.
+gcloud pubsub subscriptions describe orders-auditor \
+  --format='yaml(ackDeadlineSeconds,messageRetentionDuration,retainAckedMessages,enableMessageOrdering,filter,deadLetterPolicy)'
+aws sns get-subscription-attributes --subscription-arn "$SUBSCRIPTION_ARN" \
+  --query 'Attributes.{scope:FilterPolicyScope,filter:FilterPolicy,delivery:EffectiveDeliveryPolicy}'
+kafka-get-offsets.sh --bootstrap-server "$BROKERS" --topic orders --time earliest
+kafka-consumer-groups.sh --bootstrap-server "$BROKERS" --describe --group orders-auditor
+nats consumer info orders auditor                                       # ack floor vs stream state
 ```
 
 ## Concrete Failure Trace: Abandoned Subscription Pins Retention

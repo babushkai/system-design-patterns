@@ -149,11 +149,11 @@ samples/s        = 2,000,000 / 15                 = 133,333
 samples/day      = 133,333 x 86,400               = 11.52 billion
 raw bytes/day    = 11.52e9 x 16 bytes             = 184 GB   (uncompressed)
 stored bytes/day = 11.52e9 x 1.5 bytes            = 17.3 GB
-30-day chunks    = 17.3 GB x 30                   = 518 GB   (before index and replication)
+30-day chunks    = 17.28 GB x 30                  = 518.4 GB (before index and replication)
 series in 30 d   = 2,000,000 x (1 + 0.20 x 30)    = 14 million distinct series
 ```
 
-Three observations follow. Chunk storage is modest and almost linear in sample rate. Head memory is linear in active series: if the engine needs a few kilobytes per active series, two million series require several gigabytes before any query runs, so measure the per-series figure for the deployed version instead of assuming one. And the index covers 14 million series, seven times the active count, purely because of churn. Halving churn saves more index than halving the scrape rate saves in chunks.
+Assume replacements always create new series IDs. Halving daily churn from 20% to 10% removes 6 million distinct IDs from the 30-day index. Halving the scrape rate instead saves about 259.2 GB of chunks at constant compression. To save as many bytes through churn alone, each avoided ID would have to cost 43,200 index bytes over the window. Measure this on real blocks. Both changes leave 2 million active series, so neither fixes memory dominated by per-series head state.
 
 ## Failure Traces
 

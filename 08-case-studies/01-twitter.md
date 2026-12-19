@@ -345,6 +345,12 @@ A design review should require evidence for these properties:
 
 These are tested with skewed follower graphs and viral bursts. Uniform random traffic conceals the heavy-tail failure this architecture exists to absorb, and a load test in which every account has the average number of followers will pass comfortably and prove nothing.
 
+## Threaded Comments
+
+A popular thread has 50,000 replies. Returning the first 100 globally ranked comments can expose children without their parents. Store a stable comment ID, thread ID, parent ID and immutable order within the thread. Index siblings by parent and ranking edition. Page sibling lists independently, with a separate budget for expanding ancestors.
+
+Remove a parent between page requests. If policy permits retaining the relationship, return a content-free placeholder and keep visible replies attached. If an entire branch becomes private, enforce that rule on direct child links too. Freeze rank for pagination while applying current access checks. Test a deep chain and a broad root separately. Cap total expanded nodes per response so a request for ten replies cannot force thousands of ancestor reads.
+
 ## Design Lessons
 
 1. Separate canonical social state from disposable delivery and ranking projections.

@@ -203,7 +203,7 @@ A checkpoint records a consistent cut of:
 
 With **aligned checkpoints**, barriers flow through the graph. An operator waits for a barrier on each input and temporarily blocks inputs that arrived first, preventing post-barrier records from entering the snapshot. Under backpressure or skew, alignment can become the dominant checkpoint delay.
 
-With **unaligned checkpoints**, in-flight buffers may be captured so barriers can overtake queued data. This reduces barrier delay under backpressure but increases checkpoint I/O and recovery work. It does not remove the underlying throughput bottleneck.
+With [unaligned checkpoints](https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/checkpointing_under_backpressure/), an operator can capture in-flight buffers instead of waiting for every queue to drain. Suppose an aligned checkpoint spends 12 seconds waiting and four writing state. Capturing an additional 3 GiB through a shared 200 MiB/s path costs about 15.4 seconds of transfer alone. If writes serialize, even eliminating the full wait loses time. If they overlap, compare the critical path and the extra bytes read on restore. Rehearse a restart under peak load before changing the mode.
 
 Incremental checkpoints upload changed state rather than every state file, but compaction and shared-file lifetime affect actual bytes. Measure full and incremental size, upload duration, barrier travel, alignment, and restore, not just checkpoint interval.
 
@@ -411,6 +411,19 @@ Build a deterministic event corpus with out-of-order records, duplicates, future
 Verify emitted revisions, not only final values. Two pipelines can converge to the same total while one sends a duplicate alert or irreversible action.
 
 ---
+
+## When One Input Falls Silent
+
+An event-time join retains ten minutes of records on both sides. At 50,000 events/s per side and 160 bytes per record, the payload alone needs 9.6 GB. An 8 GB state budget is already too small.
+
+Now stop the right input for five minutes. Assume expiry depends on the minimum input watermark and that it stops advancing. The left input adds 15 million records, another 2.4 GB. Unlike a compute bottleneck, this backlog can grow while CPU falls.
+
+| Intervention | Benefit | Failure to test |
+|---|---|---|
+| Mark the quiet input idle | Other inputs can advance the watermark and release state. | On resumption an old match may arrive after its partner was evicted. |
+| Slow the faster input | Limits the lead in event time when the source supports throttling. | Backlog moves to the source. Check retention and catch-up time. |
+
+Choose using the cost of a missed match. For billing, preserve enough history for reconciliation. For a live estimate, publish an explicit late-correction policy. Resume the quiet input with a known matching record at the eviction boundary and compare the emitted pair IDs against an offline join. See [Flink's watermark controls](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/event-time/generating_watermarks/).
 
 ## Decision Framework
 

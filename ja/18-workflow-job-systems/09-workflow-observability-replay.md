@@ -93,6 +93,8 @@ operational replayは権限管理と監査が必要です。ガードなしのre
 
 ## Metrics
 
+復旧目標が60分なら、アーカイブの取り出し45分と再生20分だけで検証前に期限を超える。直近のチェックポイントをすぐ読める場所に残し、検証まで含めて再計測する。
+
 - workflow type別 start-to-complete duration
 - stateごとの滞在時間
 - oldest non-terminal workflow age

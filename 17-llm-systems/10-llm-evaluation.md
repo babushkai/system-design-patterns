@@ -118,7 +118,9 @@ Do not spend all evaluation budget on model selection. Repeatedly choosing the b
 
 Calibrate a judge by task slice, not one global agreement number. A judge can agree with experts on easy English cases while failing on code, multilingual input, refusals, or subtle grounding. Keep human labels blinded to model identity, randomize pair order, measure false-accept and false-reject rates for each rubric dimension, and route judge-human disagreements to review.
 
-Use multiple judges only when their errors are sufficiently independent or their disagreement is itself a triage signal. Averaging three correlated judges creates a precise estimate of shared bias. Objective assertions (schema, test result, citation existence, authorization, latency, spend) should remain outside the judge.
+Two releases pass 178 and 182 of the same 200 cases. The gain could be four fixes and no regressions, or 20 fixes and 16 regressions. Inspect the paired changes, especially critical failures. Keep permissions, schema and spend checks deterministic. Three judges sharing one blind spot can all approve the same regression.
+
+The [MT-Bench study](https://arxiv.org/abs/2306.05685) documented position bias in pairwise evaluation. Suppose a judge selects the first answer on 60 of 100 pairs. Reverse each pair while hiding model names. Count how often the winner changes with position, then send those cases to human reviewers. Two aggregate win rates can be identical even when individual verdicts reverse.
 
 ### End-to-end versus component attribution
 

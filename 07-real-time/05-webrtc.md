@@ -327,6 +327,12 @@ Ask:
 
 The final design should name the room authority, ordering/session epochs, signaling recovery, TURN coverage, topology, quality adaptation, measured safe capacity, media-region failure behavior, encryption boundary, and recording policy.
 
+## Authoritative Multiplayer Simulation
+
+A video relay can forward conflicting player claims without resolving them. A competitive game needs an authority for the match. At 20 simulation ticks/s each tick has 50 ms. For 100 players sending 60-byte inputs every tick the payload is 120 kB/s inbound. Broadcasting 40 bytes of state for every player to every other player each tick costs 7.92 MB/s outbound before protocol overhead. Limiting visibility to 15 neighbors reduces that estimate to 1.2 MB/s.
+
+Sequence inputs per player, include the last processed sequence in authoritative snapshots and let the client replay unacknowledged movement after correction. Treat a player's predicted hit as provisional. Delay one input beyond the accepted history window and reorder two snapshots. Verify the client never rewinds to the older snapshot and that the server records at most one elimination. Measure correction distance at cell boundaries, where a newly visible opponent may lack a baseline.
+
 ---
 
 ## Key Takeaways

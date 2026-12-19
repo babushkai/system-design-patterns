@@ -215,10 +215,11 @@ No application changes needed
 
 ### 例：Debezium
 
+更新イベントの抜粋。キー123の変更通知が届いたら、まずそのキーを無効化する。遅延した古いイベントで最新値を上書きしないため、値を直接反映する場合は同じ系列の進捗位置を比較し、更新と位置の記録をまとめて行う。発生時刻だけでは順序を確定できない。
+
 ```json
-// CDC event from Debezium
 {
-  "op": "u",  // update
+  "op": "u",
   "before": {"id": 123, "name": "Alice", "age": 30},
   "after": {"id": 123, "name": "Alice", "age": 31},
   "source": {
@@ -226,9 +227,6 @@ No application changes needed
     "ts_ms": 1634567890123
   }
 }
-
-// Consumer updates cache
-cache.set(f"user:{event['after']['id']}", event['after'])
 ```
 
 ---

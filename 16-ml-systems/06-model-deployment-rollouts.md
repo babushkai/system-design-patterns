@@ -209,7 +209,7 @@ promote_to_canary:
       prohibit_auto_full_ramp: true
 ```
 
-The point is not the YAML; it is that the deploy path reads enforceable state. If a reviewer can bypass the gate by running a one-off script, the gate is advisory, not architectural.
+Approve a specific model digest, feature schema and evaluation snapshot. Swap the digest after approval and try promotion through both the pipeline and the emergency CLI. Both paths must reject the mismatch. An override needs a named owner, an expiry and an audit record.
 
 ---
 

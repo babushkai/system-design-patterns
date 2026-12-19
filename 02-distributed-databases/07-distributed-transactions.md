@@ -129,6 +129,22 @@ Transaction metadata garbage collection requires a recovery horizon and membersh
 
 Atomic all-or-nothing outcome is not serializable isolation. The read/write conflict protocol must cover the invariant.
 
+### A checkout timeout after both shards prepare
+
+A group wants seats on opposite sides of a shard boundary. The product promises both or neither. At 800 orders/s, 5% cross that boundary. Each touches two shards. A coordinator outage lasting 30 seconds could strand 1,200 orders and 2,400 participant records if new prepares continue and the seats are distinct. One blocked front-row seat can hurt more than thousands of uncontested rows.
+
+Trace order T. Both participants persist PREPARED. The coordinator durably records COMMIT, tells A, then disappears before telling B. B sees a client cancellation. If it releases its seat on timeout, a second buyer can take half of a committed order.
+
+| Evidence available to B | Safe action |
+|---|---|
+| Local prepare and a silent coordinator | Keep the reservation. Expose T as pending and query the replicated decision log. |
+| Committed decision for T | Apply it once and acknowledge again on redelivery. A cancellation is a separate business operation. |
+| Authoritative abort after fencing the previous coordinator | Release only T's resources. Absence on a lagging replica proves nothing. |
+
+Keep payment outside prepare. Commit a short-lived group hold first. If the event fits one writer, partition by event and eliminate this protocol from checkout. If the hottest event exceeds that ceiling, measure cross-shard group frequency under actual seat selection before splitting it.
+
+Kill the coordinator at each message boundary. Track the oldest unresolved prepare, stop new group requests when recovery falls behind, and verify that replay never publishes half a group.
+
 ## Making the Coordinator and Participants Fault Tolerant
 
 In a sharded database, each participant is often a replicated state machine. Preparing a shard means committing the prepare/intents through that shard's consensus group. The coordinator decision may itself be a replicated transaction record.

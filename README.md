@@ -11,7 +11,7 @@
 <p>
   <a href="https://design.babushkai.com/"><img alt="Read online" src="https://img.shields.io/badge/read-online-8a5a3b?style=flat-square"></a>
   <a href="https://github.com/babushkai/system-design-patterns/releases/latest"><img alt="PDF and EPUB" src="https://img.shields.io/github/v/release/babushkai/system-design-patterns?style=flat-square&label=pdf%20%C2%B7%20epub&color=8a5a3b"></a>
-  <img alt="22 parts, 193 chapters" src="https://img.shields.io/badge/22%20parts-193%20chapters-4a3a30?style=flat-square">
+  <img alt="22 parts, 194 chapters" src="https://img.shields.io/badge/22%20parts-194%20chapters-4a3a30?style=flat-square">
   <a href="https://design.babushkai.com/ja/"><img alt="English and Japanese" src="https://img.shields.io/badge/English-%E6%97%A5%E6%9C%AC%E8%AA%9E-4a3a30?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4a3a30?style=flat-square"></a>
 </p>
@@ -88,6 +88,8 @@ Every chapter opens the same way, so you can stop as early as the question allow
 7. **Related Chapters** - Three to eight neighbors, each with one line on why it follows from this one. Read it before opening a new tab.
 
 Chapters own one concept each. Where two designs meet, the boundary is stated in both directions rather than repeated, so read the linked chapter instead of guessing where the other half lives.
+
+[Follow a late payment for the last seat](21-reference-designs/05-ticketing-inventory-reservation.md#when-payment-arrives-after-the-hold-expires) to see how a lost response and a second reservation change the decision to issue a ticket or refund a charge.
 
 ### Reading tracks
 
@@ -170,7 +172,7 @@ Each case study starts from a product you can use today and works back to the me
 ## Table of Contents
 
 <details open>
-<summary><strong>22 parts, 193 chapters</strong></summary>
+<summary><strong>22 parts, 194 chapters</strong></summary>
 
 <!-- BOOK_TOC:START -->
 
@@ -402,6 +404,7 @@ Each case study starts from a product you can use today and works back to the me
 - [Ad Click Aggregation: Event Time, Deduplication, and Reconciliation](21-reference-designs/04-ad-click-aggregation.md)
 - [Ticketing and Inventory Reservation: Holds, Contention, and Fair Admission](21-reference-designs/05-ticketing-inventory-reservation.md)
 - [Order Matching Engine: Sequencing, Determinism, and Replay](21-reference-designs/06-order-matching-engine.md)
+- [Reactions and Leaderboards](21-reference-designs/07-reactions-and-leaderboards.md)
 
 ### Part 22: Always-On Agents
 - [Always-On Agents: The Standing Process Model](22-always-on-agents/01-always-on-agent-fundamentals.md)

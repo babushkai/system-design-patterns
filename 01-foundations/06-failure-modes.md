@@ -161,6 +161,18 @@ The blast radius is an architectural property. Cells and bulkheads reduce it onl
 
 Killing one process proves little about zone loss or a bad configuration push, because it exercises only the innermost domain. We test by domain, working outward: process pause and restart; host loss and disk corruption; loss of communication for a rack or zone; asymmetric regional routing; an outage of identity, keys, or policy; deployment of a deterministic bug to every instance; operator deletion followed by a restore from backup; exhaustion of a dependency's quota; and the loss of capacity at the same moment as a traffic spike. The later items are harder to stage, and they resemble the outages that make postmortem reading lists.
 
+### One policy failure across three healthy zones
+
+In [Cloudflare’s July 2019 outage](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/), a single firewall rule exhausted CPU across the network. The regular expression was valid, yet evaluating it took enough work to stop proxies serving traffic. Cloudflare added staged deployment to its rule rollout process. A change delivered everywhere at once can defeat geographic redundancy.
+
+Suppose a ticket service spans three zones. Each zone can process 600 hold attempts per second at the latency objective. Peak demand is 1,000/s. After losing a zone the fleet still has 1,200/s. A new policy nevertheless cuts successful holds to zero in all three zones. The health checks exercise the transport. Every worker reads the same signed rule that rejects the new event ID.
+
+Adding workers spreads the rule. Evacuating a zone removes spare capacity. Compare denial reasons by policy digest and event against a pinned cohort on the previous digest. Send a synthetic request for a reserved test event through authentication, admission and a reversible test allocation. The check must exercise the rule that changed. An HTTP 200 on the health path has little diagnostic value here.
+
+The incident commander freezes rollout. The policy owner uses an independently authorized path to restore the previous verified revision **only if** it still enforces current safety constraints. A revision that also reopens revoked access is unsafe. In that case disable new admissions for the affected event and issue a narrowly corrected revision. Existing hold confirmations retain a separate capacity budget.
+
+At 1,000 new attempts/s the surviving two zones have room for 200 additional attempts/s in aggregate, assuming equal work and balanced routing. A retry wave of 30% would exceed that by 100/s. Restore one cohort with retries suppressed. Record the loaded digest on every serving worker, the business success rate and the oldest pending confirmation. Rehearse this with the normal deployment service unavailable. The rollback path is itself a failure domain.
+
 ---
 
 ## Failure Detection Is Evidence, Not Truth

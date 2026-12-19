@@ -113,7 +113,7 @@ A writer reads a table version, writes new data files, checks conflicts, and att
 
 ### Apache Hudi
 
-Hudi organizes records into file groups and publishes actions on an active timeline. Copy-on-write writes new base-file versions. Merge-on-read may append changes to log files and later compact them into base files. Timeline actions distinguish commits, delta commits, replace commits, compaction, cleaning, rollback, and other table services.
+Hudi groups base files and changes on a timeline. Copy-on-write rewrites base files. With merge-on-read, a [snapshot query and a read-optimized query](https://hudi.apache.org/docs/table_types/) can legitimately disagree about a recent update. The snapshot can merge log records with the base. The read-optimized query can read an older base until compaction. Compare both views at the same completed instant before blaming ingestion.
 
 Multi-writer and table-service coordination depends on the selected concurrency mode and lock/coordinator configuration. Readers ignore writes that have not reached a completed timeline state. File-group ownership, indexing, clustering, and compaction are more central to the write model than in a generic snapshot-tree description.
 
@@ -130,6 +130,8 @@ Multi-writer and table-service coordination depends on the selected concurrency 
 This table maps concepts, not feature parity. Verify protocol version and the exact engine’s read and write implementation. A reader may support snapshots but not a newly enabled delete representation; a writer may read a feature it cannot safely preserve.
 
 ---
+
+**A current row is not a change history.** An order moves from region A to B. The table now says B, enough to serve the order. A downstream count must also subtract one from A. In [Paimon's primary-key changelog modes](https://paimon.apache.org/docs/master/primary-key-table/changelog-producer/), a merged change can require the consumer to retain the previous value. An input changelog depends on the upstream source supplying the required transitions. A lookup can recover prior values at extra write cost. Test a move followed by a delete and rebuild both regional counts from a snapshot. Equal grand totals alone miss a wrong region.
 
 ## Planning, Pruning, and Metadata Scale
 
@@ -168,18 +170,19 @@ A generic optimistic write has these phases, though each format implements them 
 
 Two appends to disjoint data may be compatible. A partition overwrite can conflict with an append that added a matching file. A row-level merge may conflict with another rewrite of the same files or keys, depending on the format and isolation mode. Compaction must not resurrect data deleted after its plan was created.
 
-### Concrete failure trace: blind retry loses a concurrent write
+### When compaction resurrects a deleted row
 
-1. Writers A and B both plan from table state 40.
+Consider an [Iceberg position delete](https://iceberg.apache.org/spec/). Its address includes the data file and row position. A rewrite changes that address.
 
-Concurrency control in a table format is optimistic. Writers do not lock the table. Each reads the current version, prepares its changes, and then attempts to commit a new version that names the one it started from. The atomic swap at commit succeeds for only one of them, and the other must find out what changed and decide whether its own work is still valid. The trace shows what happens when the loser simply tries again without that check.
-2. A rewrites partition P and commits state 41.
-3. B finishes a stale rewrite of P based on state 40.
-4. B sees a commit conflict.
-5. A naive retry republishes B’s already-written replacement set without validating state 41.
-6. Files added or deletes applied by A disappear from the new logical table.
+| Snapshot | Writer action | What a reader sees |
+|---|---|---|
+| 40 | A compactor copies order K from position 7 in F to position 2 in staged file G. | K in F. G is invisible. |
+| 41 | Another writer commits a delete targeting F at position 7. | K is absent. |
+| 42, faulty retry | The compactor replaces F with G after refreshing only the parent pointer. | K returns. A delete targeting F cannot mask a row in G. |
 
-The correct retry refreshes metadata and validates B’s logical assumptions against changes since state 40. If they conflict, B must replan from current data or fail for operator intervention. Retry count is not a substitute for conflict semantics.
+On conflict, validate intervening changes against the files read and the operation's predicate. An unrelated append can survive a retry if the new plan preserves it. A new position delete against F invalidates this rewrite. Rebuild G from the live rows at 41 and retry against that snapshot.
+
+Pin snapshot 40 during the test. Verify K remains visible there and absent in the new snapshot. Also append an unrelated order during the race and verify that it survives. A row-count check can miss both errors if one hides the other.
 
 ### Commit authority as a control-plane dependency
 
@@ -304,9 +307,9 @@ Manage these lifecycle operations separately:
 
 ### Concrete failure trace: orphan cleaner races a writer
 
-1. Writer W creates data files at 10:00 and performs a long validation.
+An abandoned upload and a slow writer can look identical to a collector that checks only the current snapshot.
 
-Orphan cleanup exists because a writer that fails partway through leaves data files that no committed version refers to, and these accumulate as wasted storage. A cleaner removes files that no version references. The trace shows the hazard: from the cleaner's point of view, the files of a writer that is still working look exactly like the leftovers of one that crashed, since in both cases no committed version mentions them yet. The safe rule is to delete only unreferenced files older than the longest time any writer can take to commit.
+1. Writer W creates data files at 10:00 and performs a long validation.
 2. Files are not yet referenced by a committed table state.
 3. Orphan cleanup lists unreferenced files at 10:05.
 4. Cleanup deletes W’s files.
@@ -327,38 +330,17 @@ Legal holds and reproducible ML datasets may require durable tags/branches or co
 
 ## Capacity and Cost Model
 
-Track data, metadata, commits, and deferred work.
+A table ingests 240 GiB of compressed data per hour. At 8 MiB per file that creates 30,720 files per hour. A 256 MiB target would produce 960 if partitions packed perfectly. With 4,000 active partitions flushed once an hour, even one file per partition already exceeds that target. Changing the file-size setting alone cannot deliver it.
 
-Let:
+Assume compaction reads 240 GiB and writes 240 GiB each hour. A shared maintenance budget of 120 MiB/s **across reads and writes** takes 480 × 1,024 / 120 = 4,096 seconds per batch. Only about 422 GiB of I/O fits in an hour. Each batch adds about 58 GiB of unfinished work. A dashboard reporting only the input scan rate misses the deficit.
 
-- <code>D_ingest</code>: compressed bytes ingested per interval.
-- <code>F</code>: achieved average data-file size.
-- <code>c</code>: commits per interval.
-- <code>m_commit</code>: average new metadata bytes per commit.
-- <code>d</code>: delete/delta bytes created per interval.
-- <code>R_compact</code>: bytes selected for compaction.
-- <code>b_maint</code>: sustainable maintenance read-plus-write throughput under production load.
-- <code>W_amp</code>: total object bytes written divided by logical new/changed bytes.
+| Proposed change | Evidence that would justify it |
+|---|---|
+| Buffer longer before flushing | Fewer small files without exceeding the freshness deadline or writer memory limit |
+| Rewrite only partitions with expensive scans | Lower total query and maintenance bytes on a representative workload, including deletes |
+| Buy more maintenance bandwidth | Sustained throughput above 137 MiB/s during foreground queries, plus margin to clear existing debt |
 
-Approximate:
-
-> data files created ≈ D_ingest / F
->
-> raw metadata growth ≈ c × m_commit before metadata compaction/reuse effects
->
-> minimum compaction duration ≈ R_compact / b_maint
->
-> storage written ≈ logical bytes × W_amp
-
-Snapshot-retained storage is not simply current table size × snapshots because snapshots share immutable files. Estimate unique live files plus files reachable only from retained historical states, delete/delta files, metadata, and abandoned staging objects.
-
-Commit throughput can become the bottleneck before object bandwidth. Measure conflict rate, commit latency percentiles, retries, catalog/log coordinator saturation, and metadata planning latency as commit frequency grows.
-
-Cost model:
-
-> storage + requests + query scan + metadata planning + write/commit compute + compaction/clustering + cleanup/reconciliation + catalog/control-plane service
-
-Comparing only storage price hides the table’s operational cost.
+Track catalog commit retries separately. Faster object I/O does little for a saturated commit authority. For storage cost count distinct objects reachable from all retained snapshots, then add metadata, delete files and abandoned uploads without counting shared objects twice.
 
 ---
 

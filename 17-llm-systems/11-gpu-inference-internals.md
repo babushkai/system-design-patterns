@@ -86,6 +86,8 @@ This equation gives aggregate logical KV memory across the replica; [Model Servi
 
 The capacity story is well known; the *bandwidth* story is the one that surprises. During decode, attention reads prior KV state in addition to weights. Across a sharded replica, an illustrative logical batch of 32 sequences at 16K tokens with the sizing above contains `32 × 16,384 × 320 KB ≈ 168 GB` of aggregate KV, compared with about 70 GB of aggregate FP8 weights. The physical traffic per device depends on tensor/sequence parallelism, KV layout, kernels, and cache hierarchy, but the context-dependent term does not amortize like dense weights. GQA, latent KV representations, and lower-precision KV can therefore change throughput as well as capacity. Prefix reuse avoids recomputing the shared prefill; it does not eliminate decode-time reads of resident KV.
 
+With 16-token blocks, 1,000 unrelated sequences of length 17 each occupy two blocks. Their 17,000 live tokens reserve 32,000 slots. The 15,000 unused slots are in partially occupied blocks and cannot admit a new sequence. Measure this waste across the live length distribution before shrinking blocks and increasing lookup overhead.
+
 ---
 
 ## Kernels: FlashAttention and the Memory Hierarchy

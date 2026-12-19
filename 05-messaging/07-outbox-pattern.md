@@ -193,18 +193,17 @@ Changing partition keys requires the barrier protocol in [Message Ordering](03-m
 
 ## Product Knob Map
 
-An outbox is small enough that its settings look incidental, and they are not: they decide whether an unpublished intent can still be published after a stall, and whether a stalled consumer can damage the primary. The knobs below are grouped by the failure each one bounds. Read them from the live instance before trusting a runbook written for another version.
+Start with the ID of an unpublished intent. Recoverability depends on where its last durable copy lives. A green connector task says little about an older missing event.
 
-| Product and scope | Knob | Invariant it enforces | Default and how it misleads |
-| --- | --- | --- | --- |
-| PostgreSQL logical replication slot | `max_slot_wal_keep_size`, `max_replication_slots` | a stalled reader cannot silently consume the primary's disk | unbounded by default, so a connector down for days pins WAL until the primary fills; set a ceiling and accept that exceeding it invalidates the slot, which is a correctness event requiring backfill rather than a warning to silence. |
-| Debezium PostgreSQL connector | `slot.drop.on.stop`, `snapshot.mode`, publication auto-create behaviour | restarting a relay resumes from its source position instead of rewriting history | dropping the slot on shutdown turns a routine redeploy into a fresh snapshot, and a table created after the publication was defined may not be published at all, so events for the new aggregate simply never appear while the connector reports running. |
-| PostgreSQL polling relay | partial index on eligibility plus `SKIP LOCKED`, `idle_in_transaction_session_timeout` | claim cost stays bounded and no transaction outlives its network call | without a partial index every poll scans published rows; holding the transaction open across broker I/O pins the oldest xmin, so autovacuum cannot reclaim deleted rows and, sustained long enough, drives the cluster toward xid wraparound. Claim, commit, then do network I/O. |
-| Apache Kafka producer used as the relay | `max.block.ms`, `buffer.memory`, `delivery.timeout.ms`, `linger.ms` | broker backpressure surfaces as relay latency, not lost or unbounded blocking work | a full buffer blocks the caller for up to `max.block.ms`, which is harmless only if that call is outside a database transaction; `delivery.timeout.ms` ends retries silently, so the relay must record the failure rather than assume eventual success. |
-| Kafka Connect or similar relay runtime | `errors.tolerance`, `errors.limit`, dead-letter topic settings | a rejected record is retained with its source position | tolerance defaults to none, so one bad record parks the task and everything behind it; teams respond by enabling tolerance without a dead-letter topic, which converts a loud stall into records that vanish with only a log line as evidence. |
-| DynamoDB Streams or similar time-bounded change feeds | stream retention horizon (a fixed 24 hours for DynamoDB Streams) | the relay can resume from any outage shorter than the recovery objective | the feed expires on a clock regardless of your consumer's health, so an outage past the horizon means a full authoritative rescan, not a resume. A relay designed as "just restart it" fails quietly exactly once per incident. |
-| Cleanup job against the outbox table or partitions | delete batch size, partition detach-and-drop, vacuum/autovacuum settings, undo history limits | reclamation never competes with production traffic for the primary | a single large `DELETE` by age produces a WAL and lock burst, replica lag spike, and purge/vacuum backlog that outlasts the incident; time-range partitions detached concurrently are what make reclamation boring. Age is also the wrong predicate: it says nothing about publication evidence. |
-| Inbox table on the consumer side | unique `(consumer_name, event_id)` with request digest, `ON CONFLICT` handling, time-partitioned retention | a duplicate proves a committed local transaction and never masks a different payload | `ON CONFLICT DO NOTHING` returns "no row inserted" for every conflict including same-id-different-content, so bind and compare a digest instead of trusting the absence of an error. Dropping old inbox partitions before the redrive and disaster-recovery horizon reopens duplicates that were already considered settled. |
+| Boundary | Inspect | Recovery decision |
+|---|---|---|
+| PostgreSQL WAL | `restart_lsn`, confirmed position, slot status, `max_slot_wal_keep_size` and free disk | Compare retained history with the oldest required position. A replacement slot starts a new history unless the missing interval is recovered separately. |
+| Debezium restart | Slot name, `slot.drop.on.stop`, snapshot mode, publication and saved connector offsets | Compare the saved resume point with available WAL. Before taking a snapshot, verify that published rows have not already been removed from the outbox. |
+| Polling relay | Ready predicate, index, lease expiry and claim generation | Inspect the actual query plan during a large backlog. Commit the claim before network I/O and condition completion on the generation. |
+| Kafka producer | Buffer pressure, `max.block.ms`, `delivery.timeout.ms` and callback errors | A return from enqueue is insufficient. Crash after broker acknowledgement but before the sent marker and check that one event ID survives both publications. |
+| Kafka Connect | [Error tolerance and retry settings](https://kafka.apache.org/41/configuration/kafka-connect-configs/), task status and supported failure routes | Do not assume a sink dead-letter facility covers source capture. Force a serialization failure on a test topic and locate the original event before allowing progress. |
+| DynamoDB Streams | [24-hour stream lifetime](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html), oldest pending record and per-shard progress | A short outage can exhaust the remaining margin if the reader was already behind. Retain a separate repair source when that gap matters. |
+| Cleanup and inbox | Deletion batch size, oldest pending intent, consumer/event uniqueness and transaction boundary | Purge only terminal rows outside the repair window. A duplicate inbox row proves the local effect only when they were committed together. |
 
 ```bash
 # read-only: can this outbox still honor its recovery window?
@@ -216,7 +215,7 @@ psql "$SOURCE_DB" -c "SELECT status, count(*) AS rows, now() - min(created_at) A
                       FROM outbox GROUP BY status ORDER BY oldest DESC"
 psql "$SOURCE_DB" -c "SELECT indexdef FROM pg_indexes WHERE tablename = 'outbox'"
 curl -s "$KAFKA_CONNECT/connectors/orders-outbox/config" \
-  | jq '{tolerance:."errors.tolerance", dlq:."errors.deadletterqueue.topic.name", limit:."errors.limit"}'
+  | jq '{tolerance:."errors.tolerance", sink_dlq:."errors.deadletterqueue.topic.name", retry_ms:."errors.retry.timeout"}'
 mysql -e "SHOW ENGINE INNODB STATUS\G" | grep -i 'History list length'   # purge backlog
 ```
 
