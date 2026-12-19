@@ -467,6 +467,12 @@ The first row may be surprising. For a synchronous request with a short deadline
 
 The last row marks the limit of what design can do. If the producer cannot slow down, work cannot be rejected, loss is forbidden, and storage is bounded, then the requirements contradict one another as soon as arrival exceeds completion. One of the four has to give, and it is better to choose which in a design review than to find out in production.
 
+## Staff Review
+
+**A queue holds 30k items and grows by 500/s. When does its 60k limit help?**
+
+It buys 60 seconds. If the oldest request expires in ten, memory capacity is irrelevant. Reject by predicted completion time and verify accepted work finishes before its deadline.
+
 ---
 
 ## References

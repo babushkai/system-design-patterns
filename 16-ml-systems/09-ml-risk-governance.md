@@ -479,6 +479,12 @@ Three-valued evidence avoids a dangerous default: `PASS`, `FAIL`, and `INSUFFICI
 
 Finally, test the controls themselves. Exercise rollback and authorization revocation, inject missing audit fields, verify that an unauthorized threshold is rejected, measure appeal capacity, and query a synthetic incident window. Governance is effective only when control health is observed and failures cause defined state transitions.
 
+## Staff Review
+
+**Review capacity is 500 cases/day. The model flags 900. What happens to the rest?**
+
+Specify a default disposition and escalation deadline for the 400 excess cases. Rehearse a spike and compare harm from waiting with the existing rule-based process.
+
 ---
 
 ## Key Takeaways

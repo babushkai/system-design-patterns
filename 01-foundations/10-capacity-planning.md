@@ -389,6 +389,12 @@ Rollback of a capacity-model change means restoring decision authority to the pr
 9. When does every quota/hard limit exhaust under low/base/high scenarios versus its lead time?
 10. Does the load test preserve open arrivals, production skew, saturation, and recovery?
 
+## Staff Review
+
+**At 4,000 requests/s, mean latency rises from 50 to 300 ms. Is a 600-slot pool safe?**
+
+Steady demand rises from 200 to 1,200 concurrent requests. Even fully occupied, 600 slots complete only 2,000/s at 300 ms. Bound admission and measure queue age before adding connections to a slow dependency.
+
 ## References
 
 - [Little, *A Proof for the Queuing Formula: L = λW* (Operations Research, 1961)](https://pubsonline.informs.org/doi/10.1287/opre.9.3.383)

@@ -168,18 +168,19 @@ A generic optimistic write has these phases, though each format implements them 
 
 Two appends to disjoint data may be compatible. A partition overwrite can conflict with an append that added a matching file. A row-level merge may conflict with another rewrite of the same files or keys, depending on the format and isolation mode. Compaction must not resurrect data deleted after its plan was created.
 
-### Concrete failure trace: blind retry loses a concurrent write
+### When compaction resurrects a deleted row
 
-1. Writers A and B both plan from table state 40.
+Consider an [Iceberg position delete](https://iceberg.apache.org/spec/). Its address includes the data file and row position. A rewrite changes that address.
 
-Concurrency control in a table format is optimistic. Writers do not lock the table. Each reads the current version, prepares its changes, and then attempts to commit a new version that names the one it started from. The atomic swap at commit succeeds for only one of them, and the other must find out what changed and decide whether its own work is still valid. The trace shows what happens when the loser simply tries again without that check.
-2. A rewrites partition P and commits state 41.
-3. B finishes a stale rewrite of P based on state 40.
-4. B sees a commit conflict.
-5. A naive retry republishes B’s already-written replacement set without validating state 41.
-6. Files added or deletes applied by A disappear from the new logical table.
+| Snapshot | Writer action | What a reader sees |
+|---|---|---|
+| 40 | A compactor copies order K from position 7 in F to position 2 in staged file G. | K in F. G is invisible. |
+| 41 | Another writer commits a delete targeting F at position 7. | K is absent. |
+| 42, faulty retry | The compactor replaces F with G after refreshing only the parent pointer. | K returns. A delete targeting F cannot mask a row in G. |
 
-The correct retry refreshes metadata and validates B’s logical assumptions against changes since state 40. If they conflict, B must replan from current data or fail for operator intervention. Retry count is not a substitute for conflict semantics.
+On conflict, validate intervening changes against the files read and the operation's predicate. An unrelated append can survive a retry if the new plan preserves it. A new position delete against F invalidates this rewrite. Rebuild G from the live rows at 41 and retry against that snapshot.
+
+Pin snapshot 40 during the test. Verify K remains visible there and absent in the new snapshot. Also append an unrelated order during the race and verify that it survives. A row-count check can miss both errors if one hides the other.
 
 ### Commit authority as a control-plane dependency
 

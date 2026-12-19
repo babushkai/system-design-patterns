@@ -11,7 +11,7 @@
 <p>
   <a href="https://design.babushkai.com/"><img alt="Read online" src="https://img.shields.io/badge/read-online-8a5a3b?style=flat-square"></a>
   <a href="https://github.com/babushkai/system-design-patterns/releases/latest"><img alt="PDF and EPUB" src="https://img.shields.io/github/v/release/babushkai/system-design-patterns?style=flat-square&label=pdf%20%C2%B7%20epub&color=8a5a3b"></a>
-  <img alt="22 parts, 193 chapters" src="https://img.shields.io/badge/22%20parts-193%20chapters-4a3a30?style=flat-square">
+  <img alt="22 parts, 194 chapters" src="https://img.shields.io/badge/22%20parts-194%20chapters-4a3a30?style=flat-square">
   <a href="https://design.babushkai.com/ja/"><img alt="English and Japanese" src="https://img.shields.io/badge/English-%E6%97%A5%E6%9C%AC%E8%AA%9E-4a3a30?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4a3a30?style=flat-square"></a>
 </p>
@@ -91,7 +91,7 @@ Chapters own one concept each. Where two designs meet, the boundary is stated in
 
 ### Staff design reviews
 
-Start with a disputed ticket charge. Before reading each analysis, write down the invariant, the limiting resource and the evidence you would need to reopen traffic. The numbers are illustrative workloads. Each review links to the next.
+This guided path connects 18 design reviews. Start with a disputed ticket charge. Before reading each analysis, write down the invariant, the limiting resource and the evidence you would need to reopen traffic. The numbers are illustrative workloads. Each review links to the next.
 
 - [Can you defend the last seat after a lost response?](21-reference-designs/05-ticketing-inventory-reservation.md#staff-review)
 - [Can the seat map and the receipt disagree?](01-foundations/04-consistency-models.md#staff-review)
@@ -110,6 +110,7 @@ Start with a disputed ticket charge. Before reading each analysis, write down th
 - [Can more workers rescue the crawl deadline?](21-reference-designs/03-web-crawler.md#staff-review)
 - [Can a replay change yesterday's invoice?](21-reference-designs/04-ad-click-aggregation.md#staff-review)
 - [Can the standby open six seconds after a crash?](21-reference-designs/06-order-matching-engine.md#staff-review)
+- [Which stage counted a reaction twice?](21-reference-designs/07-reactions-and-leaderboards.md#staff-review)
 
 ### Reading tracks
 
@@ -192,7 +193,7 @@ Each case study starts from a product you can use today and works back to the me
 ## Table of Contents
 
 <details open>
-<summary><strong>22 parts, 193 chapters</strong></summary>
+<summary><strong>22 parts, 194 chapters</strong></summary>
 
 <!-- BOOK_TOC:START -->
 
@@ -424,6 +425,7 @@ Each case study starts from a product you can use today and works back to the me
 - [Ad Click Aggregation: Event Time, Deduplication, and Reconciliation](21-reference-designs/04-ad-click-aggregation.md)
 - [Ticketing and Inventory Reservation: Holds, Contention, and Fair Admission](21-reference-designs/05-ticketing-inventory-reservation.md)
 - [Order Matching Engine: Sequencing, Determinism, and Replay](21-reference-designs/06-order-matching-engine.md)
+- [Reactions and Leaderboards](21-reference-designs/07-reactions-and-leaderboards.md)
 
 ### Part 22: Always-On Agents
 - [Always-On Agents: The Standing Process Model](22-always-on-agents/01-always-on-agent-fundamentals.md)

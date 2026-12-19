@@ -713,6 +713,12 @@ An exercise should test the whole socio-technical system. Running a failover com
 11. Which contributing conditions and failed safeguards explain the event?
 12. Which corrective control is owned, verifiable, and worth its complexity?
 
+## Staff Review
+
+**Errors stop after rollback but 8,000 orders remain pending. Is recovery complete?**
+
+At 100 extra completions/s the backlog needs at least 80 seconds. Keep reconciliation assigned and report service recovery separately from customer remediation.
+
 ## Key Takeaways
 
 1. Declare on credible impact/risk; root cause is not a prerequisite.

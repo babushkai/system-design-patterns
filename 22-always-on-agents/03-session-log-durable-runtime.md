@@ -176,6 +176,12 @@ The runtime choice follows from how long the agent waits and how costly a repeat
 
 Whichever is chosen, four questions should have written answers before the agent holds real authority. What is the unit of re-execution after a crash? Which tools are not idempotent, and what does the agent do when one is in doubt? What does a new context read first, and how does it verify it? And how is a new model version tested against this agent's own history before it acts?
 
+## Staff Review
+
+**A session log ends with a tool call and no result. What should recovery append?**
+
+Record the outcome as unresolved and query by operation ID before repeating effects. Simulate a crash after external success and verify recovery appends evidence without issuing another command.
+
 ## Key Takeaways
 
 - The session log is the agent. Brains are stateless readers and appenders; hands are disposable executors behind `execute(name, input)`.

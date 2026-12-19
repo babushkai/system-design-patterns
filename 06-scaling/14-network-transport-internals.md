@@ -745,6 +745,12 @@ Start with a flame graph and queue evidence showing that ordinary kernel packet 
 
 The test passes only when the chosen hypothesis is visible in transport state and the application result remains correct. “No request failed” is insufficient if fallback, replay, queueing, or CPU cost silently moved.
 
+## Staff Review
+
+**A 1 Gbit/s path has 80 ms RTT. Why does a 1 MB window underuse it?**
+
+The bandwidth-delay product is 10 MB. A 1 MB in-flight limit permits about 100 Mbit/s absent other constraints. Compare window, loss and application stalls before widening buffers.
+
 ## Key Takeaways
 
 1. **State the latency ledger's assumptions.** Reused encrypted transport is approximately one RTT to first byte; new TCP plus TLS 1.3 is approximately three; new QUIC 1-RTT is approximately two; QUIC 0-RTT is resumed prior state and still replay-constrained.

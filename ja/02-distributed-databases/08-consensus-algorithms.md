@@ -799,6 +799,20 @@ Fixes:
   - Check quorum: leader steps down if can't reach majority
 ```
 
+## Megastoreのエンティティグループ
+
+カレンダー単位で複製すれば同じ予定表の競合を判定できるが、40人の招待は最大40個の別グループに及ぶ。主催者側の合意だけでは全員の承諾にならない。招待なら送信予定と会議を保存し回答待ちにする。会議室の排他予約は部屋側の確定を待つ。主催者の記録直後に停止し、予約証明のない部屋が確定と表示されないか確認する。 [Google's Megastore paper](https://research.google/pubs/megastore-providing-scalable-highly-available-storage-for-interactive-services/)
+
+## Bitcoinと競合する履歴
+
+同じ出力を別々に使う二つの枝では、最初に見た取引が累積作業量による履歴選択の後に外れうる。高さだけでは枝を識別できない。ブロックIDと親を保存し、旧枝を逆順に外して新枝を順に適用する。分岐点からの再生と残高、取引の所属を照合し、観測と不可逆な処理を分ける。 [Bitcoin paper](https://bitcoin.org/bitcoin.pdf)
+
+## 設計演習
+
+**ABCからCDEへ直接変えてよいか。**
+
+ABとDEは交わらない多数派だ。移行中は新旧両方の多数を要求し、C停止と分断で両側が勝手に進まないか確認する。
+
 ---
 
 ## 重要なポイント

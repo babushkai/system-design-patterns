@@ -246,6 +246,12 @@ Useful invariant tests include: no committed manifest has a missing block; apply
 7. Include repair, compaction, migration, and garbage collection in capacity, not just foreground reads and writes.
 8. Design client determinism and failure simulation as architecture, not test polish.
 
+## Staff Review
+
+**Two offline clients rename and edit the same file. Should sync create two files?**
+
+Address edits by stable file ID and renames by parent plus name. Merge independent changes. Race two edits to the same base separately and preserve both versions when content cannot merge.
+
 ## References
 
 - [Dropbox: Inside the Magic Pocket, 2016](https://dropbox.tech/infrastructure/inside-the-magic-pocket)

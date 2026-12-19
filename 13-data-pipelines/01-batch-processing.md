@@ -376,6 +376,12 @@ Verification should assert invariants at the protocol boundary, not only compare
 
 Prefer the simplest execution mode that meets freshness, replay, and correction requirements. Add a second path only after naming the invariant that one path cannot satisfy.
 
+## Staff Review
+
+**A join has 1,000 reducers but one key owns 40% of input. Where does extra parallelism stop helping?**
+
+All values for that key converge. Salt the large side into 20 buckets and replicate only that key's small-side rows. Each salted slice now carries about 2% of original input before replication. Compare output multiplicities, especially unmatched rows for outer joins.
+
 ---
 
 ## References

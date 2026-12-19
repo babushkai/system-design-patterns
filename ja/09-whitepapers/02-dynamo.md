@@ -987,6 +987,12 @@ class AntiEntropyService:
 - Gossipプロトコル
 - Sloppy QuorumとHinted Handoff
 
+## 設計演習
+
+**長期停止後に読取修復だけで戻るか。**
+
+未読キーは直らない。担当範囲をそろえて要約を比較し、不一致部分だけたどる。読取なしで差を測る。
+
 ---
 
 ## 主な学び

@@ -869,6 +869,12 @@ SHOW VARIABLES LIKE 'innodb_doublewrite';               -- should be ON
 SHOW VARIABLES LIKE 'sync_binlog';                      -- should be 1 for durability
 ```
 
+## VoltDB and Transaction Locality
+
+The [VoltDB execution model](https://docs.voltdb.com/v7docs/UsingVoltDB/IntroHowVoltDBWorks.php) illustrates why the shape of the transaction matters. Suppose each account lives on one partition and a local procedure occupies that partition for 200 microseconds. The serial ceiling is 5,000 calls/s before overhead. A single merchant receiving 8,000 credits/s cannot be rescued by adding unrelated partitions.
+
+Try splitting merchant receipts into independent buckets. Credits can spread, but a withdrawal against the aggregate balance now needs coordination or allocated spending rights. A procedure that quietly reads another bucket breaks the single-partition assumption. Compare local credits, cross-partition transfers and a skewed merchant burst under equal total load. Track queue residence by partition and verify that concurrent withdrawals cannot overspend.
+
 ---
 
 ## Key Takeaways

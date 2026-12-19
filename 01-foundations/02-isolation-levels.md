@@ -334,6 +334,12 @@ Assert that at most one commits or that the invariant still holds. Add histories
 
 The correct level is selected per transaction class. One service can reasonably use read committed for independent inserts, version CAS for user edits, and serializable transactions for a cross-row financial invariant.
 
+## Staff Review
+
+**Two doctors each see two on call and update different rows. Which lock is missing?**
+
+Lock a shared shift row before counting under fresh reads, or use serializable transactions and retry the entire decision. Synchronize both reads in a test. Per-doctor uniqueness still allows an empty shift.
+
 ---
 
 ## Key Takeaways

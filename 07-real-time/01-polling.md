@@ -383,6 +383,12 @@ Ask in this order:
 
 Then verify the non-negotiable contract: retained replay, snapshot boundary, idempotent reducer, explicit ordering scope, bounded queues, auth rotation, drain protocol, regional cursor semantics, and tested failure recovery. If those are absent, changing transport only changes how quickly the system fails.
 
+## Staff Review
+
+**A million idle clients poll every five seconds. What replaces 200k requests/s?**
+
+Persistent streams trade polls for a million sockets and reconnect state. Break one gateway and replay reconnections with jitter. Check that clients resume from a cursor without missing changes.
+
 ---
 
 ## Key Takeaways

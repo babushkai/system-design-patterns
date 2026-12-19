@@ -266,6 +266,12 @@ The reusable migration pattern is: create a narrow stable boundary, shadow real 
 6. Make resume a retained-prefix contract with an explicit fallback to full sync.
 7. Put stable service boundaries around storage so migrations can be shadowed and reversed.
 
+## Staff Review
+
+**A huge room sends 50 messages/s to 100k connected users. Which queue fills first?**
+
+Five million deliveries/s can overwhelm outbound gateways while persistence stays idle. Track slow sockets separately and let them resume by sequence. Stall one gateway and check unaffected rooms.
+
 ## References
 
 - [Discord Gateway documentation](https://docs.discord.com/developers/events/gateway)

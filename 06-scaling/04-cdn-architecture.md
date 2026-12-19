@@ -384,6 +384,12 @@ Canary new cache-key/config logic by request shadowing: compute old and new keys
 
 Changing CDN provider repeats this discipline. Dual-CDN routing can improve failure isolation, but purge, key semantics, TLS configuration, log definitions, and stale rules must be reconciled; otherwise the two providers serve different security policies.
 
+## Staff Review
+
+**One personalized response enters a shared edge cache. Is purging its URL sufficient?**
+
+Stop shared caching for the route, enumerate cache-key variants and invalidate them. Replay requests from two identities at different edges. Inspect response bodies as well as hit headers before reopening.
+
 ## Design Review Questions
 
 1. What exact inputs can change response bytes or authorization, and are all in the key?

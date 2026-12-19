@@ -412,6 +412,19 @@ Verify emitted revisions, not only final values. Two pipelines can converge to t
 
 ---
 
+## When One Input Falls Silent
+
+An event-time join retains ten minutes of records on both sides. At 50,000 events/s per side and 160 bytes per record, the payload alone needs 9.6 GB. An 8 GB state budget is already too small.
+
+Now stop the right input for five minutes. Assume expiry depends on the minimum input watermark and that it stops advancing. The left input adds 15 million records, another 2.4 GB. Unlike a compute bottleneck, this backlog can grow while CPU falls.
+
+| Intervention | Benefit | Failure to test |
+|---|---|---|
+| Mark the quiet input idle | Other inputs can advance the watermark and release state. | On resumption an old match may arrive after its partner was evicted. |
+| Slow the faster input | Limits the lead in event time when the source supports throttling. | Backlog moves to the source. Check retention and catch-up time. |
+
+Choose using the cost of a missed match. For billing, preserve enough history for reconciliation. For a live estimate, publish an explicit late-correction policy. Resume the quiet input with a known matching record at the eviction boundary and compare the emitted pair IDs against an offline join. See [Flink's watermark controls](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/event-time/generating_watermarks/).
+
 ## Decision Framework
 
 | Design question | Stronger fit |

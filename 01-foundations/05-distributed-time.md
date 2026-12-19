@@ -292,6 +292,12 @@ Property tests should assert the clock condition: whenever the harness creates a
 6. **Does time grant authority?** Add an authority-owned epoch/fencing check.
 7. **What happens outside the clock bound?** Define fail-closed, degraded, or alternate-authority behavior before production.
 
+## Staff Review
+
+**A writes at 10:00:02 and B at 10:00:01. Can B have observed A?**
+
+Yes. Clock offsets can reverse the timestamps. Carry the dependency with B and delay its visibility until A is available. Inject opposing clock offsets and verify readers never observe an orphan reply.
+
 ---
 
 ## Key Takeaways

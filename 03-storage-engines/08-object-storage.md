@@ -523,6 +523,16 @@ When moving providers/layouts:
 
 ---
 
+## Expiring a Paste
+
+A paste service promises that no new read starts after expiry. At minute nine a reader requests a ten-minute paste. Issuing a fresh ten-minute object URL extends access to minute nineteen.
+
+Store a random public ID, immutable object version, owner, visibility and absolute expiry. Stage the bytes first. Publish the mapping only once the object is readable. If publication fails, collect the unreferenced upload later. On a lost reply, resolve the creation key to the same mapping rather than extending its lifetime.
+
+For scheduled expiry, cap every URL and cache deadline at the original expiry, allowing for clock uncertainty. For immediate owner revocation, a previously issued direct URL may still work. Route reads through an authorization gate and keep the origin private. Never reuse an expired ID for a different object.
+
+Test three paths after deletion. Request the mapping, reuse a captured URL and ask a warm edge for the body. A 404 on the first path proves little about the other two. Track physical deletion separately, including retained object versions. Previously downloaded copies remain outside this guarantee.
+
 ## Design Review Framework
 
 Ask:

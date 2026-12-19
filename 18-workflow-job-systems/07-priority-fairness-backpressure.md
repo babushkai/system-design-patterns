@@ -385,6 +385,12 @@ Before production, answer:
 7. How are inaccurate or malicious cost declarations contained?
 8. What evidence proves the scheduler honored the policy?
 
+## Staff Review
+
+**Premium work arrives at 95 jobs/s against 100 slots completing one job/s each. Can ordinary traffic at 10/s remain stable?**
+
+Only five jobs/s remain under strict priority. Reserve a minimum share and reject excess or expand capacity. Verify maximum waiting age for both classes under sustained load.
+
 ---
 
 ## Key Takeaways

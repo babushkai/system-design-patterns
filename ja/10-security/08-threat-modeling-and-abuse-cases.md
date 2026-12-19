@@ -279,6 +279,12 @@ risk = P(exploitability) x detectability x blast radius x remediation cost
 9. 検証はモデルの一部: 認可ポリシーから生成したマトリクス、デプロイ済み環境で走らせるアビュースケース、fail closed を証明するアイデンティティカオス
 10. 露出でスコープし90分に区切る。判断を変えられないモデルは維持ではなく削除する
 
+## 設計演習
+
+**無料出力の生成費が高い。**
+
+投入前に容量と計算枠を確保し実績で精算する。正当な大量処理と反復要求を混ぜ拒否率を比べる。
+
 ## 参考文献
 
 - [Shostack, *Threat Modeling: Designing for Security* (Wiley, 2014)](https://shostack.org/books/threat-modeling-book)

@@ -503,6 +503,12 @@ Use a synthetic canary that emits known counter, gauge, and histogram patterns w
 11. How do regional rules continue while global views expose partial coverage?
 12. What telemetry proves the metrics system itself is fresh and complete?
 
+## Staff Review
+
+**Can averaging per-host p99s describe the fleet?**
+
+A quiet host and a busy host receive equal weight. Merge compatible bucket counts before estimating quantiles. Replay uneven traffic and compare with raw request durations.
+
 ## Key Takeaways
 
 1. Metric correctness starts with instrument, unit, aggregation, temporality, and reset semantics.

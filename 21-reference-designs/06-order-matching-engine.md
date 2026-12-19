@@ -196,6 +196,12 @@ Track sequencer latency, commit latency to quorum, engine service time per messa
 
 Verify by replay. Every production journal is a regression test: replay it against a candidate build and require byte-identical output, or an explained difference for an intended rule change. Run randomized order flow through deterministic simulation with injected crashes at every point between sequencing, commit, matching, and output release, and check the invariants: no trade without two matching orders, quantities conserved, priority respected, and no released output without a committed input.
 
+## Closing an Auction
+
+A bidder submits 105 at 11:59:59.990. The gateway receives it before noon, but the auction owner sequences it after CLOSE. Define the eligibility boundary in advance. Under a sequenced-close contract the bid is late. Under an ingress-time contract the owner needs evidence that every authorized ingress has drained eligible bids before declaring a winner. One partitioned gateway can delay finality.
+
+For a simple highest-bid auction, store auction ID, bidder, operation ID, amount in integer minor units and owner sequence. Reject conflicts on operation reuse. Break ties by earliest accepted sequence. Apply CLOSE once in the same log and publish the winner through a durable intent. Replay an equal bid, a lost success reply and a duplicated close. Compare the winning bid ID and payment operation ID after failover. A continuous order book would have matched earlier, before the intervening higher bid.
+
 ## Staff Review
 
 ### Can the standby open six seconds after a crash?
@@ -208,7 +214,7 @@ Snapshot the input position, price-time queues, remaining quantities, deduplicat
 
 Block new matching until the previous owner is fenced and the committed prefix is applied. Compare ordered executions and position deltas with an independent replay as well as book checksums. A checksum of resting orders cannot detect the missing trade.
 
-Next review → [Can you defend the last seat after a lost response?](../21-reference-designs/05-ticketing-inventory-reservation.md#staff-review)
+Next review → [Which stage counted a reaction twice?](./07-reactions-and-leaderboards.md#staff-review)
 
 ## Design Review Questions
 

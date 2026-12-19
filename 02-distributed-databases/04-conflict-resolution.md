@@ -210,6 +210,12 @@ Property tests should randomly permute, duplicate, batch, and replay updates and
 7. What repair capacity drains divergence after the longest supported partition?
 8. If coordination is required, should the API reject immediately rather than acknowledge a promise it may later revoke?
 
+## Staff Review
+
+**A cart merge resurrects a removed item. Is union wrong?**
+
+Record which add IDs the removal observed. Suppress those IDs and preserve a concurrent fresh add if that is the intended policy. Replay both delivery orders after compaction to expose lost removal history.
+
 ## References
 
 - [DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* (SOSP 2007)](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)

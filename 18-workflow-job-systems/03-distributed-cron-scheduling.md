@@ -635,6 +635,12 @@ Before designing a scheduler, answer:
 
 The smallest scheduler is usually the best one, but “small” still requires durable identity and explicit failure semantics. Adding replicas without those properties only duplicates the uncertainty.
 
+## Staff Review
+
+**A job runs at 02:30 local time. What happens when that time repeats or disappears?**
+
+Define whether identity is a business date or a physical instant. Persist the zone and schedule version. Replay both clock transitions and assert the contracted number of executions.
+
 ---
 
 ## References

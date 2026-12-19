@@ -205,6 +205,12 @@ The authors reported more than 0.5 million CloudKit disk-years without detected 
 6. Simulator confidence depends on model fidelity and controlled nondeterminism.
 7. Storage-server engine details in current releases may differ from the paper.
 
+## Staff Review
+
+**A transaction sees an empty range through a snapshot read and inserts a reservation. Can another writer do the same?**
+
+Without a read conflict on the predicate both may proceed. Protect the relevant range or contend on one guard key. Race two disjoint inserts and verify the capacity invariant.
+
 ## Design Review Questions
 
 1. Which exact log acknowledgments make commit durable under each replication policy?

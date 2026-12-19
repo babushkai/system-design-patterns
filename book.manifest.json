@@ -333,7 +333,8 @@
         {"route": "21-reference-designs/03-web-crawler", "title": {"en": "Web Crawler", "ja": "Webクローラ"}},
         {"route": "21-reference-designs/04-ad-click-aggregation", "title": {"en": "Ad Click Aggregation", "ja": "広告クリック集計"}},
         {"route": "21-reference-designs/05-ticketing-inventory-reservation", "title": {"en": "Ticketing & Inventory Reservation", "ja": "チケット販売と在庫予約"}},
-        {"route": "21-reference-designs/06-order-matching-engine", "title": {"en": "Order Matching Engine", "ja": "注文マッチングエンジン"}}
+        {"route": "21-reference-designs/06-order-matching-engine", "title": {"en": "Order Matching Engine", "ja": "注文マッチングエンジン"}},
+        {"route": "21-reference-designs/07-reactions-and-leaderboards", "title": {"en": "Reactions and Leaderboards", "ja": "リアクションとランキング"}}
       ]
     },
     {

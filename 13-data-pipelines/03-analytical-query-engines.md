@@ -167,6 +167,20 @@ Track bytes scanned versus bytes in the table per query (pruning effectiveness),
 
 Verify correctness by differential testing against a reference engine on generated queries and data, including `NULL` handling, empty inputs, and overflow. Verify robustness with a query at every configured limit, a worker killed mid-shuffle, a table with adversarial skew, and a statistics refresh withheld after a large load.
 
+## When a Faster Operator Slows the Query
+
+A query spends 200 ms of its 1,000 ms in a filter. A native implementation runs that filter four times faster. The other 800 ms are unchanged. The entire budget for crossing between execution formats is therefore 150 ms.
+
+| Physical plan | Filter | Conversion | Total |
+|---|---:|---:|---:|
+| Original | 200 ms | 0 ms | 1,000 ms |
+| Native filter between two row operators | 50 ms | 180 ms | 1,030 ms |
+| Native filter inside a compatible batch pipeline | 50 ms | 30 ms | 880 ms |
+
+These are illustrative serial timings. For a parallel plan, measure elapsed time along the critical path. A conversion that overlaps a scan costs less than its CPU profile suggests. A conversion that holds both representations live can force a spill elsewhere.
+
+Pin the input snapshot, memory limit and cache state. Compare output multisets, including repeated rows, nulls and decimal boundaries. Then run the same query with one expression that forces fallback. Record the locations of conversion operators and peak live bytes. Enable the fast path only for plans where saved work exceeds boundary costs.
+
 ## Decision Framework
 
 | Situation | Choice | Reason |

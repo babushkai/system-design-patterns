@@ -242,3 +242,4 @@ Next review → [Can the standby open six seconds after a crash?](../21-referenc
 - [Analytical Query Engines](../13-data-pipelines/03-analytical-query-engines.md): serving sums over ads, time ranges, and dimensions interactively
 - [Probabilistic Sketches](../03-storage-engines/10-probabilistic-sketches.md): unique-user counts per ad without carrying identifiers into aggregates
 - [URL Shortener](./01-url-shortener.md): the same click pipeline behind a smaller product, with caching as an extra undercount
+- [Reactions and Leaderboards](./07-reactions-and-leaderboards.md): reconciling cancellations before selecting the global winners

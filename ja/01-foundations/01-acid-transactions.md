@@ -972,6 +972,10 @@ SHOW VARIABLES LIKE 'innodb_doublewrite';               -- should be ON
 SHOW VARIABLES LIKE 'sync_binlog';                      -- should be 1 for durability
 ```
 
+## VoltDBと取引の局所性
+
+分割内の処理が200マイクロ秒なら直列上限は毎秒5千件。1店舗に8千件なら他の分割を増やしても解決しない。入金を分ければ分散できるが、合計残高からの引出には調停か事前配分が要る。同じ総負荷で局所入金、分割間送金、人気店集中を比べる。分割別の待ちと同時引出時の残高を調べる。 [VoltDB execution model](https://docs.voltdb.com/v7docs/UsingVoltDB/IntroHowVoltDBWorks.php)
+
 ---
 
 ## 重要なポイント

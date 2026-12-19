@@ -592,6 +592,12 @@ User manually resolves
 Prevention is simpler than resolution
 ```
 
+## 設計演習
+
+**削除商品が統合で復活した。**
+
+削除時に観測した追加IDを抑止し、同時の新規追加を残す方針を明示する。圧縮後に両順序で再生する。
+
 ---
 
 ## 重要なポイント

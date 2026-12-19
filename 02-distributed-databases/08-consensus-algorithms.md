@@ -218,6 +218,24 @@ Use model checking or specification for ballot/log/membership invariants, implem
 7. Can quorum replication, snapshots, and replacement fit the latency and recovery-capacity budget?
 8. Has the implemented protocol (not only the paper algorithm) been model- and history-tested?
 
+## Megastore Entity Groups
+
+[Google's Megastore paper](https://research.google/pubs/megastore-providing-scalable-highly-available-storage-for-interactive-services/) makes the entity group a replication boundary. Consider a calendar service. One group per calendar keeps a meeting and that calendar's conflict check together. Inviting 40 people now crosses up to 40 additional groups. Consensus inside the organizer's group cannot promise that every attendee accepted.
+
+Compare two contracts. For invitations, commit the meeting and a durable fanout intent, then expose pending replies. For exclusive room bookings, place the conflicting intervals under the room's authority and obtain its decision before promising the room. Crash between the organizer write and room confirmation. A calendar entry may survive, but the UI must not display a guaranteed room without a reservation receipt.
+
+## Bitcoin and Competing Histories
+
+A majority-committed log and a proof-of-work chain expose different evidence to a reader. In the [Bitcoin paper](https://bitcoin.org/bitcoin.pdf), competing histories can be resolved as more work accumulates. Consider two branches that each contain a different spend of the same output. A reader that sees only the first branch can later discover that its observed transaction is absent from the selected history.
+
+Model the indexer as a reversible projection keyed by block identity and parent. Detach the abandoned suffix in reverse order, then attach the selected suffix in forward order. Compare balances and transaction inclusion with an independent replay from the fork point. A block height alone cannot identify the branch. Keep observed inclusion separate from downstream actions that cannot be undone.
+
+## Staff Review
+
+**Can ABC switch directly to CDE because both configurations share C?**
+
+AB and DE are disjoint majorities. During the transition require a majority of each configuration under joint consensus. Partition AB from DE with C unavailable and verify neither side independently advances the log.
+
 ## References
 
 - [Fischer, Lynch, and Paterson, *Impossibility of Distributed Consensus with One Faulty Process* (JACM 1985)](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)

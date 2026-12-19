@@ -182,6 +182,12 @@ A design review can skip the CP-or-AP argument entirely. For every operation, we
 
 The useful CAP question is: **when required participants cannot communicate, which operations stop, which return a weaker result, which remain unresolved, and which may diverge?**
 
+## Staff Review
+
+**A partition isolates a shop with 12 prepaid sale rights. Can it accept order 13?**
+
+Spend the 12 locally and decline further sales. The other side must already exclude those rights. Reconnect after both sides exhaust their allocations and reconcile unique redemptions against stock.
+
 ## References
 
 - Gilbert, S., and Lynch, N. [Brewer’s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services](https://doi.org/10.1145/564585.564601). SIGACT News, 2002.

@@ -569,6 +569,12 @@ Run game days that fail the measurement path separately from the service. An SLO
 11. How do regional results aggregate with explicit coverage and failover population?
 12. Can the result be reproduced from versioned base counts and objective definition?
 
+## Staff Review
+
+**A 99.9% request SLO covers 20 million requests. What does a 4,000-error release consume?**
+
+The allowance is 20,000 bad requests, so the release spends 20%. Recalculate with the actual rolling denominator and previous failures before approving another rollout.
+
 ## Key Takeaways
 
 1. An SLO begins with eligible/good/bad/excluded/unknown semantics, not a target percentage.

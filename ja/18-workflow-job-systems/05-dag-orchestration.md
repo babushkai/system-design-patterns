@@ -103,6 +103,12 @@ Backfillは本番負荷です。
 - dataset freshness
 - output row counts and quality checks
 
+## 設計演習
+
+**昨日分を訂正した。**
+
+7日移動和なら出力7日分に影響する。依存先だけ再計算し他の日の内容一致を確認する。
+
 ## 関連パターン
 
 - [Batch Processing](../13-data-pipelines/01-batch-processing.md)

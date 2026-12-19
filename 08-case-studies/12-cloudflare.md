@@ -225,6 +225,12 @@ Do not add independent p99 values and call the result a p99. Preserve per-reques
 
 Cells and a homogeneous fleet are not opposites at every layer. Cloudflare can expose a uniform global service while still using process, machine, object, or storage failure domains internally. See [Cell-Based Architecture](../06-scaling/11-cell-based-architecture.md).
 
+## Staff Review
+
+**One edge location serves a stale rule. Should routing immediately evacuate it?**
+
+Compare policy digests first. A shared faulty revision follows traffic, while a stuck local deployment may justify draining. Verify spare capacity at the receiving locations and replay the failing request there.
+
 ## Design Review Questions
 
 1. Which routing layer chooses the site, machine, process, and state owner, and how stale can each decision be?

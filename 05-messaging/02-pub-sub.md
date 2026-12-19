@@ -284,6 +284,12 @@ Before creating a topic, answer:
 6. What tenant/region/privacy boundaries apply to every copy?
 7. How will subscriber effects tolerate the selected delivery semantics?
 
+## Staff Review
+
+**A new analytics subscriber stalls. Should it slow order confirmation?**
+
+Give it an independent cursor and lag budget. At 2 MB/s a six-hour stall retains 43.2 GB. Decide when to rebuild from snapshots and verify transactional consumers still progress.
+
 ## References
 
 - [CloudEvents Specification](https://github.com/cloudevents/spec)

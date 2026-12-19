@@ -440,6 +440,12 @@ Measure goodput and user-visible deadline success. Fast breaker rejection alone 
 
 Start with deadline propagation and concurrency bounds. Add an error-state breaker when failing calls waste meaningful capacity or amplify a cascade, and only at a scope whose outcomes have one interpretation.
 
+## Staff Review
+
+**A thousand open breakers each allow one probe per second. Can a recovering service handle 200/s?**
+
+The probes alone exceed capacity fivefold. Allocate a fleet-wide recovery budget, stagger attempts and expand only after sustained success. Hold the dependency at 200/s during rehearsal.
+
 ---
 
 ## References

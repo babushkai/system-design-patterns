@@ -217,6 +217,12 @@ Property tests should prove range coverage with no gaps/overlaps, deterministic 
 7. Do replica placements survive the named correlated failure while retaining quorum?
 8. Is operational online resharding mature enough for this logical scheme?
 
+## Staff Review
+
+**Doubling partitions leaves one writer at 95% CPU. What should move?**
+
+Measure load by key inside the partition. Moving an indivisible hot key moves the bottleneck. Split by actor only if independent updates commute. Reassemble a full total and test skew before repartitioning history.
+
 ## References
 
 - [Karger et al., *Consistent Hashing and Random Trees* (STOC 1997)](https://doi.org/10.1145/258533.258660)

@@ -172,6 +172,12 @@ Use the cheapest evaluator that can make the decision trustworthy:
 
 Choose the dataset before the grader, and the acceptance decision before tuning the system. If no evaluator can distinguish an improvement from a regression, the product requirement is underspecified; adding a more confident judge does not solve it. Evals become an engineering function when they own dataset lineage, grader calibration, release thresholds, production sampling, and the path from incident to permanent regression case.
 
+## Staff Review
+
+**A judge prefers the new answer 60% of the time. Does ordering explain the win?**
+
+Swap answer positions on the same examples, blind model names and audit inconsistent pairs manually. Report ties separately and compare against human decisions on consequential errors.
+
 ## Key Takeaways
 
 - An eval is a versioned measurement experiment over a dataset, evaluator, system revision, and environment, not a single score.

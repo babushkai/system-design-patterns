@@ -134,6 +134,12 @@ flowchart TB
 - worker utilization
 - downstream latencyとthrottle
 
+## 設計演習
+
+**100人で各5秒、毎秒30件を受ける。**
+
+処理は毎秒20件で毎分600件増える。均衡だけでも50人追加が要る。先に依存先上限を測る。
+
 ## 関連パターン
 
 - [メッセージキュー](../05-messaging/01-message-queues.md)

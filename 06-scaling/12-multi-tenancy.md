@@ -638,6 +638,12 @@ Ask:
 
 Choose pooling when logical controls, fair sharing and lifecycle tooling meet the risk/cost contract. Choose bridge/cell/silo where stronger data, failure, performance, residency, key or operational boundaries justify their recurring control-plane cost. Design movement before the first tenant outgrows its tier.
 
+## Staff Review
+
+**Two tenants submit equal request counts but one runs 50 times longer. Is round robin fair?**
+
+Equal starts give the slow tenant roughly 50/51 of occupied time under sustained demand. Budget concurrent work per tenant and test short-request latency while the heavy queue stays full.
+
 ---
 
 ## References

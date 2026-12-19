@@ -294,6 +294,12 @@ Validate the model with open-loop load and trace replay. Include cold starts, ca
 
 Begin with canonical session state and task-level measurement. Add affinity only after measuring reusable-prefix value; add tiered KV only after comparing promotion with re-prefill; add speculation only after acceptance profiling; and add disaggregated or heterogeneous placement only when phase-specific goodput justifies its queues and transfers. Every optimization must degrade to correct cold execution when its derived state disappears.
 
+## Staff Review
+
+**A ten-step agent restarts its entire prompt after every tool. How expensive is history growth?**
+
+With 1k new tokens before each call and no reuse, the ten calls process 55k cumulative input tokens excluding the base prompt. Measure actual prefix reuse and lost context after compaction.
+
 ## Key Takeaways
 
 - The unit of operation is a task composed of turns, tools, waits, and fan-out; request metrics alone misprice and misdiagnose it.

@@ -129,6 +129,20 @@ Apache Kafka's later replication design added a leader and replicas for each par
 
 What survived is the architectural core: partitioned append logs, immutable offsets, batched sequential I/O, pull-based consumers, replay, and retention decoupled from individual subscriptions.
 
+### A committed record and a missing effect
+
+In [modern Kafka](https://kafka.apache.org/41/design/design/), a producer gets a successful acknowledgement for record 89. A broker fails. A new consumer takes over at offset 90, yet the order represented by 89 never reaches the warehouse. Which evidence would distinguish a lost record from a skipped one?
+
+| Boundary | Evidence to collect | What it establishes |
+|---|---|---|
+| Partition replication | Producer acknowledgement mode, in-sync replicas at the write, leader changes and the surviving log | With [acks=all](https://kafka.apache.org/41/configuration/producer-configs/) the in-sync set acknowledges. The configured replication factor alone cannot tell you which copies were current. |
+| Consumer ownership | Group generation, assignment history and committed next offset | A new owner starting at 90 normally skips 89. Committing 90 says nothing about a warehouse transaction. |
+| External effect | Warehouse receipt keyed by event ID | A matching receipt can resolve a lost reply. An absent receipt calls for reconciliation before replay. |
+
+Reproduce the incident by pausing the handler for 89 after polling it. Commit the poll position, force a rebalance and inspect the new owner's first fetch. Then repeat with progress limited to the first unfinished record. In the second run, 89 returns. A later record that already finished may return too, so commit its receipt with its warehouse update.
+
+A Kafka transaction can couple consumed offsets to output records in Kafka. It cannot include this separate warehouse commit. Moving log segments to cheaper storage changes the cost and latency of replay without repairing a cursor that skips work.
+
 ## Design Review Questions
 
 1. What entity requires ordering, and can all its events safely share one partition?

@@ -481,6 +481,12 @@ For each deployment, write down:
 6. ambiguous-commit resolution key;
 7. tested RPO and RTO from restore, not aspiration.
 
+## Chain Replication
+
+In [chain replication](https://www.cs.cornell.edu/home/rvr/papers/OSDI04.pdf), trace an update through head A, middle B and tail C. A and B have applied 42 but C still serves 41. The client times out. A local read at A would reveal an update that the tail has not yet committed. Keep ordinary reads at the tail and treat silence as an unresolved write.
+
+Now break B. Reconfiguration must establish which updates C has already seen and forward the remaining suffix from A in order. A controller that merely connects A to C and starts with 43 may leave a hole. Fence the old path, delay the acknowledgement for 42 and compare the tail's observed sequence with completed client writes. Pipeline depth improves throughput but does not remove the latency of traversing the chain.
+
 ---
 
 ## Key Takeaways
