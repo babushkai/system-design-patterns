@@ -208,6 +208,8 @@ Choose a remedy that preserves semantics:
 
 Increasing the partition count cannot split a single indivisible key in a hash partitioner. It may create more scheduler overhead and files without reducing the hot task.
 
+Suppose one key owns 40% of the large input to an inner join. A thousand reducers still send that key to one task. Split those large-side rows evenly among 20 suffixes and copy only the matching small-side rows to all 20. Each task now handles roughly 2% of the original large input for that key. Compare output multiplicities and shuffle bytes. In an outer join, a replicated unmatched row can otherwise appear 20 times.
+
 ---
 
 ## Memory, Spill, and Local-Disk Failure
@@ -375,12 +377,6 @@ Verification should assert invariants at the protocol boundary, not only compare
 | Must readers see one atomic generation? | Natural fit | Requires transactional/upsert sink | Common serving contract |
 
 Prefer the simplest execution mode that meets freshness, replay, and correction requirements. Add a second path only after naming the invariant that one path cannot satisfy.
-
-## Staff Review
-
-**A join has 1,000 reducers but one key owns 40% of input. Where does extra parallelism stop helping?**
-
-All values for that key converge. Salt the large side into 20 buckets and replicate only that key's small-side rows. Each salted slice now carries about 2% of original input before replication. Compare output multiplicities, especially unmatched rows for outer joins.
 
 ---
 

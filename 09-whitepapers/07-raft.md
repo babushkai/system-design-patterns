@@ -142,12 +142,6 @@ What should be retained from the paper is the review method: enumerate persisten
 6. What quorum intersection protects every membership transition?
 7. Are election timeouts based on measured worst-case broadcast and pause tails?
 
-## Staff Review
-
-**A new leader finds an older-term entry on a majority. Can it commit by counting copies alone?**
-
-Use the current-term commitment rule. Replicate a current-term entry to a majority to establish the preceding prefix. Test leadership changes before and after that entry commits.
-
 ## References
 
 - [Ongaro and Ousterhout, *In Search of an Understandable Consensus Algorithm* (USENIX ATC 2014), official PDF](https://www.usenix.org/sites/default/files/cdn/atc14-paper-ongaro.pdf)

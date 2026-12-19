@@ -149,7 +149,7 @@ The parent must validate the epoch and either forward through a protocol that pr
 3. Storage dashboards show equal bytes, but its partition saturates CPU and queueing delay grows.
 4. Adding nodes moves cold partitions and leaves the indivisible key hot.
 
-The remedy is an application-level operation split, caching/replication for reads, or a deliberate striped representation, not another hash function.
+[Discord](https://discord.com/blog/how-discord-stores-trillions-of-messages) routes reads for the same channel to the same data service so that simultaneous requests for one row can share a database read. Measure requests per hot key and database reads per key separately. If every request writes a different value, coalescing reads cannot remove the bottleneck. Split independent writes across subkeys only if the read path can merge their results correctly.
 
 ### Correlated replica placement
 
@@ -216,12 +216,6 @@ Property tests should prove range coverage with no gaps/overlaps, deterministic 
 6. How much data moves for one node addition or failure, and how long can catch-up take?
 7. Do replica placements survive the named correlated failure while retaining quorum?
 8. Is operational online resharding mature enough for this logical scheme?
-
-## Staff Review
-
-**Doubling partitions leaves one writer at 95% CPU. What should move?**
-
-Measure load by key inside the partition. Moving an indivisible hot key moves the bottleneck. Split by actor only if independent updates commute. Reassemble a full total and test skew before repartitioning history.
 
 ## References
 

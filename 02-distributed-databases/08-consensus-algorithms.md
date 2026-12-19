@@ -207,17 +207,6 @@ Keep consensus WAL and metadata on storage whose flush semantics are understood.
 
 Use model checking or specification for ballot/log/membership invariants, implementation-level fault injection at every persistence boundary, and history checking for the client contract. Test duplication, delay, reordering, asymmetric partitions, long pauses, clock jumps if leases are used, and membership changes during snapshot/catch-up. A green happy-path integration test provides little evidence for consensus safety.
 
-## Decision Framework
-
-1. What exact operations require one linearizable order, and can they be partitioned into independent groups?
-2. What crash, storage, network, and Byzantine behaviors are inside the failure model?
-3. Which persisted fields preserve promises and accepted history across restart and restore?
-4. Which quorum types must intersect, including during membership change?
-5. What read protocol proves current authority and applied state?
-6. How are duplicate client commands recognized after leader and process failure?
-7. Can quorum replication, snapshots, and replacement fit the latency and recovery-capacity budget?
-8. Has the implemented protocol (not only the paper algorithm) been model- and history-tested?
-
 ## Megastore Entity Groups
 
 [Google's Megastore paper](https://research.google/pubs/megastore-providing-scalable-highly-available-storage-for-interactive-services/) makes the entity group a replication boundary. Consider a calendar service. One group per calendar keeps a meeting and that calendar's conflict check together. Inviting 40 people now crosses up to 40 additional groups. Consensus inside the organizer's group cannot promise that every attendee accepted.
@@ -230,11 +219,16 @@ A majority-committed log and a proof-of-work chain expose different evidence to 
 
 Model the indexer as a reversible projection keyed by block identity and parent. Detach the abandoned suffix in reverse order, then attach the selected suffix in forward order. Compare balances and transaction inclusion with an independent replay from the fork point. A block height alone cannot identify the branch. Keep observed inclusion separate from downstream actions that cannot be undone.
 
-## Staff Review
+## Decision Framework
 
-**Can ABC switch directly to CDE because both configurations share C?**
-
-AB and DE are disjoint majorities. During the transition require a majority of each configuration under joint consensus. Partition AB from DE with C unavailable and verify neither side independently advances the log.
+1. What exact operations require one linearizable order, and can they be partitioned into independent groups?
+2. What crash, storage, network, and Byzantine behaviors are inside the failure model?
+3. Which persisted fields preserve promises and accepted history across restart and restore?
+4. Which quorum types must intersect, including during membership change?
+5. What read protocol proves current authority and applied state?
+6. How are duplicate client commands recognized after leader and process failure?
+7. Can quorum replication, snapshots, and replacement fit the latency and recovery-capacity budget?
+8. Has the implemented protocol (not only the paper algorithm) been model- and history-tested?
 
 ## References
 

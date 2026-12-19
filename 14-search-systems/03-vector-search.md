@@ -137,6 +137,8 @@ Estimate selectivity before choosing a path. Use filter-index cardinalities, per
 
 Authorization is not an ordinary optional filter. A system may traverse forbidden nodes internally if its isolation model allows it, but it must not expose their payloads, IDs, distances, counts, cache entries, or trace attributes. For strict tenant boundaries, physically separate indexes and encryption domains may be simpler to audit.
 
+Suppose 1% of vectors belong to the requested tenant. Sampling 1,000 candidates independently at that rate gives an expected ten eligible results, but only a 54.3% chance of getting at least ten. Nearest neighbors rarely mix uniformly. Measure the fraction of queries that return ten eligible hits, then compare their recall with an exact search over that tenant’s vectors.
+
 ## Sharding and Distributed Top-k
 
 Hash sharding balances vector counts and broadcasts each unconstrained query. Semantic partitioning routes to a subset of clusters but risks routing error: the true neighbor may live in a cell the router does not probe. Tenant partitioning narrows authorization and blast radius but inherits tenant skew. Time partitioning helps retention and freshness but makes historical queries fan out.
@@ -250,12 +252,6 @@ Choose the architecture in this order:
 8. prove a model migration and rollback before relying on continuous updates.
 
 Approximation is safe when its error is measured, scoped, and reversible. Unversioned geometry is not.
-
-## Staff Review
-
-**Only 1% of vectors belong to the requested tenant. Will retrieving 1,000 candidates reliably return ten?**
-
-Ten is the expectation under uniform mixing, not a guarantee. Compare against exact tenant-scoped neighbors and measure underfilled queries. Try filtered traversal or dedicated partitions for sparse tenants.
 
 ## References
 

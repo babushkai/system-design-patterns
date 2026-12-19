@@ -194,12 +194,6 @@ If it must act externally on untrusted input without waiting, as an auto-respond
 
 If the workload truly needs all three in one run, with no human gate, treat it as a high-risk system: plan-then-execute with an external policy interpreter, the narrowest possible scopes, low budgets, full audit, and an owner who has accepted the residual risk in writing.
 
-## Staff Review
-
-**A monthly allowance resets while yesterday's operation is pending. Can the agent spend the balance twice?**
-
-Reserve funds against the original period until settlement. Carry open obligations across rollover and reconcile late receipts. Test a retry on each side of midnight.
-
 ## Key Takeaways
 
 - Assume the model can be steered by what it reads. Containment comes from controls outside it.

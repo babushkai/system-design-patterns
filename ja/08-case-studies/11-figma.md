@@ -70,12 +70,6 @@ graph TD
 4. **Postgresの物語は現代のデフォルトの道です:** 垂直分割 → 論理シャードのリハーサル → プロキシ媒介の水平シャード。各ステップは可逆。分散データベースへの書き直しは最後の手段の一手です。
 5. **マルチプレイヤーはアーキテクチャの請求書を伴うプロダクト機能です:** プレゼンス、カーソル、即時フィードバック([プレゼンス](../07-real-time/06-presence.md)、[WebSocket](/07-real-time/01-polling.md#websocket))は同じセッションサーバーに乗ります — ドキュメントの権威と同居させることが、それらを安価にするのです。
 
-## 設計演習
-
-**親の移動と子のドラッグが競合した。**
-
-座標系を決める。回転した親で両順序を再生し、属性だけでなく最終変換を比べる。
-
 ## 参考文献
 
 - [How Figma's multiplayer technology works](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/) — LWW/CRDTの推論、一次資料

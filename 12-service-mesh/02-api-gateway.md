@@ -325,6 +325,8 @@ Choose one of:
 
 Do not return HTTP success with silently missing security-sensitive or monetary fields. Do not map every child error to one generic gateway error; preserve stable problem types while redacting internal topology.
 
+If six independent dependencies must all succeed and each succeeds 99.9% of the time, the page succeeds about 99.40% of the time (0.999⁶). Let a failed recommendations panel disappear if the page still serves its purpose. A missing authorization decision must block protected data. Recalculate with observed joint failures when services share infrastructure.
+
 ### Consistency boundary
 
 Parallel reads can observe different upstream revisions. If the response requires one coherent snapshot, use a domain-owned read model, version token propagated across services, or a purpose-built aggregation service backed by consistent data. The edge cannot manufacture transactional consistency from unrelated APIs.
@@ -690,12 +692,6 @@ Keep it downstream when it requires current business state, transactional invari
 8. Can each region process safe traffic without a global synchronous dependency?
 9. How does a route change coordinate with upstream rollout and drain?
 10. Can an incident responder reconstruct the exact route and policy revision?
-
-## Staff Review
-
-**A gateway fans out to six required services, each succeeding independently 99.9% of the time. Can it promise 99.9%?**
-
-All six succeed about 99.40% of the time. Make optional panels degradable and test shared failures separately because independence is only a model.
 
 ## Key Takeaways
 

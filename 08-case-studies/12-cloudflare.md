@@ -213,6 +213,8 @@ Do not add independent p99 values and call the result a p99. Preserve per-reques
 | Durable Object host fails | One history resumes elsewhere | Storage recovery and single active placement | Object is temporarily unavailable; callers are remote |
 | One object becomes globally hot | Fleet remains healthy | Per-object backpressure and key partitioning | Atomic operations across split identities need redesign |
 
+During [Cloudflare’s June 2022 outage](https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/), a change to the order of routing policy terms withdrew critical prefixes. The rollout had already passed locations using a different network architecture. Just 19 affected facilities accounted for half of requests. A canary chosen by site count can miss both the affected architecture and most of the traffic. Include each routing design in the first stage and cap the share of requests exposed before inspecting route advertisements.
+
 ## Design Boundaries
 
 | Need | Strong fit | Poor fit |
@@ -224,12 +226,6 @@ Do not add independent p99 values and call the result a p99. Preserve per-reques
 | Volumetric dispersion | Anycast plus distributed capacity | Treating route choice as a latency or balance guarantee |
 
 Cells and a homogeneous fleet are not opposites at every layer. Cloudflare can expose a uniform global service while still using process, machine, object, or storage failure domains internally. See [Cell-Based Architecture](../06-scaling/11-cell-based-architecture.md).
-
-## Staff Review
-
-**One edge location serves a stale rule. Should routing immediately evacuate it?**
-
-Compare policy digests first. A shared faulty revision follows traffic, while a stuck local deployment may justify draining. Verify spare capacity at the receiving locations and replay the failing request there.
 
 ## Design Review Questions
 

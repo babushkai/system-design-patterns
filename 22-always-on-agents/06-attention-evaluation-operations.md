@@ -208,12 +208,6 @@ Invest in evaluation in proportion to authority. An agent that only reads and re
 
 Set objectives from the mandate. Reaction freshness comes from what the principal loses when the agent is late; the interrupt budget comes from what they will tolerate; the cost ceiling comes from what the outcomes are worth. An agent that cannot meet all three at once has the wrong mandate, and narrowing the mandate is usually the right fix.
 
-## Staff Review
-
-**Fewer notifications follow a policy change. Is attention management better?**
-
-Sample suppressed events and measure missed deadlines as well as interruptions. Replay a quiet period containing one urgent exception and verify it reaches the user exactly once.
-
 ## Key Takeaways
 
 - Human attention is the resource a standing agent spends. Runs end with a message, with nothing, or with a deferred request, and silence is a recorded, legitimate outcome.

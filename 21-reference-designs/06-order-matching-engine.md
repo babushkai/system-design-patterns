@@ -159,6 +159,16 @@ replay from 10-minute snapshot = 12,000,000 / 2e6    = 6 s
 
 The engine thread has two orders of magnitude of headroom over the busiest book. Recovery time, not throughput, drives the design: replaying a full day takes too long for a failover, so replicas stay hot and snapshots bound cold-start time. Journal throughput and the commit round trip to a quorum set the latency floor.
 
+### Recovery time beyond log replay
+
+Replaying a 12-million-message backlog at two million messages/s takes six seconds. That estimate assumes ten minutes at 20,000 messages/s with no new arrivals. If the entire interval ran at 100,000/s, the tail contains 60 million messages. With continued sequencing at 100,000/s and replay at two million/s, catch-up alone takes 60 million / 1.9 million ≈ 31.6 seconds. Snapshot loading, fencing and verification consume additional time.
+
+At sequence 801, a sell for ten units rests at 42. A marketable immediate-or-cancel buy for six arrives at 802. A cancel of the sell arrives at 803. The correct result is six traded and four cancelled. Applying the cancel first during recovery produces an empty book with zero trades. Both final books look identical.
+
+Snapshot the input position, price-time queues, remaining quantities, deduplication state and any risk reservations owned by the engine. Derive a stable execution ID from partition, input sequence and fill ordinal. A publisher that crashed after sending a fill can resend that ID to a deduplicating recipient.
+
+Block new matching until the previous owner is fenced and the committed prefix is applied. Compare ordered executions and position deltas with an independent replay as well as book checksums. A checksum of resting orders cannot detect the missing trade.
+
 ## Failure Traces
 
 ### A fill that never happened
@@ -201,20 +211,6 @@ Verify by replay. Every production journal is a regression test: replay it again
 A bidder submits 105 at 11:59:59.990. The gateway receives it before noon, but the auction owner sequences it after CLOSE. Define the eligibility boundary in advance. Under a sequenced-close contract the bid is late. Under an ingress-time contract the owner needs evidence that every authorized ingress has drained eligible bids before declaring a winner. One partitioned gateway can delay finality.
 
 For a simple highest-bid auction, store auction ID, bidder, operation ID, amount in integer minor units and owner sequence. Reject conflicts on operation reuse. Break ties by earliest accepted sequence. Apply CLOSE once in the same log and publish the winner through a durable intent. Replay an equal bid, a lost success reply and a duplicated close. Compare the winning bid ID and payment operation ID after failover. A continuous order book would have matched earlier, before the intervening higher bid.
-
-## Staff Review
-
-### Can the standby open six seconds after a crash?
-
-The six-second replay estimate assumes ten minutes at 20,000 messages/s with no new arrivals. If the entire interval ran at 100,000/s, the tail contains 60 million messages. With continued sequencing at 100,000/s and replay at two million/s, catch-up alone takes 60 million / 1.9 million ≈ 31.6 seconds. Snapshot loading, fencing and verification consume additional time.
-
-**Replay a disputed fill.** At sequence 801, a sell for ten units rests at 42. A marketable immediate-or-cancel buy for six arrives at 802. A cancel of the sell arrives at 803. The correct result is six traded and four cancelled. Applying the cancel first during recovery produces an empty book with zero trades. Both final books look identical.
-
-Snapshot the input position, price-time queues, remaining quantities, deduplication state and any risk reservations owned by the engine. Derive a stable execution ID from partition, input sequence and fill ordinal. A publisher that crashed after sending a fill can resend that ID to a deduplicating recipient.
-
-Block new matching until the previous owner is fenced and the committed prefix is applied. Compare ordered executions and position deltas with an independent replay as well as book checksums. A checksum of resting orders cannot detect the missing trade.
-
-Next review → [Which stage counted a reaction twice?](./07-reactions-and-leaderboards.md#staff-review)
 
 ## Design Review Questions
 

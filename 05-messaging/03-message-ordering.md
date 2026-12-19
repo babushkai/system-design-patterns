@@ -306,12 +306,6 @@ Then answer:
 6. What is the hot-scope serial throughput ceiling?
 7. How does rebalancing/resharding establish one cutover pivot?
 
-## Staff Review
-
-**Order 9 arrives before 8. Wait forever or apply it?**
-
-A full replacement may supersede 8. A debit delta cannot. Buffer deltas up to a deadline, then fetch the missing history. Exercise a permanently missing 8 and bound per-key memory.
-
 ## References
 
 - [Leslie Lamport: Time, Clocks, and the Ordering of Events in a Distributed System](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)

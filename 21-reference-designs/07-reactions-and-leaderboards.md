@@ -61,18 +61,24 @@ A live board can serve its previous edition with its age displayed when a shard 
 
 Build immutable partials through the cut without mixing in newer writes. Require a completion marker from every partition, including quiet ones. Persist the cut, ranking rule version, input generation and result digest in the edition manifest. Publish by conditionally moving one pointer after verification. A restarted publisher must recognize an already published edition. Roll back a bad display by repointing the live board. A prize already paid requires a separate correction process.
 
-## Staff Review
+### Tracing an extra vote through the pipeline
 
-A worker dies after updating a bucket and before acknowledging its input. On restart the board is up by one, yet every button looks correct. Where do you start?
+Suppose a worker crashes after incrementing a bucket but before acknowledging its input. After restart the leaderboard shows one extra reaction, even though each user sees the right button state. Compare the stages at a common input offset.
 
 1. Replay the affected partition from a checkpoint into a shadow generation. Compare distinct transition IDs with applied offsets. The same ID at two offsets implicates publication or consumer deduplication.
 2. Compare each bucket with an independent count of active rows at the same cut. Correct buckets and a wrong post total implicate subtotal replacement or a generation overlap.
 3. Compare complete totals with a full sort. Include ties at ranks 100 and 101, an empty partition and the split-winner example above. Compare ordered IDs, not just the sum of counts.
 4. Hold back one completion marker. Public reads should retain the previous edition. Award publication must stop. Restore the marker and repeat publication twice. Expect one immutable result and one externally recorded award per winner.
 
-A useful release gate is zero discrepancies at the audited cut, plus a separate freshness objective for the live board. A stale but reproducible result and a fast wrong answer require different responses.
+## Publication Decisions
 
-Next review → [Can you defend the last seat after a lost response?](../21-reference-designs/05-ticketing-inventory-reservation.md#staff-review)
+| Evidence at the cutoff | Live board | Awards |
+|---|---|---|
+| A partition is missing | Keep the last complete edition and display its age | Wait for the missing position |
+| All positions arrived but the independent ranking disagrees | Keep the last verified edition | Rebuild and compare the ordered winners, including ties |
+| The ranking matches but a payout response is missing | Publish the verified ranking | Reconcile the original payout ID before retrying |
+
+A freshness target governs what viewers can see. A prize requires a reproducible ranking and evidence that each winner was paid once.
 
 ## References
 

@@ -126,6 +126,20 @@ The choice involves a trade. A timeout set at the ninety-ninth percentile of nor
 
 Connection establishment generally deserves its own, shorter bound, because its failure means something different from slow execution and the remedy differs. It is also worth verifying what a runtime's timeout setting actually covers. Many libraries have separate and differently defaulted timeouts for DNS, connect, TLS, write, read, and waiting for a pooled connection, and a "request timeout" that omits pool wait can leave callers blocked indefinitely.
 
+### The last 70 milliseconds of checkout
+
+A client gives checkout 350 ms. Reserve 40 ms to return the result. The first call consumes 180 ms and jitter adds 60 ms. Only 70 ms remain for all further downstream work. The shortest useful write budget under load is 100 ms. A retry policy with two attempts left has zero useful writes left.
+
+The first call might have committed the hold. Use the remaining time for a bounded operation lookup if it fits. A missing receipt while the first transaction is running is inconclusive. Return a pending status with a lookup handle if the operation was durably accepted. Otherwise report an unknown outcome and let the client resubmit the same key. Never promise that a new key is safe.
+
+At 8,000 original calls/s and a tested ceiling of 9,000, a 20% retry wave needs 9,600 calls/s. Cap extra calls at 5% of originals across the fleet, including lookups hitting the same pool. That leaves 600 calls/s for variation. Disable independent retries in lower layers.
+
+Drop successful responses while preserving commits. Graph attempts per original, unique holds and unresolved outcomes by age. Reduce retries when queue delay grows, even if individual callers still have time.
+
+### Cold connections after a deployment
+
+At [Amazon](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/), a 20 ms timeout covered secure connection setup as well as the request. Reused connections were fast. New servers timed out just after deployment. Establishing connections at startup, before accepting traffic, removed that failure. Record connection reuse alongside the latency histogram. Otherwise a single percentile mixes two populations with different costs.
+
 ---
 
 ## Timeout Does Not Mean Failure Before Commit
@@ -493,20 +507,6 @@ The fifth test finds what configuration review cannot. All the layers are run to
 Deterministic tests with seeded timing are combined with stochastic load at production scale. Unit tests of the happy path do not reveal amplification.
 
 ---
-
-## Staff Review
-
-### Is there time for a second attempt?
-
-A client gives checkout 350 ms. Reserve 40 ms to return the result. The first call consumes 180 ms and jitter adds 60 ms. Only 70 ms remain for all further downstream work. The shortest useful write budget under load is 100 ms. A retry policy with two attempts left has zero useful writes left.
-
-The first call might have committed H1. Use the remaining time for a bounded operation lookup if it fits. A missing receipt while the first transaction is running is inconclusive. Return a pending status with a lookup handle if the operation was durably accepted. Otherwise report an unknown outcome and let the client resubmit the same key. Never promise that a new key is safe.
-
-**Who pays for retries?** At 8,000 original calls/s and a tested ceiling of 9,000, a 20% retry wave needs 9,600 calls/s. Cap extra calls at 5% of originals across the fleet, including lookups hitting the same pool. That leaves 600 calls/s for variation. Disable independent retries in lower layers.
-
-Drop successful responses while preserving commits. Graph attempts per original, unique holds and unresolved outcomes by age. Reduce retries when queue delay grows, even if individual callers still have time.
-
-Next review → [Would you promote a replica that is 90 seconds behind?](../15-deployment/05-disaster-recovery.md#staff-review)
 
 ## Decision Framework
 

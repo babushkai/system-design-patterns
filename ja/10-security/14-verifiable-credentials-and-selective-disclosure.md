@@ -146,12 +146,6 @@ In the JWT:   "_sd": ["Xq3...hash-of-that-disclosure...", "9fT...", "kL0..."],
 7. **ウォレットを紛失したら何が起こるか。**
 8. **どのプロファイルを適合性の目標とするか。** 選択肢を個別に選ぶのではなく、HAIPか地域のプロファイルを採用する。
 
-## 設計演習
-
-**年齢条件だけ示せば追跡不能か。**
-
-固定IDや状態照会が結び付ける。2回分の検証側と発行側の観測を比較し固定項目を減らす。
-
 ## 参考文献
 
 - [RFC 9901: Selective Disclosure for JSON Web Tokens](https://www.rfc-editor.org/rfc/rfc9901)

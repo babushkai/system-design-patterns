@@ -120,6 +120,8 @@ Calibrate a judge by task slice, not one global agreement number. A judge can ag
 
 Two releases pass 178 and 182 of the same 200 cases. The gain could be four fixes and no regressions, or 20 fixes and 16 regressions. Inspect the paired changes, especially critical failures. Keep permissions, schema and spend checks deterministic. Three judges sharing one blind spot can all approve the same regression.
 
+The [MT-Bench study](https://arxiv.org/abs/2306.05685) documented position bias in pairwise evaluation. Suppose a judge selects the first answer on 60 of 100 pairs. Reverse each pair while hiding model names. Count how often the winner changes with position, then send those cases to human reviewers. Two aggregate win rates can be identical even when individual verdicts reverse.
+
 ### End-to-end versus component attribution
 
 An end-to-end regression can originate in data availability, retrieval candidate recall, prompt rendering, context assembly, model behavior, tool execution, policy, or the grader. Maintain component probes with fixed upstream artifacts: evaluate generation on a frozen evidence packet; evaluate retrieval against known source spans; evaluate the harness with a deterministic mock model; evaluate policy with adversarial tool proposals. This causal ladder is faster than inspecting a final answer and guessing which layer changed.
@@ -171,12 +173,6 @@ Use the cheapest evaluator that can make the decision trustworthy:
 | Production drift | Trace-linked sampled scoring and outcome feedback |
 
 Choose the dataset before the grader, and the acceptance decision before tuning the system. If no evaluator can distinguish an improvement from a regression, the product requirement is underspecified; adding a more confident judge does not solve it. Evals become an engineering function when they own dataset lineage, grader calibration, release thresholds, production sampling, and the path from incident to permanent regression case.
-
-## Staff Review
-
-**A judge prefers the new answer 60% of the time. Does ordering explain the win?**
-
-Swap answer positions on the same examples, blind model names and audit inconsistent pairs manually. Report ties separately and compare against human decisions on consequential errors.
 
 ## Key Takeaways
 

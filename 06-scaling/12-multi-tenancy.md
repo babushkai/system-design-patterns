@@ -309,6 +309,8 @@ work_units = base + rows_scanned*w_r + bytes*w_b + gpu_ms*w_g + fanout*w_f
 
 Estimate before admission and reconcile with actual usage for future enforcement/billing. Cap maximum query/import/document size independently.
 
+Two tenants start the same number of jobs. One holds a slot for 50 times as long. Under steady demand with no queueing, its share of occupied slot time is 50/51, about 98%. Rate limits alone leave little room for the faster tenant. Reserve concurrency for latency-sensitive work and charge long jobs against occupied time.
+
 ### Fair queues
 
 One global FIFO lets a whale's import place every other tenant behind millions of jobs. Use per-tenant/subqueue state with weighted fair/deficit scheduling and per-tenant concurrency. Preserve priority without starvation: high tiers may have reservations and larger weights, but background work needs an aging/minimum-share policy.
@@ -637,12 +639,6 @@ Ask:
 12. Which adversarial isolation and performance-fault tests run continuously?
 
 Choose pooling when logical controls, fair sharing and lifecycle tooling meet the risk/cost contract. Choose bridge/cell/silo where stronger data, failure, performance, residency, key or operational boundaries justify their recurring control-plane cost. Design movement before the first tenant outgrows its tier.
-
-## Staff Review
-
-**Two tenants submit equal request counts but one runs 50 times longer. Is round robin fair?**
-
-Equal starts give the slow tenant roughly 50/51 of occupied time under sustained demand. Budget concurrent work per tenant and test short-request latency while the heavy queue stays full.
 
 ---
 

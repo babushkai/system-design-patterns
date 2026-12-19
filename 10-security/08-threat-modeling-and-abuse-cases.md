@@ -262,12 +262,6 @@ Review questions that surface weak models fast: show me the boundary where privi
 
 Reject a model that cannot change a decision. If nothing in the artifact will alter a design, a test, or an acceptance before launch, it was written for an auditor and should be replaced by the checklist that serves them directly.
 
-## Staff Review
-
-**A free export is cheap to request but expensive to generate. Where should the limit sit?**
-
-Reserve estimated bytes and compute before enqueueing. Reconcile estimates with actual usage. Simulate legitimate high-volume tenants alongside repeated requests and measure denial rates by workload.
-
 ## Key Takeaways
 
 1. Model structure, not imagination: enumerate trust boundaries and data-flow elements, then walk one taxonomy across them so coverage does not depend on who is in the room.

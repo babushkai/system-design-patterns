@@ -363,12 +363,6 @@ The same "prepaid negative answer" pattern recurs anywhere a cheap check can vet
 | Filter memory across many tiers | Monkey-style skew: lowest FPR where runs are small and probed often, not uniform bits/key |
 | Guarding writes, not reads (admission) | Bloom of recently-seen keys; act on second occurrence (one-hit-wonder pattern) |
 
-## Staff Review
-
-**Ten independent filters each have a 1% false-positive rate. How often does a missing key trigger a read?**
-
-About 9.56% of misses get at least one positive, from 1 − 0.99¹⁰. Expected unnecessary reads are 0.1 per miss if all files are checked. Measure both before budgeting I/O.
-
 ---
 
 ## Key Takeaways

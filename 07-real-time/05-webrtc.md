@@ -333,12 +333,6 @@ A video relay can forward conflicting player claims without resolving them. A co
 
 Sequence inputs per player, include the last processed sequence in authoritative snapshots and let the client replay unacknowledged movement after correction. Treat a player's predicted hit as provisional. Delay one input beyond the accepted history window and reorder two snapshots. Verify the client never rewinds to the older snapshot and that the server records at most one elimination. Measure correction distance at cell boundaries, where a newly visible opponent may lack a baseline.
 
-## Staff Review
-
-**Eight speakers send 1 Mbit/s each to a relay. What does forwarding every stream cost?**
-
-Ingress is 8 Mbit/s and egress is 56 before overhead. Limit subscriptions to active speakers. Force rapid speaker changes and measure frozen video as well as bandwidth.
-
 ---
 
 ## Key Takeaways

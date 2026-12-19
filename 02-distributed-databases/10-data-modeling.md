@@ -589,12 +589,6 @@ Ask:
 
 Start normalized and flexible when requirements evolve and measured joins fit. Add workload-specific keys, indexes and projections when evidence justifies their recurring write, storage, migration and repair cost. A good model makes critical operations bounded and failures repairable; it does not optimize a diagram.
 
-## Staff Review
-
-**An order points at the current product price. Can you reproduce last month's invoice?**
-
-Capture unit price, currency and applied pricing version on the accepted line. Keep the product ID for navigation. Change the catalog and replay a partial return against the original quantities and amounts.
-
 ---
 
 ## References

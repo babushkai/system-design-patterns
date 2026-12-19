@@ -199,6 +199,20 @@ During a partition choose explicitly:
 
 This is a product and security choice, not an implementation default.
 
+### Sharing one admission limit across two regions
+
+The ticket writer allows 1,000 admissions per aligned UTC second. A receives 700 permits and B receives 300. Demand is 200 in A and 800 in B. You accept 500 and reject 500 despite sufficient global capacity. That lost utilization is the price of an independent decision during a partition.
+
+Suppose B reports a shortage and A stops responding. Reissuing A's 500 apparently unused permits could admit 1,500 if A spends its entire grant. A delayed utilization report is insufficient evidence to transfer rights.
+
+| Boundary | Required state |
+|---|---|
+| Allocator | Persist the window, grant ID, recipient and count before replying. Replaying a request returns the same grant. |
+| Region | Consume each permit once, durably. A restart with uncertain consumption forfeits the balance. |
+| Writer | Validate the window on its own clock and deduplicate redeemed serials. Reject old windows even when the edge admitted the request on time. |
+
+Partition A after delivery and lose the allocator's reply. Replay both allocation and redemption. Assert at most 1,000 unique admissions per window. Then spend 1,000 in its last millisecond and 1,000 in the next window's first. The contract still holds. If the writer cannot absorb that burst, pace dispatch separately or change the contract to a rolling limit.
+
 ---
 
 ## Fairness, Identity, and Abuse
@@ -348,24 +362,6 @@ A rising rejection rate may mean policy is working. The alert condition is a con
 Test the full composition with retry budgets and downstream concurrency limits. A mathematically correct bucket can still participate in an overload loop if clients ignore rejection guidance.
 
 ---
-
-## Staff Review
-
-### Can two regions sell the same admission budget?
-
-The ticket writer allows 1,000 admissions per aligned UTC second. A receives 700 permits and B receives 300. Demand is 200 in A and 800 in B. You accept 500 and reject 500 despite sufficient global capacity. That lost utilization is the price of an independent decision during a partition.
-
-Suppose B reports a shortage and A stops responding. Reissuing A's 500 apparently unused permits could admit 1,500 if A spends its entire grant. A delayed utilization report is insufficient evidence to transfer rights.
-
-| Boundary | Required state |
-|---|---|
-| Allocator | Persist the window, grant ID, recipient and count before replying. Replaying a request returns the same grant. |
-| Region | Consume each permit once, durably. A restart with uncertain consumption forfeits the balance. |
-| Writer | Validate the window on its own clock and deduplicate redeemed serials. Reject old windows even when the edge admitted the request on time. |
-
-Partition A after delivery and lose the allocator's reply. Replay both allocation and redemption. Assert at most 1,000 unique admissions per window. Then spend 1,000 in its last millisecond and 1,000 in the next window's first. The contract still holds. If the writer cannot absorb that burst, pace dispatch separately or change the contract to a rolling limit.
-
-Next review → [Is there time for a second attempt?](../06-scaling/10-retries-timeouts-hedging.md#staff-review)
 
 ## Decision Framework
 

@@ -234,8 +234,8 @@ function focusSearch() {
             </a>
           </div>
           <p>
-            <a class="door-meta" :href="chapterHref('21-reference-designs/05-ticketing-inventory-reservation', props.locale) + (props.locale === 'ja' ? '#設計演習' : '#staff-review')">
-              {{ props.locale === 'ja' ? '18問の演習コース · 最後の一席と遅れた決済から始める' : '18 guided reviews · Start with a late payment for the last seat' }} →
+            <a class="door-meta" :href="chapterHref('21-reference-designs/05-ticketing-inventory-reservation', props.locale) + (props.locale === 'ja' ? '#確保期限の後に届く決済通知' : '#when-payment-arrives-after-the-hold-expires')">
+              {{ props.locale === 'ja' ? '最後の一席で決済が遅れる場合を試す' : 'Simulate a late payment for the last seat' }} →
             </a>
           </p>
         </section>

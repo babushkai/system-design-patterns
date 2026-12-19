@@ -144,6 +144,16 @@ extra API load      = 1,000,000 x 10 / 600            = 16,700 requests per seco
 
 A marketing send can be the largest traffic event of the week for the product's own backend. Pacing the campaign over an hour instead of ten minutes divides that surge by six. The notification platform should take a maximum induced-load figure from the owning service as an input to the campaign plan.
 
+### Sizing a campaign for the traffic it generates
+
+Twenty million pushes in ten minutes require about 33,333 sends/s. At a 5% open rate and ten API requests per open, the campaign adds 16,667 requests/s on average if responses fall in those ten minutes. The provider can accept 40,000 sends/s. The application has only 8,000 spare requests/s after reserving transactional traffic.
+
+The application therefore supports 8,000 / (0.05 × 10) = 16,000 sends/s under smooth arrivals. A complete send takes at least 20 minutes 50 seconds under that policy. If the promotion expires in ten minutes, negotiate a smaller audience or add verified capacity. Enqueuing the whole campaign by the deadline hides the shortfall.
+
+Send a small randomized cohort, tag opens by campaign and measure the delay distribution. If early cohorts open at 12%, lower the steady ceiling to about 6,667/s. Account for pushes already accepted but yet to generate opens before raising it again. A provider recovering from a backlog can compress minutes of deliveries into seconds.
+
+Pause marketing on rising API queue delay. Keep a separate transactional lane. Test cancellation with half the batch handed off and report separately what was suppressed, what was already accepted and what remains unknown.
+
 ## Failure Traces
 
 ### Duplicate after a worker crash
@@ -180,20 +190,6 @@ Quiet hours are evaluated in the server's time zone. Users nine hours away recei
 Track the funnel per channel, category, and provider: intents accepted, dropped by reason (consent, preference, cap, expired), sent, accepted by provider, failed by error class, and, where the channel reports it, opened. Track queue age per class, time from intent to provider acceptance at the tail, feedback processing lag, token and address invalidation rates, and complaint rates.
 
 Verify with tests that exercise policy, not transport: an opt-out between enqueue and send, an expiry that passes in the queue, a redelivered send, a sign-out followed by a different sign-in, a provider returning throttling errors for an hour, and a campaign launched while the transactional path is measured.
-
-## Staff Review
-
-### Who sets the campaign send rate?
-
-Twenty million pushes in ten minutes require about 33,333 sends/s. At a 5% open rate and ten API requests per open, the campaign adds 16,667 requests/s on average if responses fall in those ten minutes. The provider can accept 40,000 sends/s. The application has only 8,000 spare requests/s after reserving transactional traffic.
-
-The application therefore supports 8,000 / (0.05 × 10) = 16,000 sends/s under smooth arrivals. A complete send takes at least 20 minutes 50 seconds under that policy. If the promotion expires in ten minutes, negotiate a smaller audience or add verified capacity. Enqueuing the whole campaign by the deadline hides the shortfall.
-
-**Close the feedback loop.** Send a small randomized cohort, tag opens by campaign and measure the delay distribution. If early cohorts open at 12%, lower the steady ceiling to about 6,667/s. Account for pushes already accepted but yet to generate opens before raising it again. A provider recovering from a backlog can compress minutes of deliveries into seconds.
-
-Pause marketing on rising API queue delay. Keep a separate transactional lane. Test cancellation with half the batch handed off and report separately what was suppressed, what was already accepted and what remains unknown.
-
-Next review → [Can more workers rescue the crawl deadline?](../21-reference-designs/03-web-crawler.md#staff-review)
 
 ## Design Review Questions
 

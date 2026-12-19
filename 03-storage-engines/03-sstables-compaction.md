@@ -234,12 +234,6 @@ Crash tests should stop the process after every file sync, rename/upload, manife
 7. Can recovery distinguish orphan outputs from live files without trusting a directory listing?
 8. How will format, comparator, and encryption changes coexist during migration?
 
-## Staff Review
-
-**A compacted table contains only a deletion for K. Can it disappear?**
-
-An older value may survive in an overlapping file or be required by a pinned snapshot. Verify coverage and reader horizons before dropping the marker. Reopen with the oldest supported snapshot and compare both views.
-
 ## References
 
 - [O'Neil et al., *The Log-Structured Merge-Tree (LSM-Tree)* (Acta Informatica 1996)](https://doi.org/10.1007/s002360050048)

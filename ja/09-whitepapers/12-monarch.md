@@ -82,12 +82,6 @@ Monarchの系列は**スキーマ化**されています: ターゲットスキ�
 - **exemplar付きヒストグラム**は標準のレイテンシ表現になり、ついにメトリクスをトレースに接続しました([分散トレーシング](../11-observability/01-distributed-tracing.md))。
 - リーフ/mixerのプッシュダウン木は、すべての現代メトリクス/OLAPフェデレーション層(Thanos/Mimir/M3はどれもこれと韻を踏む)の祖先だと分かります。
 
-## 設計演習
-
-**3地域が20、30、未着なら50と出すか。**
-
-部分和と範囲を表示する。最大地域を外し計測欠落と需要減少を区別できるか試す。
-
 ## 参考文献
 
 - [Monarch: Google's Planet-Scale In-Memory Time Series Database (VLDB 2020)](https://www.vldb.org/pvldb/vol13/p3181-adams.pdf)

@@ -73,12 +73,6 @@ def monthly_cost(wakes, gate_pass_rate, overhead_tokens, cached_fraction,
 
 まず候補版を外部に送信できない状態で動かし、現行版と判断が分かれた事例を調べる。次に一部の宛先に限って配信を切り替える。期限超過や重複が増えたら新規の配信を止め、既に届いたものと保留中のものを照合する。旧版に戻しても、送った通知は取り消せない。
 
-## 設計演習
-
-**通知の半減を改善と判断できるか。**
-
-通知を見送った事例からも標本を取り、割り込み回数と期限超過を比較する。静かな時間帯に緊急事例を一件入れ、期限内に正しい相手へ一度だけ届くことを確かめる。
-
 ## 参考文献
 
 - [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents)

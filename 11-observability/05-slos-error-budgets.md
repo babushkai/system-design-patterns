@@ -342,6 +342,8 @@ stateDiagram-v2
 
 Exact boundaries are service policy, not universal constants.
 
+For a 99.9% request SLO over 20 million eligible requests, the allowance is 20,000 bad requests. A release causing 4,000 failures spends 20% of that allowance. If 17,000 were already spent in the same window, the release takes the service 1,000 over budget. Recovery decisions depend on the starting balance.
+
 ### Possible policy actions
 
 - review/reduce risky release cadence;
@@ -568,12 +570,6 @@ Run game days that fail the measurement path separately from the service. An SLO
 10. Which actions remain mandatory regardless of budget?
 11. How do regional results aggregate with explicit coverage and failover population?
 12. Can the result be reproduced from versioned base counts and objective definition?
-
-## Staff Review
-
-**A 99.9% request SLO covers 20 million requests. What does a 4,000-error release consume?**
-
-The allowance is 20,000 bad requests, so the release spends 20%. Recalculate with the actual rolling denominator and previous failures before approving another rollout.
 
 ## Key Takeaways
 

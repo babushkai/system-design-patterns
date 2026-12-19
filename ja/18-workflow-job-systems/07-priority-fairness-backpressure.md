@@ -95,12 +95,6 @@ flowchart LR
 | noisy tenant | 1 tenantがqueueを埋める | tenant quota |
 | scheduler hot loop | runnableでないjobをscanし続ける | runnable time/classでpartition |
 
-## 設計演習
-
-**毎秒100件に優先95、通常10。**
-
-通常枠は5件しか残らない。最低配分を確保し超過を断るか増設する。両方の最長待ちを測る。
-
 ## 関連パターン
 
 - [Rate Limiting](../06-scaling/05-rate-limiting.md)

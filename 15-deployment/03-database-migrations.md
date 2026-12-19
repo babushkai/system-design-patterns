@@ -378,12 +378,6 @@ Property-test transformations for nulls, boundaries, encodings, timezone/collati
 9. Until when is rollback lossless, and what forward migration is required afterward?
 10. Has crash/timeout/retry recovery been tested for each engine and workflow state?
 
-## Staff Review
-
-**A backfill overwrites yesterday's live edit. Which write should be conditional?**
-
-Write only if the source version still matches the backfill read. Count conflicts and reread them. Pause a batch after reading, edit a row, resume and compare both representations.
-
 ## References
 
 - [PostgreSQL 18, *ALTER TABLE*](https://www.postgresql.org/docs/current/sql-altertable.html)

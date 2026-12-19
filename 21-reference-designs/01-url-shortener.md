@@ -155,6 +155,16 @@ A shortener is useful to attackers for the same reason it is useful to everyone 
 - **Make takedown reach every cache.** Purge the edge, and rely on the short browser lifetime chosen above for the rest.
 - **Refuse to shorten your own short links** and other shorteners where policy allows, to prevent redirect chains that hide the final destination from scanners.
 
+### A 60-second deadline for link revocation
+
+A partner requires every redirect **issued by the service** to stop within 60 seconds of an acknowledged takedown. A browser with a previously cached permanent redirect may never ask again. Exclude prior client copies explicitly and use temporary redirects with client caching disabled for revocable codes. Cache the mapping inside the edge service under a separate policy.
+
+Suppose the hottest code draws 40% of 38,600 peak redirects/s. A simultaneous purge can direct 15,440 reads/s at a single key. Collapse concurrent refreshes per edge. A hundred edges can still issue a hundred reads at once, so test the origin against synchronized expiry.
+
+**Spend the freshness budget once.** Give each positive mapping an absolute deadline 45 seconds after authoritative validation. An edge filling from a regional cache at second 44 inherits one second. Resetting the TTL there could extend exposure to 89 seconds. Reserve the remaining 15 seconds for bounded clock error and response processing. Recheck before emitting the redirect.
+
+Disconnect an edge just before revocation. After expiry, fail closed for that code if revalidation fails. Measure the last redirect from each edge against the durable takedown time. A fast purge acknowledgement from connected edges cannot prove the guarantee.
+
 ## Click Analytics
 
 Counting clicks must not make redirects slower or less available. The redirect service emits an event (code, timestamp, coarse client attributes) to a stream and responds without waiting. Aggregation consumes the stream and maintains per-link counts.
@@ -187,20 +197,6 @@ A crawler requests codes sequentially and harvests every destination, including 
 ### Analytics outage takes down redirects
 
 The event stream is unavailable and the redirect service blocks on publishing. Redirect latency rises until the service fails its health checks. The publish must be asynchronous with a bounded local buffer that drops when full, and the drop must be counted.
-
-## Staff Review
-
-### Can you revoke a viral link in 60 seconds?
-
-A partner requires every redirect **issued by the service** to stop within 60 seconds of an acknowledged takedown. A browser with a previously cached permanent redirect may never ask again. Exclude prior client copies explicitly and use temporary redirects with client caching disabled for revocable codes. Cache the mapping inside the edge service under a separate policy.
-
-Suppose the hottest code draws 40% of 38,600 peak redirects/s. A simultaneous purge can direct 15,440 reads/s at a single key. Collapse concurrent refreshes per edge. A hundred edges can still issue a hundred reads at once, so test the origin against synchronized expiry.
-
-**Spend the freshness budget once.** Give each positive mapping an absolute deadline 45 seconds after authoritative validation. An edge filling from a regional cache at second 44 inherits one second. Resetting the TTL there could extend exposure to 89 seconds. Reserve the remaining 15 seconds for bounded clock error and response processing. Recheck before emitting the redirect.
-
-Disconnect an edge just before revocation. After expiry, fail closed for that code if revalidation fails. Measure the last redirect from each edge against the durable takedown time. A fast purge acknowledgement from connected edges cannot prove the guarantee.
-
-Next review → [Who sets the campaign send rate?](../21-reference-designs/02-notification-delivery.md#staff-review)
 
 ## Design Review Questions
 

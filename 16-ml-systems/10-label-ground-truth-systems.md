@@ -445,12 +445,6 @@ Choose maturity from the cost of false positives and false negatives plus the de
 
 The trust boundary is the snapshot manifest. It pins the label contract and resolver, knowledge cutoff, source offsets, watermark, sampling policies, exclusions, and row digest. Monitoring reconciles every source event into resolved, open, duplicate, late, or quarantined state. Capacity is sized to the label-freshness objective by skill and priority, including QA and adjudication. If these contracts are unavailable, downstream evaluation should report `INSUFFICIENT_LABEL_EVIDENCE` rather than a precise but unauditable metric.
 
-## Staff Review
-
-**Fraud labels mature after 60 days. Why does last week's model look exceptionally good?**
-
-Recent negatives include unresolved cases. Compare cohorts at equal label age and report provisional metrics separately. Recompute the same week after maturation.
-
 ---
 
 ## Key Takeaways

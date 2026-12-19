@@ -92,6 +92,8 @@ The last row is the honest one. A tool that sends an email through an API with n
 
 This protocol also shows why the choice between *journal-and-replay* and *checkpoint-and-re-execute* runtimes matters. A journaling engine such as Temporal, Restate, or DBOS records each step's result, and recovery replays the code while substituting recorded results, so a turn that made twelve tool calls and crashed on the thirteenth re-executes one. A checkpointing framework saves state at node boundaries, and if a node contains the whole turn, recovery re-executes all twelve. Either can be correct. With checkpointing, correctness depends on every tool in the node being idempotent, and the granularity of the checkpoint is the granularity of the duplicate.
 
+Suppose the log contains an intent to issue a refund, but the worker dies after the provider accepts it. The next worker must reuse the original operation identity. With an API like [Stripe’s](https://stripe.com/blog/idempotency), persist the idempotency key and request parameters before dispatch. Retry within the provider’s retention window using that same pair. Outside the window, reconcile the provider’s records before acting. A fresh key can turn recovery into a second refund.
+
 ## Recording the Model
 
 Durable execution engines require workflow code to be deterministic so that replay reaches the same state. A model call is the opposite of deterministic: the same prompt yields different output, and the provider's model behind a floating alias may change between the original call and the replay.
@@ -175,12 +177,6 @@ The runtime choice follows from how long the agent waits and how costly a repeat
 | Large fleet, code execution, strict isolation | A managed agent runtime, or the brain, hands, and session split built in-house |
 
 Whichever is chosen, four questions should have written answers before the agent holds real authority. What is the unit of re-execution after a crash? Which tools are not idempotent, and what does the agent do when one is in doubt? What does a new context read first, and how does it verify it? And how is a new model version tested against this agent's own history before it acts?
-
-## Staff Review
-
-**A session log ends with a tool call and no result. What should recovery append?**
-
-Record the outcome as unresolved and query by operation ID before repeating effects. Simulate a crash after external success and verify recovery appends evidence without issuing another command.
 
 ## Key Takeaways
 

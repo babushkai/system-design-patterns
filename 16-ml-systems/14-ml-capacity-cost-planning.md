@@ -52,6 +52,8 @@ The serving benchmark produces this envelope as a surface over workload, configu
 
 The workload input to this exercise is a distribution. Retain per-route arrival series at a resolution fine enough to preserve the bursts relevant to the latency budget, plus input shapes, feature count, model choice, output size, cacheability, tenant/priority, and correlation with external events. Independent averages erase the worst interaction. A promotion may simultaneously increase model compute, reduce cache hit rate, and expand the eligible population during the daily peak. Replaying joined production traces catches that combination; multiplying separate averages does not.
 
+A replica sustains 80 requests/s at the latency target. Reserving 20% of that throughput leaves 64 requests/s. At 400 requests/s, seven replicas must survive, so deploy eight for one-replica failure tolerance. Remove one during load replay and check queue delay after traffic redistributes.
+
 ## Bottleneck Accounting: FLOPs, Bandwidth, and Serial Work
 
 Peak accelerator FLOPs are useful only when the kernel has enough arithmetic per byte moved. A roofline bound expresses the two ceilings:
@@ -596,12 +598,6 @@ For any ML workload, answer:
 12. How are forecast, reserved, allocated, ready, and delivered-goodput states reconciled after every material event?
 
 A plan that cannot answer these is not capacity planning; it is hoping the cloud bill and p99 are friendly.
-
-## Staff Review
-
-**A replica serves 80 requests/s at target latency. How many for 400/s with one failure and 20% headroom?**
-
-At 64/s usable per replica, seven must survive. Deploy eight and remove one under replay while measuring queue delay.
 
 ---
 

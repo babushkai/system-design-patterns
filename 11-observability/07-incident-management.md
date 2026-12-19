@@ -376,6 +376,8 @@ Criteria are defined at declaration and refined as the incident is understood:
 
 Defining these early matters because the pressure to declare victory is strongest at the moment the main graph recovers. A global average returning to normal can hide a tenant, a region, or an operation that is still broken, and recovery has to be validated for the specific cohorts that were affected. Backlog is the other common omission. While the service was down, work accumulated in queues, and when the service returns that work arrives all at once. A system can recover and then be brought down again by its own backlog.
 
+In [GitLab’s January 2017 outage](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/), a version mismatch had caused the scheduled database dump to fail. The team recovered from a snapshot taken about six hours before the outage. Track the newest point a restore has actually reached in a drill. During an incident, publish that timestamp separately from the time the service came back. A user who wrote data between the two needs both.
+
 ### Removing mitigations
 
 Every temporary change made during the incident is a debt:
@@ -712,12 +714,6 @@ An exercise should test the whole socio-technical system. Running a failover com
 10. Which temporary controls must be removed or formalized?
 11. Which contributing conditions and failed safeguards explain the event?
 12. Which corrective control is owned, verifiable, and worth its complexity?
-
-## Staff Review
-
-**Errors stop after rollback but 8,000 orders remain pending. Is recovery complete?**
-
-At 100 extra completions/s the backlog needs at least 80 seconds. Keep reconciliation assigned and report service recovery separately from customer remediation.
 
 ## Key Takeaways
 

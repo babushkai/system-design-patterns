@@ -137,6 +137,20 @@ Reconciliation compares batch totals with the sum of the streaming windows for t
 
 Trend the unexplained difference. A streaming path that drifts from the batch path by a growing amount is losing or duplicating events somewhere, and reconciliation is the only place that will show it.
 
+### Reconciling a click across the billing cutoff
+
+Click C occurs at 23:59:58 UTC, arrives at 00:00:04 and is replayed at 02:10 after a restore. Arrival-day partitioning assigns the first copy to the wrong invoice. A one-hour deduplication cache has forgotten C before the second copy arrives. Watermarks settle neither question.
+
+At one billion clicks/day, one hour at the mean holds about 41.7 million IDs. At 16 bytes each that is roughly 667 MB before indexing. Increasing retention to a day multiplies that cost by 24 and still fails on a two-day restore. Keep the short cache for streaming efficiency. Define a separate durable billing boundary.
+
+| Input | Billing action |
+|---|---|
+| First accepted C | Record its stable source ID, event day and price version once in the billable ledger. |
+| Same C after replay | Enforce uniqueness across the supported replay horizon. Quarantine conflicting payloads. |
+| Valid new click after close | Post an adjustment referencing the original day and a unique correction ID. Preserve the issued invoice. |
+
+Restore from before midnight and replay through close twice. Reconcile distinct accepted IDs and amounts per advertiser against invoices plus adjustments. Reject automatic replay older than retained evidence. Matching total revenue can hide a transfer between advertisers.
+
 ## Capacity Model
 
 Assume one billion clicks per day, a five-times peak factor, 500 bytes per event, and a one-hour deduplication window.
@@ -191,24 +205,6 @@ A new bot rule is deployed and a backfill job reprocesses the last 30 days with 
 Track end-to-end lag from event time to queryable aggregate, watermark lag per partition, late-event rate by lateness bucket, deduplication hit rate, invalid-traffic rate by rule and version, state size, checkpoint duration, and the reconciliation difference classified by cause.
 
 Verify with deterministic replays. Record a day of input, run the pipeline, kill and restart it at random points, and require the final aggregates to equal the batch result. Inject duplicates, out-of-order events, a silent partition, and events with absurd timestamps. Run the batch job twice on the same archive and require identical output.
-
-## Staff Review
-
-### Can a replay change yesterday's invoice?
-
-Click C occurs at 23:59:58 UTC, arrives at 00:00:04 and is replayed at 02:10 after a restore. Arrival-day partitioning assigns the first copy to the wrong invoice. A one-hour deduplication cache has forgotten C before the second copy arrives. Watermarks settle neither question.
-
-At one billion clicks/day, one hour at the mean holds about 41.7 million IDs. At 16 bytes each that is roughly 667 MB before indexing. Increasing retention to a day multiplies that cost by 24 and still fails on a two-day restore. Keep the short cache for streaming efficiency. Define a separate durable billing boundary.
-
-| Input | Billing action |
-|---|---|
-| First accepted C | Record its stable source ID, event day and price version once in the billable ledger. |
-| Same C after replay | Enforce uniqueness across the supported replay horizon. Quarantine conflicting payloads. |
-| Valid new click after close | Post an adjustment referencing the original day and a unique correction ID. Preserve the issued invoice. |
-
-Restore from before midnight and replay through close twice. Reconcile distinct accepted IDs and amounts per advertiser against invoices plus adjustments. Reject automatic replay older than retained evidence. Matching total revenue can hide a transfer between advertisers.
-
-Next review → [Can the standby open six seconds after a crash?](../21-reference-designs/06-order-matching-engine.md#staff-review)
 
 ## Design Review Questions
 

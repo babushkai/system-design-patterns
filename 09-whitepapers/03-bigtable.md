@@ -134,12 +134,6 @@ Google's [Spanner paper](./04-spanner.md) addresses a different requirement: syn
 6. Does a tablet split relieve the actual hot spot, or is one row/key still dominant?
 7. Are benchmark results reported with block size, cache state, value size, topology, and background load?
 
-## Staff Review
-
-**Every row key starts with an increasing timestamp. Why do splits fail to spread writes?**
-
-New writes follow the newest range. Put a bounded shard prefix before time and query each prefix for a time scan. Measure peak tablet load against the extra read fanout.
-
 ## References
 
 - [Chang et al., *Bigtable: A Distributed Storage System for Structured Data* (OSDI 2006), official Google Research PDF](https://storage.googleapis.com/gweb-research2023-media/pubtools/4443.pdf)

@@ -302,12 +302,6 @@ Adopt schema generation when multiple consumers need a stable machine-readable c
 
 Design repositories so intent, authority, dependency, evidence, and migration are explicit enough for reviewers to verify changes without tribal memory.
 
-## Staff Review
-
-**An agent can change a billing rule only by editing six services. Where should ownership move?**
-
-Identify the invariant's authority and expose a versioned decision contract. Replay one invoice against both versions. Move consumers incrementally and check they no longer recompute the rule.
-
 ---
 
 ## Key Takeaways

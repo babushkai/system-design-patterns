@@ -103,13 +103,13 @@ Large memtables reduce flush frequency but enlarge the failure replay window. Fr
 
 Use separate quantities rather than one vague “write amplification.” Let `F` be incoming encoded bytes/s that initially flush to files. Let `WA_file` be `(flush output + compaction output) / initial flush bytes`, as defined in [SSTables and Compaction](./03-sstables-compaction.md). If WAL and data files share a device, approximate write demand is:
 
-These three costs cannot all be minimized at once, and every compaction strategy chooses a point among them. Merging aggressively keeps few files to search and little dead data on disk, which helps reads and space, and rewrites each byte many times. Merging lazily writes each byte fewer times and leaves more files to consult and more superseded data stored. Leveled compaction, which keeps each level fully merged, favors reads and space. Tiered compaction, which lets several runs accumulate before merging, favors writes. The right choice depends on whether the workload is dominated by ingestion or by queries.
-
 ```text
 device write bytes/s ~= F * WAL_factor + F * WA_file
 ```
 
-`WAL_factor` is near one before filesystem/device amplification, but compression and batching change it. This demand plus foreground reads, repair, snapshots, and free-space headroom must fit below sustainable (not burst) device bandwidth. If background capacity is lower than file work arriving, pending compaction bytes grow without bound.
+At 80 MB/s of flushes, a file amplification of 5 and a WAL factor of 1 demand 480 MB/s of writes. A 400 MB/s device falls behind even before reads, repairs and snapshots. Extra memtables delay the stall. They cannot close the 80 MB/s gap. Measure the WAL ratio separately because log and file compression can differ.
+
+Aggressive merging trades more writes for fewer files to search and less superseded data. Leveled compaction favors read and space efficiency. Tiered compaction lets runs accumulate to save writes. Compare sustained compaction throughput and pending bytes under the real read workload.
 
 For memtable target `M` bytes and incoming rate `F`, a memtable fills in roughly `M/F` seconds. With `n_imm` permitted immutable memtables, the burst cushion before a hard stall is at most `n_imm * M / F`, less time already consumed by flush. This is why immutable count is a pressure gauge, not free buffering.
 
@@ -158,12 +158,6 @@ Verification uses a simple versioned ordered map as an oracle. Generate puts, de
 Most tunable changes (memtable size, compression, filter policy, or background concurrency) affect newly produced files and converge gradually through normal maintenance. Comparator, internal-key, sequence, encryption, or merge semantics are format changes. Build a new column family or database, copy a consistent snapshot, tail later mutations, validate range digests and query results, then switch an atomic handle while keeping rollback state.
 
 Choose an LSM when sustained ingest, sequential device writes, immutable snapshots, and high write concurrency outweigh added read and background complexity. Choose a [B+-tree](./01-b-trees.md) for predictable point/range latency and update locality in a cacheable working set. For TTL data, choose a file policy that can expire whole time windows rather than creating per-key deletion debt. The decisive capacity question is not “can the foreground append this fast?” but **can the whole system rewrite, read, repair, and reclaim this stream indefinitely?**
-
-## Staff Review
-
-**Ingest is 80 MB/s and total write amplification is 6. Can a 400 MB/s device keep up?**
-
-It needs 480 MB/s for writes alone. A larger buffer buys time while compaction debt grows. Run past the buffer horizon and measure pending bytes after ingest stops.
 
 ## References
 

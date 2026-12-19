@@ -136,6 +136,18 @@ Stronger history does not have one universal latency multiplier. Placement, dura
 
 **Illustrative metadata bound.** A dense causal vector with one unsigned 64-bit counter for each of `A` actors needs at least `8A` bytes before actor IDs and framing. At 1,000 actors that lower bound is about 8,000 bytes per context, motivating dotted, hierarchical, partition-scoped, or server-held contexts. The calculation is a representation example, not a claim that causal consistency always has that overhead.
 
+### Reading a receipt from a lagging replica
+
+A hold for seat 14C commits at log position 818 on event shard E. The buyer immediately opens the receipt from another device. Its replica has applied 815. A nearby shopper also loads the map from that replica. Which response would you delay?
+
+The map is a hint. It may show 14C as free, provided the hold path rechecks ownership. The receipt is a claim about a completed operation. If it says “no reservation,” the buyer may submit another order. Give the two reads different contracts.
+
+1. Return a receipt with the hold ID and a server-issued lower bound on visibility, scoped to the shard and its history. Attach that bound to the authenticated order so the second device can recover it. A cookie on the first device cannot do this.
+2. On the second device, select a replica that has **applied** at least 818 before taking the read snapshot. Receiving the log bytes is insufficient. A snapshot opened at 815 stays stale even if replay catches up underneath it.
+3. Suppose 80 ms remain and the fallback needs 55 ms including transport. Spend at most 25 ms waiting locally. If neither source can meet the bound, return a pending result with a status URL. Never turn timeout into a cached absence.
+
+Now move the shard to a new log that starts at 1. Comparing the integers now has no meaning. Require a handoff record mapping the old history through 818 into a new snapshot, or resolve the immutable receipt at its authority. Test by pausing replay, switching devices and moving the shard between the write and the read. Count definitive negative answers after acknowledged holds. A low average replica lag cannot excuse even one.
+
 ## Make the Contract Observable
 
 An API should return enough evidence for the chosen model: commit/request ID, authority epoch, logical position or version, session/dependency token, and for stale reads an `as_of` frontier or timestamp. The request can carry a minimum frontier and a policy such as `wait`, `route`, or `fail`; it should not rely on sleeping an assumed replication delay.
@@ -185,22 +197,6 @@ A checker has to match the claim, because a test for one model says nothing abou
 Check safety and liveness separately. A finite test finding no violation is evidence, not proof; a concise counterexample is decisive. Preserve the exact binary, configuration, topology, and checker model with every history so a claimed guarantee is reproducible.
 
 Changing consistency is an API migration. Introduce new tokens and response metadata before requiring them; dual-run old and new read paths; compare histories; then gate writes or reads at a versioned activation frontier. Rollback must not route a token-requiring client to a server that silently ignores the token. Never change a mode name in place while retaining its old clients.
-
-## Staff Review
-
-### Can the seat map and the receipt disagree?
-
-A hold for seat 14C commits at log position 818 on event shard E. The buyer immediately opens the receipt from another device. Its replica has applied 815. A nearby shopper also loads the map from that replica. Which response would you delay?
-
-The map is a hint. It may show 14C as free, provided the hold path rechecks ownership. The receipt is a claim about a completed operation. If it says “no reservation,” the buyer may submit another order. Give the two reads different contracts.
-
-1. Return a receipt with the hold ID and a server-issued lower bound on visibility, scoped to the shard and its history. Attach that bound to the authenticated order so the second device can recover it. A cookie on the first device cannot do this.
-2. On the second device, select a replica that has **applied** at least 818 before taking the read snapshot. Receiving the log bytes is insufficient. A snapshot opened at 815 stays stale even if replay catches up underneath it.
-3. Suppose 80 ms remain and the fallback needs 55 ms including transport. Spend at most 25 ms waiting locally. If neither source can meet the bound, return a pending result with a status URL. Never turn timeout into a cached absence.
-
-**Change the premise.** The shard moves and the new log starts at 1. Comparing the integers now has no meaning. Require a handoff record mapping the old history through 818 into a new snapshot, or resolve the immutable receipt at its authority. Test by pausing replay, switching devices and moving the shard between the write and the read. Count definitive negative answers after acknowledged holds. A low average replica lag cannot excuse even one.
-
-Next review → [Three healthy zones, one broken release](../01-foundations/06-failure-modes.md#staff-review)
 
 ## Decision Framework
 

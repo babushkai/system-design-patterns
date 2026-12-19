@@ -231,12 +231,6 @@ Use multi-leader replication when local or offline write acceptance is a product
 
 The decisive review question is: **what user-visible promise can two isolated sites both make, and how is that promise still true when their histories meet?** If the answer is “the timestamp winner,” the design is unfinished.
 
-## Staff Review
-
-**Two regions independently rename different accounts to the same handle. Which update wins?**
-
-Neither timestamp can preserve both promises. Assign each normalized handle one reservation authority. During partition accept profile edits separately and show a pending rename. Heal and check every confirmed handle resolves uniquely.
-
 ## References
 
 - Terry, D. B., et al. [Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System](https://doi.org/10.1145/224056.224070). SOSP, 1995.

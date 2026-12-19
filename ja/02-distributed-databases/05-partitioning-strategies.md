@@ -236,6 +236,8 @@ Route reads to replicas
 Writes still go to primary
 ```
 
+[Discord](https://discord.com/blog/how-discord-stores-trillions-of-messages)は同じチャンネルの読み取りを同じサービスの実体に送り、同じ行への同時要求を一回のデータベース読み取りにまとめた。キー別の受信件数と実際の読み取り回数を比べる。異なる値への書き込みが集中しているなら、読み取りをまとめても解消しない。分割した結果を正しく統合できる操作だけを別々のキーに振り分ける。
+
 ---
 
 ## リバランシング
@@ -543,12 +545,6 @@ Solutions:
   - Denormalize data
   - Accept scatter-gather cost
 ```
-
-## 設計演習
-
-**分割数を倍にしても1台のCPUが95%。**
-
-キー別負荷を見る。単一キーの移動は負荷を移すだけだ。順序を交換できる更新だけ利用者で分け、合算と偏りを試す。
 
 ---
 

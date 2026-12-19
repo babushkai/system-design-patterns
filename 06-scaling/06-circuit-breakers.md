@@ -244,6 +244,8 @@ Recover in stages:
 
 Keep the breaker able to reopen immediately during ramp.
 
+If 1,000 clients each allow one probe per second, they send five times the load a recovering service rated at 200/s can sustain. Jitter spreads the starts but leaves the mean at 1,000/s. For a 100/s probe budget, one attempt per client every ten seconds meets the average. Stagger starts and cap concurrent probes to bound bursts.
+
 ---
 
 ## Local versus Distributed Breakers
@@ -425,12 +427,6 @@ Measure goodput and user-visible deadline success. Fast breaker rejection alone 
 | Dependency is cheap, failure immediate, caller already bounded | A breaker may add no value |
 
 Start with deadline propagation and concurrency bounds. Add an error-state breaker when failing calls waste meaningful capacity or amplify a cascade, and only at a scope whose outcomes have one interpretation.
-
-## Staff Review
-
-**A thousand open breakers each allow one probe per second. Can a recovering service handle 200/s?**
-
-The probes alone exceed capacity fivefold. Allocate a fleet-wide recovery budget, stagger attempts and expand only after sustained success. Hold the dependency at 200/s during rehearsal.
 
 ---
 

@@ -192,12 +192,6 @@ The sixth test is unusual in that it has no pass or fail. Its result is a statem
 7. **What happens when the wallet is lost?**
 8. **Which profile is the conformance target?** Adopt HAIP or the regional profile instead of choosing options individually.
 
-## Staff Review
-
-**Two presentations disclose only age eligibility. Are they unlinkable?**
-
-A repeated subject identifier or status lookup can still correlate them. Compare verifier transcripts and issuer observations across two sessions. Minimize stable fields and document the residual linkage.
-
 ## References
 
 - [RFC 9901: Selective Disclosure for JSON Web Tokens](https://www.rfc-editor.org/rfc/rfc9901)

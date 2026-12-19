@@ -328,6 +328,8 @@ An appeal system also needs capacity planning. If a critical model makes 1M deci
 
 Human availability is not equivalent to meaningful oversight. The reviewer needs time, competence, independent evidence, authority to disagree, and a UI that does not anchor them on the model's conclusion. Measure queue age, overturn rate by slice, inter-reviewer consistency, sampled reviewer accuracy, and repeated rubber-stamping. Hide the model recommendation during an initial independent assessment where appropriate, then reveal it for reconciliation. Overrides create append-only events and corrected [label evidence](./10-label-ground-truth-systems.md); they never mutate the original decision record.
 
+If a model sends 900 decisions per day for human review and the team clears 500, the backlog grows by 400 a day. Publish the temporary disposition while a case waits, the escalation deadline and the owner of the oldest cases. Check age by affected group. An aggregate throughput target can hide one group waiting indefinitely.
+
 ---
 
 ## Fairness as a Continuous, Gated Operational Concern
@@ -478,12 +480,6 @@ The strongest control should sit at the narrowest reliable enforcement point. Ar
 Three-valued evidence avoids a dangerous default: `PASS`, `FAIL`, and `INSUFFICIENT`. A sparse protected slice, delayed labels, or unavailable explanation test is not a pass. Policy decides whether insufficient evidence blocks promotion, caps autonomy, routes to review, or requires explicit time-bounded risk acceptance. That decision and its owner become part of the evidence bundle.
 
 Finally, test the controls themselves. Exercise rollback and authorization revocation, inject missing audit fields, verify that an unauthorized threshold is rejected, measure appeal capacity, and query a synthetic incident window. Governance is effective only when control health is observed and failures cause defined state transitions.
-
-## Staff Review
-
-**Review capacity is 500 cases/day. The model flags 900. What happens to the rest?**
-
-Specify a default disposition and escalation deadline for the 400 excess cases. Rehearse a spike and compare harm from waiting with the existing rule-based process.
 
 ---
 

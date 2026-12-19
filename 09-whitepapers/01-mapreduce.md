@@ -117,12 +117,6 @@ Google's 2010 FlumeJava paper retained data-parallel operators but replaced hand
 
 Modern engines also often retain intermediates in memory, build DAGs rather than a fixed map/shuffle/reduce shape, and use distributed schedulers with replicated control state. The durable lesson remains: define a replayable unit, make publication atomic, keep enough lineage to reconstruct lost derived state, and design straggler handling as part of the completion protocol.
 
-## Staff Review
-
-**Two speculative attempts append the same partition to a report. Why did deterministic computation fail?**
-
-Both computed the right bytes. Stage separate immutable outputs and publish a single winning manifest entry. Kill the coordinator after selecting the winner and verify readers see one partition.
-
 ## Design Review Questions
 
 Use the paper as a reasoning framework, not a product prescription:

@@ -471,12 +471,6 @@ Then verify the decision bundle:
 
 Offline evaluation that answers these well is a trustworthy gate. Offline evaluation that cannot answer them is a chart, not evidence.
 
-## Staff Review
-
-**A classifier achieves 99.9% accuracy with one positive per thousand. What baseline matches it?**
-
-Always predict negative. Compare recall at the available review budget and precision among the top scored cases. Count missed positives by cohort.
-
 ---
 
 ## Key Takeaways

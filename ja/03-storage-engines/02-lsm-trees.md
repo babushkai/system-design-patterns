@@ -219,6 +219,8 @@ Concrete healthy reference (leveled, ratio 10, 6 levels):
 
 研究の最前線はこのトライアングルを形式化しています: **Monkey**（SIGMOD '17）はレベル横断のフィルタメモリ配分を最適化し、**Dostoevsky**（SIGMOD '18）はleveledとtieredが連続体の両端点であることを示し（「lazy leveling」）、レベルごとにマージポリシーを選びます。RocksDBのuniversal compactionとScyllaDBのICSは、同じ連続体上の実運用における歩みです。
 
+毎秒80 MBをフラッシュし、初回分を含めてデータファイルにその5倍、同じ装置のWALに1倍を書けば、計480 MB/sが必要になる。持続書き込みが400 MB/sなら、読み取りや復旧を始める前に毎秒80 MBずつ仕事が積み上がる。メモリを増やしても停止までの時間が延びるだけだ。
+
 ---
 
 ## 本番向けRocksDB設定
@@ -554,12 +556,6 @@ Choose B-tree when:
   ✗ Don't choose LSM to "make writes fast" if your write rate is
     modest — you'll pay the read and operational tax for nothing.
 ```
-
-## 設計演習
-
-**毎秒80 MBで書込増幅6倍。毎秒400 MBで足りるか。**
-
-書込だけで480 MB必要だ。バッファを超えるまで流し、停止後の圧縮待ち量を測る。
 
 ---
 

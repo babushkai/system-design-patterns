@@ -152,12 +152,6 @@ The diagnostic tool for a verification strategy is a matrix of failure modes aga
 
 Read it as a budget: the rows that only reach the rightmost columns are your highest-risk items, because their detection latency is measured in user impact. A mature strategy moves rows leftward (fault plans and simulation can catch a partial-write-then-crash bug in seconds instead of in a restore drill), and accepts that a small number of rows legitimately belong only in production, where they must be caught by analysis rather than hope.
 
-## Staff Review
-
-**A test ends with the expected balance. Could the history still be wrong?**
-
-A transient negative balance may have authorized a forbidden withdrawal. Record invocation and response intervals and check the history against the sequential contract. Include timeouts as uncertain operations.
-
 ## Design Review Questions
 
 Ask these when a design document claims it will be reliable, or when a team proposes a migration without a verification plan:

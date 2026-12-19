@@ -72,12 +72,6 @@ graph LR
 - **限界に正直な、スケールするOCC:** FDBは有界トランザクションと明示的なホットキー/競合トレードオフ付きの厳密直列化可能性を実証しました — 後続システムが*自分の*選択を説明するのに使う設計語彙です([分散トランザクション](../02-distributed-databases/07-distributed-transactions.md))。
 - **レイヤーが「基盤としてのデータベース」を正当化:** CloudKit、Snowflakeメタデータ、Record Layerは、猛烈にテストされた1つのトランザクショナルコア+ステートレスなモデルレイヤーがN個の特注ストレージエンジンに勝つことを示しました — 技術と同じくらい組織の教訓です。
 
-## 設計演習
-
-**スナップショットで空きを見て予約した。**
-
-述語を競合対象にしないと両者が通る。範囲か共通キーを保護し別行の同時追加で上限を確認する。
-
 ## 参考文献
 
 - [FoundationDB: A Distributed Unbundled Transactional Key Value Store (SIGMOD '21)](https://www.foundationdb.org/files/fdb-paper.pdf)

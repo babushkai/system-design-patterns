@@ -513,12 +513,6 @@ Ask:
 
 Choose the least complex protocol that meets the offline and conflict contract. A mature centralized design is better than an unverified CRDT; a mature CRDT is better than pretending server arrival order supports offline merge.
 
-## Staff Review
-
-**A laptop returns after six months offline. Can the server discard deleted character IDs after 30 days?**
-
-Late edits may still reference them. Require stale clients to rebase on a fresh snapshot or retain causal history until supported peers advance. Test an insertion anchored to a removed character.
-
 ---
 
 ## References

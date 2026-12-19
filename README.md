@@ -89,28 +89,7 @@ Every chapter opens the same way, so you can stop as early as the question allow
 
 Chapters own one concept each. Where two designs meet, the boundary is stated in both directions rather than repeated, so read the linked chapter instead of guessing where the other half lives.
 
-### Staff design reviews
-
-This guided path connects 18 design reviews. Start with a disputed ticket charge. Before reading each analysis, write down the invariant, the limiting resource and the evidence you would need to reopen traffic. The numbers are illustrative workloads. Each review links to the next.
-
-- [Can you defend the last seat after a lost response?](21-reference-designs/05-ticketing-inventory-reservation.md#staff-review)
-- [Can the seat map and the receipt disagree?](01-foundations/04-consistency-models.md#staff-review)
-- [Three healthy zones, one broken release](01-foundations/06-failure-modes.md#staff-review)
-- [Can a quorum elect a seat owner?](02-distributed-databases/03-leaderless-replication.md#staff-review)
-- [Can you release a prepared seat when checkout times out?](02-distributed-databases/07-distributed-transactions.md#staff-review)
-- [Why did a successful purge bring back stale inventory?](04-caching/01-cache-strategies.md#staff-review)
-- [Will the refund queue drain before support opens?](05-messaging/01-message-queues.md#staff-review)
-- [Why is one backend melting with equal connection counts?](06-scaling/01-load-balancing.md#staff-review)
-- [Can two regions sell the same admission budget?](06-scaling/05-rate-limiting.md#staff-review)
-- [Is there time for a second attempt?](06-scaling/10-retries-timeouts-hedging.md#staff-review)
-- [Would you promote a replica that is 90 seconds behind?](15-deployment/05-disaster-recovery.md#staff-review)
-- [Why do short support chats stall after a ticket sale?](08-case-studies/13-llm-inference-platforms.md#staff-review)
-- [Can you revoke a viral link in 60 seconds?](21-reference-designs/01-url-shortener.md#staff-review)
-- [Who sets the campaign send rate?](21-reference-designs/02-notification-delivery.md#staff-review)
-- [Can more workers rescue the crawl deadline?](21-reference-designs/03-web-crawler.md#staff-review)
-- [Can a replay change yesterday's invoice?](21-reference-designs/04-ad-click-aggregation.md#staff-review)
-- [Can the standby open six seconds after a crash?](21-reference-designs/06-order-matching-engine.md#staff-review)
-- [Which stage counted a reaction twice?](21-reference-designs/07-reactions-and-leaderboards.md#staff-review)
+[Follow a late payment for the last seat](21-reference-designs/05-ticketing-inventory-reservation.md#when-payment-arrives-after-the-hold-expires) to see how a lost response and a second reservation change the decision to issue a ticket or refund a charge.
 
 ### Reading tracks
 

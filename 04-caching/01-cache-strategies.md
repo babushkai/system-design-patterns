@@ -154,6 +154,18 @@ Caching an authoritative “not found” result protects the origin from repeate
 
 The negative key must include the same tenant and authorization dimensions as the positive key. Its TTL is usually shorter because creation can make the result stale. Creation must invalidate the negative entry. Do not negative-cache transient upstream errors as absence.
 
+### A delayed fill after invalidation
+
+[Meta’s cache consistency team](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/) describes a race in which eviction removes the version needed to reject an older reply. Their monitoring service, Polaris, checks what clients can read at several intervals after an invalidation. That separates a short propagation delay from a value that remains wrong. Consider the same race on a seat map.
+
+At 10:00:00 a cache miss reads section A at revision 41. At 10:00:01 checkout commits revision 42 and an invalidation removes A. At 10:00:02 the delayed fill writes 41 into the empty slot with a fresh 60-second TTL. The purge succeeded. A dashboard measuring only invalidation latency stays green.
+
+For a seat map that can tolerate conflicts, let checkout reject stale selections and measure rejections per displayed revision. For a promise that an observed invalidation can never be undone, keep a per-section minimum revision. Atomically advance that floor and evict older values. A fill must atomically compare against both the floor and any resident revision before installing its value. A separate read followed by a write recreates the race.
+
+Keep the floor independent of the cached payload. After losing that metadata, fence old fills with a new cache generation and bootstrap from the authority before accepting fills again. A delayed replica can otherwise supply revision 41 even to a brand-new request.
+
+At 40,000 reads/s and 2,000 spare origin reads/s, the hit rate must exceed 95% for headroom without coalescing. A 90% hit rate doubles the spare budget. Pause fills, issue the purge, evict the value, then release the old response. Check both the revision served and the peak origin rate during recovery.
+
 ---
 
 ## Place Each Cache Tier Deliberately
@@ -494,20 +506,6 @@ Use sampling for per-key telemetry; logging every key can create a new cost and 
 7. **Rollout is a sequence of gates.** Baseline without the cache, shadow keying, dark fill, canary reads that compare source versions or payload digests, injected failure tests, a gated ramp, and a kill switch that disables fills independently of reads.
 
 ---
-
-## Staff Review
-
-### Why did a successful purge bring back stale inventory?
-
-At 10:00:00 a cache miss reads section A at revision 41. At 10:00:01 checkout commits revision 42 and an invalidation removes A. At 10:00:02 the delayed fill writes 41 into the empty slot with a fresh 60-second TTL. The purge succeeded. A dashboard measuring only invalidation latency stays green.
-
-For a seat map that can tolerate conflicts, let checkout reject stale selections and measure rejections per displayed revision. For a promise that an observed invalidation can never be undone, keep a per-section minimum revision. Atomically advance that floor and evict older values. A fill must atomically compare against both the floor and any resident revision before installing its value. A separate read followed by a write recreates the race.
-
-**What survives eviction?** Keep the floor independent of the cached payload. After losing that metadata, fence old fills with a new cache generation and bootstrap from the authority before accepting fills again. A delayed replica can otherwise supply revision 41 even to a brand-new request.
-
-At 40,000 reads/s and 2,000 spare origin reads/s, the hit rate must exceed 95% for headroom without coalescing. A 90% hit rate doubles the spare budget. Pause fills, issue the purge, evict the value, then release the old response. Check both the revision served and the peak origin rate during recovery.
-
-Next review → [Will the refund queue drain before support opens?](../05-messaging/01-message-queues.md#staff-review)
 
 ## References
 

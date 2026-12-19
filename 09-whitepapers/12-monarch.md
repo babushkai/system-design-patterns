@@ -248,12 +248,6 @@ Partial query metadata is part of correctness. A graph that silently omits an un
 6. Zones are operationally autonomous but still consume globally managed configuration when reachable.
 7. The paper's scale figures do not imply one query can scan all 950 billion series within interactive latency.
 
-## Staff Review
-
-**Three regions return 20, 30 and no data. Should the dashboard show 50?**
-
-Fifty is a partial sum. Carry region coverage and time bounds through aggregation. Remove the busiest region and verify alerts distinguish missing telemetry from a drop in demand.
-
 ## Design Review Questions
 
 1. Which alerting functions survive loss of the global plane and of the durable storage service?

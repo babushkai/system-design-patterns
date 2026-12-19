@@ -510,6 +510,8 @@ $$
 
 Do not compare only average memory. Compare tail latency, connection reuse, noisy-neighbor isolation, restart blast radius, and control-plane stream count.
 
+At 80 MiB per sidecar, 5,000 pods need about 391 GiB just for proxies. A rollout with 20% extra pods raises that to about 469 GiB. Compare a node-shared proxy under the same traffic and restart one instance. Record the workloads that lose connectivity together alongside the memory savings.
+
 ### Control-plane fan-out
 
 Naive update delivery work is:
@@ -709,12 +711,6 @@ Avoid or narrow it when:
 10. Can every request be tied to active config, policy, identity, and endpoint revisions?
 
 Use sidecars where per-workload L7 isolation is essential, shared/node layers where amortization and L4 policy dominate, and kernel assistance for capture/acceleration where its semantic limits are acceptable. Hybrid is a design, not a failure to choose.
-
-## Staff Review
-
-**A sidecar needs 80 MiB per pod. What does a fleet of 5,000 pay?**
-
-About 391 GiB before surge capacity. Compare per-node sharing against the larger failure domain. Restart one shared proxy and count simultaneously affected workloads.
 
 ## Key Takeaways
 

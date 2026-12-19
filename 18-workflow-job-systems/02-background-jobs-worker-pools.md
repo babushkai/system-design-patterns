@@ -373,12 +373,6 @@ Verification includes:
 11. Do authorization and tenant quotas apply at both enqueue and execution?
 12. Have ambiguous effect, stale worker, forced shutdown, and duplicate delivery been fault-tested?
 
-## Staff Review
-
-**A pool has 100 workers and jobs take five seconds. Can it accept 30/s?**
-
-Ideal service is 20/s. At steady arrivals the backlog grows by 600 per minute. Measure oldest age and downstream limits before adding the 50 workers needed merely to break even.
-
 ## References
 
 - [Amazon SQS, *Visibility timeout*](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)

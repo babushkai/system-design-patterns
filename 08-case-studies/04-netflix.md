@@ -324,12 +324,6 @@ The reusable lessons are:
 5. Measure playback outcome by ISP/region/device/content slice; global API health is insufficient.
 6. Treat chaos experiments as bounded tests of a declared steady state.
 
-## Staff Review
-
-**A million viewers switch to a live stream with two-second segments. Can normal cache hit rates predict origin load?**
-
-About 500k segment requests/s on average can align at each publication. Replay synchronized misses across regions and collapse fills per rendition. Measure first-frame delay at the live edge.
-
 ## References
 
 - Netflix Technology Blog, [“Per-Title Encode Optimization”](https://netflixtechblog.com/per-title-encode-optimization-7e99442b62a2), December 2015.

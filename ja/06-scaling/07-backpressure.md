@@ -525,6 +525,8 @@ Always exactly prefetch_count in-flight
 """
 ```
 
+上限6万件、現在3万件のキューが毎秒500件ずつ増えると、満杯まで60秒ある。それでも期限が10秒の要求は、待ち時間だけで間に合わないことがある。受付時に待ち時間の見積もりを残り時間と比べる。遅れても価値がある処理は[Amazonの事例](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/)のように別のキューに移せば、新着を先に処理できる。古いキューを処理する能力も確保しないと滞留が残り続ける。
+
 ---
 
 ## HTTPバックプレッシャー
@@ -929,12 +931,6 @@ class MonitoredQueue:
             self._last_count = self.queue.qsize()
             self._last_time = now
 ```
-
-## 設計演習
-
-**3万件から毎秒500増え上限6万。**
-
-60秒で満杯だが期限10秒なら遅い。完了見込みで拒否し受理分が期限に間に合うか確認する。
 
 ---
 

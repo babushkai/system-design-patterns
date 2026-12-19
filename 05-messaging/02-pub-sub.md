@@ -181,6 +181,8 @@ Subscription metadata can dominate control-plane operations. With 60 subscriptio
 
 If one replay reads the full seven-day logical corpus in 12 hours, it adds about 1.3 GiB/s before replication and downstream writes. Allocate replay capacity explicitly.
 
+An analytics subscription that stops for six hours at 2 MB/s falls 43.2 GB behind. On a shared log that is a retention requirement. With a private queue it is backlog storage. If the subscriber resumes at 3 MB/s while 2 MB/s keeps arriving, allow another 12 hours to catch up. Give order confirmation an independent cursor and protect its read capacity during replay.
+
 ## Product Knob Map
 
 A subscription can be caught up and still receive none of the intended events. Publish three fixtures with distinct IDs. Match one by attribute only, one by body only and one by neither. Observe routing before diagnosing delivery lag.
@@ -281,12 +283,6 @@ Before creating a topic, answer:
 5. How are abandoned subscriptions, replay cost, and retention leases bounded?
 6. What tenant/region/privacy boundaries apply to every copy?
 7. How will subscriber effects tolerate the selected delivery semantics?
-
-## Staff Review
-
-**A new analytics subscriber stalls. Should it slow order confirmation?**
-
-Give it an independent cursor and lag budget. At 2 MB/s a six-hour stall retains 43.2 GB. Decide when to rebuild from snapshots and verify transactional consumers still progress.
 
 ## References
 

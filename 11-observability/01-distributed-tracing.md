@@ -100,6 +100,8 @@ A span contains:
 
 Span names describe operations such as *HTTP GET /orders/{id}* or *queue consume*, never a raw URL, user ID, SQL statement, or exception message. High-cardinality instance evidence belongs in controlled attributes or linked logs, not operation names.
 
+Ten concurrent 80 ms calls can contribute 800 ms of aggregate span time but only 80 ms to the caller’s wait if they start together and all are required. Speeding up one call leaves the other nine on the critical path. Check when each child started and when the parent could resume before choosing what to optimize.
+
 ### Trace invariants
 
 1. A valid trace ID is propagated unchanged across a logical trace boundary.
@@ -501,12 +503,6 @@ Inject a synthetic trace across each supported protocol and failure domain. Veri
 10. Can the system survive an incident-driven match-all sampling surge?
 11. How are regional fragments queried without making application traffic depend on global tracing?
 12. Can operators observe loss, schema drift, policy revision, and trace completeness?
-
-## Staff Review
-
-**Ten parallel spans last 80 ms each. Did the dependency cost 800 ms of latency?**
-
-That is aggregate work. Reconstruct the blocking path, including queue gaps before dispatch. Delay one branch and observe when it becomes the last required response.
 
 ## Key Takeaways
 

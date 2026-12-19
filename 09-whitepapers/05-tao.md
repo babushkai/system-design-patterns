@@ -122,12 +122,6 @@ Meta's later engineering descriptions report that TAO continued to evolve operat
 
 The design also contrasts usefully with [Dynamo](./02-dynamo.md): TAO sacrifices disconnected write availability and uses one master to avoid application conflict merge; Dynamo accepts concurrent versions to keep writes available. Neither is “more distributed” in the abstract; they protect different invariants.
 
-## Staff Review
-
-**Two users have 500 and 5 million connections. How would you find mutual contacts?**
-
-Probe the smaller set against indexed membership in the larger. Batch remote lookups and apply visibility rules before counts. Compare RPC count with a full scan under a celebrity workload.
-
 ## Design Review Questions
 
 1. Is the dominant API stable and narrow enough for the cache layer to understand mutations?

@@ -99,6 +99,8 @@ where prices and the mapping from provider usage fields to mutually exclusive bi
 
 Without reuse, a transcript that appends roughly $\Delta$ tokens per turn produces triangular prefill work. With perfect prefix reuse, prior prefix computation is retained and fresh prefill is closer to the sum of increments. Real systems sit between those bounds because caches expire, routing changes, compaction rewrites the prefix, workers fail, and storage tiers add transfer cost.
 
+For example, append 1,000 tokens before each of ten calls. Excluding the fixed prompt, cold prefill processes 1,000 + 2,000 + … + 10,000 = 55,000 tokens. Perfect reuse needs only 10,000 fresh tokens. Compare the measured uncached total with those bounds to see what routing or compaction actually saved.
+
 ### Cost per successful task
 
 The product denominator is verified success:
@@ -293,12 +295,6 @@ Validate the model with open-loop load and trace replay. Include cold starts, ca
 | Is the task background or evaluative? | Trade latency for batching while preserving pinned configuration and deadline feasibility. |
 
 Begin with canonical session state and task-level measurement. Add affinity only after measuring reusable-prefix value; add tiered KV only after comparing promotion with re-prefill; add speculation only after acceptance profiling; and add disaggregated or heterogeneous placement only when phase-specific goodput justifies its queues and transfers. Every optimization must degrade to correct cold execution when its derived state disappears.
-
-## Staff Review
-
-**A ten-step agent restarts its entire prompt after every tool. How expensive is history growth?**
-
-With 1k new tokens before each call and no reuse, the ten calls process 55k cumulative input tokens excluding the base prompt. Measure actual prefix reuse and lost context after compaction.
 
 ## Key Takeaways
 

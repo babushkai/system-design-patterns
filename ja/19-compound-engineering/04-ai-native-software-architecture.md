@@ -850,12 +850,6 @@ jobs:
 
 > *相互参照：DDDの境界付きコンテキストパターンについては`01-foundations/`を参照。コンテキストウィンドウ最適化戦略については`17-llm-systems/08-context-management.md`を参照。クロスサービスエージェント作業に関連するマイクロサービス通信パターンについては`12-service-mesh/`を参照。*
 
-## 設計演習
-
-**課金変更で6系を直す。**
-
-判断の正本と版付き契約を定め同じ請求を新旧で再生する。利用側の再計算を順次なくす。
-
 ## 参考文献
 
 1. [Anthropic - Long Context Prompting Tips](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching#long-context-tips), 2025

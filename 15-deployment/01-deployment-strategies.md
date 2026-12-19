@@ -258,6 +258,10 @@ A small cohort produces few events, and for rare failures it may produce none. I
 
 Noisy business metrics should also not be watched continuously with the intention of promoting at the first favorable reading. Any noisy metric will look good at some moment by chance. The statistics of online experiments belong to [Online Experiments](../16-ml-systems/08-online-experiments.md). Deployment guardrails have a different aim, which is to detect harm quickly and act conservatively.
 
+### Exposure to the failure condition
+
+A 1% defect escapes 50 independent, representative requests with probability 0.99⁵⁰ ≈ 61%. If the triggering configuration never appears, even a million requests can all pass. [Fastly’s June 2021 outage](https://www.fastly.com/blog/summary-of-june-8-outage) began when a valid customer configuration activated a dormant software bug. Include representative configuration changes in the canary and replay them against the previous release to distinguish a regression from a bad input.
+
 ---
 
 ## Shadow and Dark Deployment
@@ -594,12 +598,6 @@ Before choosing, we ask:
 12. Can a stale controller or region undo an abort?
 
 The strategy matters less than the protocol around it. A well-instrumented rolling deployment with tested compatibility and revision fencing is safer than a nominal canary whose cohort, metrics, or rollback has never been defined.
-
-## Staff Review
-
-**A 1% canary sees no failures in 50 requests. Can it rule out a 1% defect?**
-
-With independent requests the chance of zero failures is 0.99⁵⁰ ≈ 61%. Increase relevant exposure and include rare routes deliberately. Gate on sample count as well as elapsed time.
 
 ---
 

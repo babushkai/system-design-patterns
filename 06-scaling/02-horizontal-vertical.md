@@ -289,6 +289,10 @@ Authority transfer needs a monotonic term/epoch checked by the storage or commit
 
 Reserve and enforce a movement budget, prioritize foreground work, and estimate catch-up under continuous writes before starting. Scaling from zero spare capacity may require temporary vertical or admission relief first.
 
+### When adding servers consumes capacity on every host
+
+During [the November 2020 Kinesis incident](https://aws.amazon.com/message/11201/), front-end servers maintained threads for communication with peers. Adding servers pushed the fleet past an operating-system thread limit and disrupted cache construction. If every server needs one thread per peer, a fleet of N needs N − 1 such threads per host. Compare that number with the per-process limit at the **largest planned fleet size**, including overlap during replacement.
+
 ## Overload, Operations, and Migration
 
 Capacity changes take time. Admission control, [rate limiting](./05-rate-limiting.md), bounded queues, and degraded modes keep the system inside its current envelope while new capacity becomes useful. Retries must use budgets because a failing scale transition is exactly when unbounded extra attempts are most destructive.
@@ -356,12 +360,6 @@ Verification should include:
 10. Is an algorithmic, caching, batching, queueing, or workload-isolation change cheaper than more infrastructure?
 11. What evidence triggers rollback, and how long must duplicate capacity/state be retained?
 12. Which metrics prove lower cost per good result rather than higher resource consumption?
-
-## Staff Review
-
-**A service spends 20% of each request under one global lock. What can ten cores buy?**
-
-For a fixed workload with that serial fraction, ideal speedup is 1 / (0.2 + 0.8 / 10) ≈ 3.57. Measure lock wait before buying cores and test partitioning the protected state.
 
 ## References
 

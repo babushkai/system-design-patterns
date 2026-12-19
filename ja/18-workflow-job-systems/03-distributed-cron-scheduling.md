@@ -101,12 +101,6 @@ actual_fire_time = nominal_fire_time + offset_seconds
 - catch-up backlog
 - scheduler shard ownership churn
 
-## 設計演習
-
-**現地2時半が重複か消失する。**
-
-営業日と実時刻のどちらで識別するか定める。地域と版を残し両方の時計変更で実行数を確認する。
-
 ## 関連パターン
 
 - [分散時間](../01-foundations/05-distributed-time.md)

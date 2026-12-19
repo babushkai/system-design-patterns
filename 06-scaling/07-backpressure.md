@@ -155,6 +155,8 @@ That gives the principle for sizing. A queue is sized from the wait that remains
 
 Both are enforced. A queue bounded only by count fails when items are oversized, since a thousand items of a megabyte each is a gigabyte. A queue bounded only by bytes can fail on per-item overhead such as metadata, timers, file descriptors, or scheduler state. Bounds on weighted cost protect expensive operations.
 
+A queue with 30,000 items and a limit of 60,000 has one minute left at a net growth of 500/s. That says nothing about whether a ten-second request will finish. Compare predicted wait with the remaining deadline at admission. For work that keeps its value, [Amazon describes separating old messages](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/) so recovery can proceed without making fresh work wait behind the entire backlog. Reserve a drain rate for the old queue or it may never recover.
+
 ---
 
 ## Backpressure Mechanisms
@@ -466,12 +468,6 @@ Tests need to run long enough to expose retention, dead-letter, and replay loops
 The first row may be surprising. For a synchronous request with a short deadline, the best queue is very small or absent. A queue helps only if the work can still be useful after waiting, and an interactive request that has waited longer than its caller's patience is useless. A small concurrency limit with immediate rejection serves such traffic better than any buffer.
 
 The last row marks the limit of what design can do. If the producer cannot slow down, work cannot be rejected, loss is forbidden, and storage is bounded, then the requirements contradict one another as soon as arrival exceeds completion. One of the four has to give, and it is better to choose which in a design review than to find out in production.
-
-## Staff Review
-
-**A queue holds 30k items and grows by 500/s. When does its 60k limit help?**
-
-It buys 60 seconds. If the oldest request expires in ten, memory capacity is irrelevant. Reject by predicted completion time and verify accepted work finishes before its deadline.
 
 ---
 

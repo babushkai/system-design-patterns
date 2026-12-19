@@ -174,12 +174,6 @@ Use a local index when writes must remain single-partition and queries already c
 
 Before adding an index, quantify the query it makes cheaper and the writes, bytes, coordination groups, backfill time, and new correctness contract it adds. “Maybe useful later” is especially expensive in a distributed database.
 
-## Staff Review
-
-**An index search returns a deleted listing and misses a new one. Will base-row verification fix both?**
-
-Verification removes false positives only. For read-after-write search, wait for the index watermark or merge recent writes from the session before ranking. Test an insertion that should displace the last result.
-
 ## References
 
 - Mohan, C., and Narang, I. [Algorithms for Creating Indexes for Very Large Tables Without Quiescing Updates](https://doi.org/10.1145/130283.130337). SIGMOD, 1992.

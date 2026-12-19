@@ -170,12 +170,6 @@ Test sketches as measuring instruments. Feed streams with known ground truth acr
 
 Then check three conditions before shipping: the consumer has been told the error, the sketch parameters are stored with the data, and nothing downstream treats the estimate as an exact, auditable number.
 
-## Staff Review
-
-**Daily unique counts are 80k and 70k. Is weekly reach at least 150k?**
-
-Those days alone imply between 80k and 150k distinct people. Merge compatible sketches over stable identities before estimating. Rotate the hash seed in one shard to verify incompatible merges are rejected.
-
 ## References
 
 - [Flajolet, Fusy, Gandouet, and Meunier, *HyperLogLog: The Analysis of a Near-optimal Cardinality Estimation Algorithm* (2007)](https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)

@@ -362,12 +362,6 @@ The reusable lessons are:
 6. Evaluate ACLs after search retrieval and at live subscription boundaries.
 7. Migrate connection infrastructure with parallel capacity, weighted cohorts, and fast rollback.
 
-## Staff Review
-
-**A user loses channel access after indexing. Can autocomplete reveal a private message?**
-
-Snippets and counts leak before a click. Filter candidates against current membership before producing either. Delay index updates and test search, previews and saved links with the removed account.
-
 ## References
 
 - Slack Engineering, [“Getting to Slack faster with incremental boot”](https://slack.engineering/getting-to-slack-faster-with-incremental-boot/), January 2016.
