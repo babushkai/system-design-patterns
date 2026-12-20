@@ -83,6 +83,16 @@ Each frame expires 220 ms after capture. Keep the one-way delay at 22 ms and var
 
 Suppose further review adds 65 ms on 6% of actions and all other timings stay fixed. Those marks paint at 265 ms. The mean is about 204 ms, but p95 is 265 ms. Measure the actual end-to-end distribution, including how often the system must reobserve. Adding component percentiles loses the overlap and the correlation between slow stages.
 
+### What Has to Fit in 52 ms
+
+The model gets a slot at 82 ms. How can the worker have a complete proposal by 134 ms?
+
+Suppose a visual encoder has already located the points in a chart. Give each visible candidate a short identifier scoped to that frame. The model can now emit a compact operation such as `mark(P4)`. The worker looks up the pair of frame and identifier, rejects unknown pairs and supplies the window and target bounds. P4 could mean March in frame 812 and April in frame 814. Generating every coordinate and a paragraph of explanation would keep the desktop waiting for more tokens.
+
+An encoder that processes crops independently can reuse an unchanged crop while refreshing the surrounding layout. The transformer’s key-value (KV) cache has a different constraint. It can reuse entries for an identical input prefix. A new image early in that prefix can invalidate everything after it, even when most pixels match. [vLLM’s prefix cache](https://docs.vllm.ai/en/stable/design/prefix_caching/) illustrates how preceding blocks and image identity enter the lookup. Append new observations while the user is speaking. Rebuild a shorter prefix between steps.
+
+For an illustrative nine-token operation, allow 16 ms from admission to the first token, eight more tokens at 4 ms each and 4 ms to validate and assemble the proposal. That gives `16 + 8 × 4 + 4 = 52 ms`. This excludes queueing and the safety check. Twenty extra tokens on this path would add 80 ms. Dispatch would move from 170 to 250 ms, five milliseconds **past the frame’s expiry**. Measure first-token delay and decode intervals separately on warm sessions and after a cache miss. An identical output length can hide a costly prefix rebuild.
+
 ## The Last Check Belongs on the Desktop
 
 At 134 ms the worker proposes marking March. At 160 ms the user moves the pointer. The old proposal arrives at 164 ms with a valid safety verdict. A client that trusts the verdict alone will take control back from the person who just intervened.
@@ -91,30 +101,86 @@ In this design one local event loop owns dispatch. It orders input changes and a
 
 ```text
 proposal = (session, epoch, intent_revision, action_id,
-            frame_id, target, operation, arguments)
+            frame_id, target, operation, arguments, optional effect_id)
 
 at local dispatch:
     reject if session is closed or control belongs to the user
     reject if session, epoch or intent_revision changed
     reject if action_id was reused with different contents
     return the known status if this action is in flight or finished
+    reject if a prior attempt for this effect_id is unresolved or complete
     reject if the verdict does not cover this exact proposal
     reject if the observation expired or the target no longer matches
     require a matching approval when the operation needs one
     mark in flight, consume any approval and release one action
 ```
 
-For an external effect such as Send, persist the operation ID and intended action before this final decision. The user can take control while storage or approval is pending. After any wait, run the checks above from the beginning.
+For Send, persist an `effect_id` and the intended message before this final decision. A new click gets a new `action_id`, but the same intended send keeps its `effect_id`. The user can take control while storage or approval is pending. After any wait, run the checks above from the beginning.
 
 The desktop resolves the frame ID to a local capture time. It checks the focused application, window, display scaling and target bounds again. An unrelated blinking caret should not invalidate the entire desktop. A modal covering March should. If only pixels are available and the target cannot be distinguished reliably, show the proposed location and hand control back.
 
 The operating system and application are outside the event loop. They can change state between the final check and delivery. A Stop at 190 ms cannot recall the input released at 170 ms, even if its effect first appears at 200 ms. Break a long series of inputs into interruptible steps. Release held keys and mouse buttons on takeover, and observe the resulting state before resuming.
 
+## How the Agent Knows a Step Worked
+
+The user adds, “Keep the April highlight on the slide itself.” An overlay can show the right answer while the slide remains untouched. The agent now needs to select the April point, apply a style and verify the saved slide. The earlier instruction against sending still holds.
+
+### Finding the Right April
+
+Two charts on the slide have an April label. In frame 814 the pointer sits inside Revenue as the user identifies the chart. Use the title, plot bounds and month axis to locate the Revenue point. A small crop can distinguish adjacent points, but it can also hide the title that separates Revenue from Costs. Keep the enclosing view with the crop. If both charts still fit the request, ask which one the user means.
+
+Suppose the crop starts at desktop position `(400, 260)` in logical points. The target lies `(120, 40)` pixels into the crop at two pixels per point. The input position is `(460, 280)`. Moving the window to another display can change both the origin and the scale. Bind the candidate to its window and transform. Recompute it after a move, scroll or zoom.
+
+### One Action in Flight
+
+Before each step, record what should change in the application. Skip the step if that condition already holds. Here action A17 selects Revenue’s April point. Its success condition is that the editor’s selection panel identifies **Revenue → April**. A moving cursor, a click acknowledgement or a changed screen alone cannot establish that.
+
+```mermaid
+%% illustration: skydive-loop
+sequenceDiagram
+    participant E as Slide editor
+    participant D as Desktop
+    participant W as Session worker
+    D->>W: 814 · Two April labels
+    W->>D: Select P4 · Revenue / April
+    Note over D: Check the target
+    D->>E: Release A17 at 0 ms
+    D-->>W: 817 · captured at −8 ms
+    Note over W: Too early to verify
+    D-->>W: 818 · loading at +42 ms
+    D->>W: Speech · use blue
+    Note over W: Update the color
+    D-->>W: 819 · Revenue / April at +92 ms
+    W->>D: Propose blue for this point
+    Note over D: Recheck selection
+    D->>E: Apply blue
+    E-->>D: Document saved
+    D-->>W: Verify saved color and point
+```
+
+Set time zero to the release of A17. Frame 817 reaches the worker afterward, but its capture time is −8 ms. It cannot show the effect. Frame 818 at +42 ms shows a loading indicator. Keep observing. At +92 ms, frame 819 shows the expected selection. The next step can now use that selection, subject to a fresh local check.
+
+Suppose the last audio packet of “Use blue” arrives between frames 818 and 819. The worker updates the pending style and discards any proposal for the previous color. It can still use the observed selection because the target stayed the same. If the correction had been “Costs,” the same observation would instead tell the worker to select a different point. **A correction can invalidate a command while leaving the observation useful.**
+
+Give selection a deadline and one chance to locate the point again. If a modal blocks it or the second attempt selects the wrong point, stop and ask. Measure freshness against the latest release so a delayed frame from the first attempt cannot confirm the second.
+
+After applying blue, hide the overlay and check the document’s own style and save state. On timeout, read the current value before deciding whether to retry. Setting a known color again can be safe when the same object is still selected. A second click on a toggle could undo a successful first click. For regression tests, open the saved file independently and inspect the series, month and color, following the [execution-based evaluation in OSWorld](https://arxiv.org/abs/2404.07972).
+
 ### Sending the Chart Changes What Can Be Undone
 
 “Don't send” might still be in the audio buffer when an early transcript looks complete. Let the agent point or prepare a preview while speech is provisional. For sending, this design requires a settled instruction and a separate confirmation bound to the account, recipient, attachment version and exact content. Any change invalidates that confirmation. Text inside the chart or an email is untrusted content, never a new grant of authority.
 
-If the desktop crashes around dispatch, the intent record alone cannot tell us whether the application received Send. Prefer a supported application API with a stable operation ID and a queryable receipt. With a GUI alone, inspect the sent record for a unique match. If the outcome stays ambiguous, show it as unresolved and stop automated retries. Reconnecting starts a new epoch with no inherited approvals.
+[OpenAI describes a review pause](https://openai.com/index/meet-skydive/) of several seconds for some actions. That outlasts the example’s 220 ms frame lifetime. Consider a separate run where the user confirms the send. Bind the approval to the message and session, with a short expiry of its own. After review, capture a new view, locate Send again and check the new proposal. If the recipient or attachment changed during review, ask again. Extending the old frame’s lifetime would leave the click aimed at a potentially different control.
+
+Now the mail app freezes after the click. An unchanged button is consistent with both a lost click and a queued send. Mark the operation unresolved and block another send for that operation, even under a new action ID. Query the application by its stable operation ID if supported. With only a GUI, inspect Outbox and Sent for a unique match. A queued copy calls for waiting. An empty folder during a sync delay proves little. If the outcome stays ambiguous, show the user what was attempted and stop automated retries. Reconnecting starts a new epoch. Unresolved sends survive it. Approvals expire.
+
+### What Survives Half an Hour
+
+At two selected frames per second, a 30-minute session supplies 3,600 observations. At an assumed 256 visual tokens each, replaying them all would put 921,600 visual tokens into the next request. Keep at most the last 16 views from the past eight seconds, or 4,096 visual tokens. During a burst the same limit covers less time.
+
+Keep the goal, explicit restrictions, verified changes and unresolved operations in a separate record. The model can summarize past discussion, but only the control loop updates permissions and operation status. In the original run, “do not send” survives even when the words leave the window. When shortening the prefix, carry forward changes that arrived during the rebuild. Check the latest instruction revision before switching over. After a worker restart, restore the record and acquire a fresh view.
+
+Test recovery by evicting every old frame and restarting with one send unresolved. A correct worker can explain the uncertainty without clicking again.
 
 ## A Fleet of Live Sessions
 
@@ -163,6 +229,8 @@ Use continuous observation when a changing display and an unfinished instruction
 - [RFC 3550, RTP timestamps and sender reports](https://www.rfc-editor.org/rfc/rfc3550.html)
 - [RFC 8831, WebRTC data channels](https://www.rfc-editor.org/rfc/rfc8831.html)
 - [Agrawal et al., Sarathi-Serve, OSDI 2024](https://www.usenix.org/conference/osdi24/presentation/agrawal)
+- [vLLM, Automatic Prefix Caching](https://docs.vllm.ai/en/stable/design/prefix_caching/)
+- [Xie et al., OSWorld, NeurIPS 2024](https://arxiv.org/abs/2404.07972)
 
 ---
 

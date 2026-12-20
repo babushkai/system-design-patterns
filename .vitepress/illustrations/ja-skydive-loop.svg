@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="666" viewBox="0 0 900 666" role="img" aria-labelledby="title description">
+  <title id="title">点を一つ選び、編集画面で結果を確かめる</title>
+  <desc id="description">フレーム814には売上と費用の4月がある。売上を選ぶ操作A17を送り、応答を待つ間に利用者が青を指定する。817は送出前、818は処理中で、819で選択を確認できる。対象を再確認してから青を適用する。送信禁止は継続する。</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --leaf:#fdfaf3; --ink:#302a22; --muted:#615749;
+      --rule:#a69881; --green:#315f54; --wash:#dfebe2; --copper:#923d23; --rose:#f7e5d7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper:#171612; --leaf:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --green:#a6dbc4; --wash:#233933; --copper:#ffb38b; --rose:#40291f;
+      }
+    }
+    text { font:21px Charter, Georgia, 'Hiragino Mincho ProN', 'Noto Serif JP', serif; text-anchor:middle; fill:var(--ink) }
+    .head { font:600 16px Arial, 'Hiragino Sans', sans-serif; letter-spacing:1.75px; fill:var(--muted) }
+    .time { font:600 18px 'SFMono-Regular', Consolas, monospace; fill:var(--green) }
+    .small { font:17px Georgia, 'Hiragino Mincho ProN', serif; fill:var(--muted) }
+    .voice { font:italic 22px Georgia, 'Hiragino Mincho ProN', serif; fill:var(--copper) }
+    .bold { font-weight:600 }
+    .rust { fill:var(--copper) }
+    .green { fill:var(--green) }
+    .paper { fill:var(--leaf); stroke:var(--ink); stroke-width:1.55 }
+    .thin { stroke:var(--ink); stroke-width:1.45; fill:none; stroke-linecap:round }
+    .rule { stroke:var(--rule); stroke-width:1.15; fill:none }
+    .verified { fill:var(--wash); stroke:var(--green); stroke-width:1.8 }
+    .ink { stroke:var(--green); stroke-width:2.4; fill:none; stroke-linejoin:round }
+    .flow { marker-end:url(#arrow) }
+    .late { stroke:var(--copper); stroke-width:2.25; fill:none }
+    .change { marker-end:url(#revise) }
+    .dashed { stroke-dasharray:6 5 }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="var(--green)"/>
+    </marker>
+    <marker id="revise" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="var(--copper)"/>
+    </marker>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 5L5 0M-1 1L1-1M4 6L6 4" stroke="var(--muted)" stroke-width=".8"/>
+    </pattern>
+  </defs>
+
+  <text class="head" x="226" y="24">01   対象の点を特定する</text>
+  <text class="head" x="683" y="24">02   編集の手順を決める</text>
+  <path class="rule" d="M48 38H407M509 38H857"/>
+
+  <!-- The identical month labels require the surrounding chart titles. -->
+  <path fill="url(#hatch)" d="M56 228H404V66H412V236H56Z"/>
+  <rect x="48" y="58" width="356" height="170" class="paper"/>
+  <path class="thin" d="M48 90H404"/>
+  <g fill="var(--muted)"><circle cx="64" cy="74" r="2.6"/><circle cx="74" cy="74" r="2.6"/><circle cx="84" cy="74" r="2.6"/></g>
+  <text x="226" y="80" class="head">フレーム 814</text>
+  <path class="rule" d="M226 90V228M69 131V193H212M246 131V193H389"/>
+  <text x="137" y="117" class="bold">売上</text>
+  <text x="315" y="117">費用</text>
+  <path fill="var(--wash)" d="M70 174L99 161L133 172L181 140L212 150V192H70Z"/>
+  <path class="ink" d="M70 174L99 161L133 172L181 140L212 150"/>
+  <path class="thin" d="M247 152L278 174L311 142L359 166L389 141"/>
+  <path class="rule" d="M133 175V197M311 146V197M181 154V197M359 170V197" stroke-dasharray="3 3"/>
+  <circle cx="181" cy="140" r="5" class="green"/>
+  <circle cx="181" cy="140" r="12" class="ink" stroke-dasharray="4 3"/>
+  <circle cx="359" cy="166" r="4" fill="var(--ink)"/>
+  <path class="paper" d="M160 153L165 177L170 170L177 181L181 178L174 168L183 167Z"/>
+  <text class="small" x="133" y="216">3月</text>
+  <text class="small green bold" x="181" y="216">4月</text>
+  <text class="small" x="311" y="216">3月</text>
+  <text class="small" x="359" y="216">4月</text>
+
+  <path class="ink flow" d="M405 94H504"/>
+  <text class="time" x="455" y="82">P4</text>
+  <rect class="paper" x="510" y="58" width="347" height="170"/>
+  <rect class="verified" x="510" y="58" width="347" height="52"/>
+  <text x="683" y="91" class="bold">P4   ·   売上の4月</text>
+  <path class="rule" d="M510 150H857M510 189H857M675 110V228"/>
+  <text x="590" y="138">点を選択</text>
+  <text x="765" y="138" class="time">A17</text>
+  <text x="590" y="176">色を設定</text>
+  <text x="765" y="176" class="small">選択待ち</text>
+  <text x="590" y="215" class="rust">送信</text>
+  <text x="765" y="215" class="small rust">指示により禁止</text>
+  <path class="ink flow" d="M509 130H456V292H408"/>
+
+  <!-- The editor accepts a single checked input. Speech can still revise later work. -->
+  <rect class="verified" x="48" y="260" width="356" height="66"/>
+  <path class="ink" d="M67 293L77 303L96 281"/>
+  <text x="247" y="287" class="bold">A17を送出</text>
+  <text x="247" y="313" class="small">端末で検査を通過</text>
+  <path class="late change" d="M585 274H489V169H506" stroke-dasharray="5 4"/>
+  <path class="late" d="M595 286V293M601 280V299M607 273V306M613 268V310M619 276V303M625 283V296M631 279V300M637 270V309M643 277V302M649 284V295"/>
+  <text x="750" y="284" class="voice">「青にして」</text>
+  <text x="750" y="311" class="small">結果を待つ間に</text>
+
+  <!-- Capture offsets are 50 ms apart. The first frame predates the click. -->
+  <text class="head" x="577" y="365">03   画像の取得時刻と内容を確認する</text>
+  <path class="ink flow" d="M216 327V387"/>
+  <text x="258" y="371" class="time">0 ms</text>
+  <path class="thin" d="M49 395H856M168 388V411M456 388V411M744 388V411M849 389L857 395L849 401"/>
+  <circle cx="216" cy="395" r="4.3" class="green"/>
+  <g transform="translate(48 412)">
+    <rect class="paper" width="240" height="154"/>
+    <text class="time rust" x="120" y="28">817  ·  −8 ms</text>
+    <path class="rule" d="M0 43H240"/>
+    <g transform="translate(44 62)">
+      <path class="thin" d="M0 0H44V36H0Z"/>
+      <path class="rule" d="M7 10H36M7 18H27M7 26H21"/>
+      <path class="late" d="M-3 -3L47 39"/>
+    </g>
+    <text x="157" y="87" class="small">送出前</text>
+    <text x="120" y="135" class="rust bold">判定に使わない</text>
+  </g>
+  <g transform="translate(336 412)">
+    <rect class="paper" width="240" height="154"/>
+    <text class="time" x="120" y="28">818  ·  +42 ms</text>
+    <path class="rule" d="M0 43H240"/>
+    <circle cx="58" cy="80" r="17" class="rule" stroke-dasharray="3 4"/>
+    <path class="ink" d="M41 80A17 17 0 0 1 74 75M67 71L74 76L78 67"/>
+    <text x="149" y="87" class="small">読み込み中</text>
+    <text x="120" y="135" class="bold">観測を続ける</text>
+  </g>
+  <g transform="translate(624 412)">
+    <rect class="verified" width="240" height="154"/>
+    <text class="time" x="120" y="28">819  ·  +92 ms</text>
+    <path class="rule" d="M0 43H240"/>
+    <path class="ink" d="M17 81L25 89L41 69"/>
+    <text x="138" y="87" class="small">売上の4月</text>
+    <text x="120" y="135" class="bold green">選択を確認</text>
+  </g>
+  <path class="ink flow" d="M744 567V595"/>
+  <path class="ink dashed flow" d="M47 628H15V162H43"/>
+  <rect x="48" y="600" width="816" height="56" class="paper"/>
+  <path class="rule" d="M254 600V656"/>
+  <text x="151" y="634" class="head">04   次の操作</text>
+  <text x="558" y="635" class="bold">対象を再確認 → 青を適用 → 保存後のスライドを確認</text>
+</svg>
