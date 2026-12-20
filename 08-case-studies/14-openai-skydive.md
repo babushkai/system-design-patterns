@@ -172,7 +172,15 @@ After applying blue, hide the overlay and check the document’s own style and s
 
 [OpenAI describes a review pause](https://openai.com/index/meet-skydive/) of several seconds for some actions. That outlasts the example’s 220 ms frame lifetime. Consider a separate run where the user confirms the send. Bind the approval to the message and session, with a short expiry of its own. After review, capture a new view, locate Send again and check the new proposal. If the recipient or attachment changed during review, ask again. Extending the old frame’s lifetime would leave the click aimed at a potentially different control.
 
-Now the mail app freezes after the click. An unchanged button is consistent with both a lost click and a queued send. Mark the operation unresolved and block another send for that operation, even under a new action ID. Query the application by its stable operation ID if supported. With only a GUI, inspect Outbox and Sent for a unique match. A queued copy calls for waiting. An empty folder during a sync delay proves little. If the outcome stays ambiguous, show the user what was attempted and stop automated retries. Reconnecting starts a new epoch. Unresolved sends survive it. Approvals expire.
+### When the Mail App Freezes {#send-replay}
+
+Now the mail app freezes after Send. At 600 ms the screen still says “Sending.” Did the request disappear, or did the mail service accept it and lose the receipt on the way back? Both failures look identical to the agent.
+
+<SendReplay />
+
+Assume the next request succeeds. Sending again with a new ID rescues a lost request but duplicates a message if only the receipt was lost. Holding for review leaves Mina with zero or one copy. In this example the service atomically records each send ID with its queued message. Retrying the same content with the original ID returns the stored receipt or queues the first copy. That guarantee requires support from the first request onward.
+
+A second GUI click may create a new send ID. Leave the effect unresolved and block further clicks. Query the original operation if possible. Otherwise inspect Outbox and Sent for a unique match. A queued copy calls for waiting. An empty folder during a sync delay proves little. If the outcome stays ambiguous, show the user what was attempted. Unresolved sends survive reconnection. Approvals expire.
 
 ### What Survives Half an Hour
 

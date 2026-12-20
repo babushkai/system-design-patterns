@@ -87,6 +87,10 @@ export default {
       "SkydiveTrace",
       defineAsyncComponent(() => import("./components/SkydiveTrace.vue")),
     );
+    app.component(
+      "SendReplay",
+      defineAsyncComponent(() => import("./components/SendReplay.vue")),
+    );
     app.component("RetryExample", RetryExample);
     app.component("LandingPage", LandingPage);
   },
