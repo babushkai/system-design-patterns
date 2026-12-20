@@ -373,3 +373,4 @@ Sequence inputs per player, include the last processed sequence in authoritative
 - [Presence as Derived Multi-Session State](06-presence.md): the session directory that tells an SFU which legs are worth keeping alive
 - [Network Transport Internals](../06-scaling/14-network-transport-internals.md): NAT traversal inherits UDP behavior, path MTU, and congestion control you do not own
 - [CDN Architecture](../06-scaling/04-cdn-architecture.md): relay placement is an economics problem: TURN traffic is the line item teams find late
+- [OpenAI Skydive](../08-case-studies/14-openai-skydive.md): a desktop agent has to reconcile delayed video with a spoken correction before releasing input

@@ -127,7 +127,8 @@
         {"route": "08-case-studies/10-whatsapp", "title": {"en": "WhatsApp", "ja": "WhatsApp"}},
         {"route": "08-case-studies/11-figma", "title": {"en": "Figma", "ja": "Figma"}},
         {"route": "08-case-studies/12-cloudflare", "title": {"en": "Cloudflare", "ja": "Cloudflare"}},
-        {"route": "08-case-studies/13-llm-inference-platforms", "title": {"en": "LLM Inference Platforms", "ja": "LLM推論基盤"}}
+        {"route": "08-case-studies/13-llm-inference-platforms", "title": {"en": "LLM Inference Platforms", "ja": "LLM推論基盤"}},
+        {"route": "08-case-studies/14-openai-skydive", "title": {"en": "OpenAI Skydive", "ja": "OpenAI Skydive"}}
       ]
     },
     {

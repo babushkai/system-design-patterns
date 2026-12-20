@@ -1,6 +1,6 @@
 import DefaultTheme from "vitepress/theme";
 import type { Theme } from "vitepress";
-import { h, onBeforeUnmount, onMounted } from "vue";
+import { defineAsyncComponent, h, onBeforeUnmount, onMounted } from "vue";
 import ChapterOpener from "./components/ChapterOpener.vue";
 import LandingPage from "./components/LandingPage.vue";
 import QuorumExample from "./components/QuorumExample.vue";
@@ -83,6 +83,10 @@ export default {
   enhanceApp({ app }) {
     app.component("QuorumExample", QuorumExample);
     app.component("HoldRace", HoldRace);
+    app.component(
+      "SkydiveTrace",
+      defineAsyncComponent(() => import("./components/SkydiveTrace.vue")),
+    );
     app.component("RetryExample", RetryExample);
     app.component("LandingPage", LandingPage);
   },
