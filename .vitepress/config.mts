@@ -1,5 +1,6 @@
 import type { HeadConfig } from 'vitepress'
 import { defineConfig } from 'vitepress'
+import { SITE_URL, canonicalPath } from './site.mjs'
 import { diagramId, illustration, plateFor } from '../scripts/diagram-id.mjs'
 import bookManifest from '../book.manifest.json'
 
@@ -37,21 +38,7 @@ const sidebarEN = sidebarFor('en')
 const sidebarJA = sidebarFor('ja')
 const firstChapterLink = (locale: Locale) => routeLink(parts[0].chapters[0].route, locale)
 
-const SITE_URL = 'https://design.babushkai.com'
 const SHARE_IMAGE = `${SITE_URL}/art/systems-constellation-960.webp`
-
-/**
- * One canonical URL per page so a shared chapter, a `?highlight=` search hand-off, and a
- * tracked link all resolve to the same entry in the index. Directory pages keep the
- * trailing slash because that is the form the host actually serves.
- */
-const canonicalHref = (relativePath: string) => {
-  const clean = relativePath.replace(/\.md$/, '')
-  if (/(^|\/)index$/.test(clean)) {
-    return clean === 'index' ? `${SITE_URL}/` : `${SITE_URL}/${clean.replace(/\/index$/, '')}/`
-  }
-  return `${SITE_URL}/${clean}`
-}
 
 export default defineConfig({
   title: 'System Design Patterns',
@@ -83,7 +70,7 @@ export default defineConfig({
   transformHead({ pageData }) {
     if (pageData.relativePath === '404.md') return []
 
-    const url = canonicalHref(pageData.relativePath)
+    const url = SITE_URL + canonicalPath(pageData.relativePath)
     const tags: HeadConfig[] = [
       ['link', { rel: 'canonical', href: url }],
       ['meta', { property: 'og:url', content: url }]

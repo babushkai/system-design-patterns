@@ -3,6 +3,7 @@ import type { Theme } from "vitepress";
 import { defineAsyncComponent, h, onBeforeUnmount, onMounted } from "vue";
 import ChapterOpener from "./components/ChapterOpener.vue";
 import LandingPage from "./components/LandingPage.vue";
+import ReaderPrivacy from "./components/ReaderPrivacy.vue";
 import QuorumExample from "./components/QuorumExample.vue";
 import HoldRace from "./components/HoldRace.vue";
 import RetryExample from "./components/RetryExample.vue";
@@ -73,6 +74,8 @@ const BookLayout = {
       h(DefaultTheme.Layout, null, {
         // Every chapter opens under a running head naming its part and position.
         "doc-before": () => h(ChapterOpener),
+        "doc-footer-before": () => h(ReaderPrivacy),
+        "page-bottom": () => h(ReaderPrivacy),
       });
   },
 };

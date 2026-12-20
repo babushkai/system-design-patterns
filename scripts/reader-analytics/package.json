@@ -1,0 +1,7 @@
+{
+  "name": "sdp-readership",
+  "private": true,
+  "dependencies": {
+    "@vercel/analytics": "2.0.1"
+  }
+}
