@@ -11,6 +11,7 @@
     "predocs:dev": "npm run diagrams"
   },
   "devDependencies": {
+    "@vercel/analytics": "2.0.1",
     "markdown-it-mathjax3": "^4.3.2",
     "mermaid": "^10.9.6",
     "page-flip": "^2.0.7",

@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test theme behavior
+        run: node --test scripts/*.test.mjs
+
       - name: Build documentation
         env:
           NODE_OPTIONS: --max-old-space-size=4096
