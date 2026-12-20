@@ -1,6 +1,6 @@
 import type { HeadConfig } from 'vitepress'
 import { defineConfig } from 'vitepress'
-import { diagramId, plateFor } from '../scripts/diagram-id.mjs'
+import { diagramId, illustration, plateFor } from '../scripts/diagram-id.mjs'
 import bookManifest from '../book.manifest.json'
 
 /**
@@ -173,6 +173,9 @@ export default defineConfig({
 
         const plate = plateFor(token.content)
         const src = '/diagrams/' + (plate?.id ?? diagramId(token.content)) + '.svg'
+        // Reserve space for lazy illustrations so deep links below them stay in view.
+        const size = illustration(token.content)?.match(/<svg\b[^>]*\bwidth="(\d+)"\s+height="(\d+)"/)
+        const dimensions = size ? ` width="${size[1]}" height="${size[2]}"` : ''
         const heading = tokens.slice(0, index).reverse().find(t => t.type === 'heading_open')
         const title = heading ? tokens[tokens.indexOf(heading) + 1].content : ''
         const ja = env.relativePath?.startsWith('ja/')
@@ -180,7 +183,7 @@ export default defineConfig({
         const number = tokens.slice(0, index + 1).filter(t => t.type === 'fence' && t.info.trim() === 'mermaid').length
         const caption = (ja ? '図 ' : 'Fig. ') + String(number).padStart(2, '0')
         const alt = md.utils.escapeHtml(plate?.title || title || label)
-        return `<button class="diagram" type="button" aria-label="${label} — ${alt}"><span class="diagram-caption" aria-hidden="true"><b>${caption}</b>${md.utils.escapeHtml(title)}</span><img src="${src}" alt="${alt}" loading="lazy"></button>\n`
+        return `<button class="diagram" type="button" aria-label="${label} — ${alt}"><span class="diagram-caption" aria-hidden="true"><b>${caption}</b>${md.utils.escapeHtml(title)}</span><img src="${src}" alt="${alt}"${dimensions} loading="lazy"></button>\n`
       }
     },
     math: true,
