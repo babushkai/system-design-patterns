@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="664" viewBox="0 0 960 664" role="img" aria-labelledby="title description" lang="en">
-  <title id="title">One session, two workers, one owner of desktop input</title>
-  <desc id="description">The session service assigns a worker. The gateway holds the media connection while the worker proposes steps and safety checks review them. The desktop checks the assignment, records pending effects and releases one input. New observations close the loop. After cutover to B, late proposals from A are rejected.</desc>
+  <title id="title">Four milliseconds after the worker changes</title>
+  <desc id="description">Both workers see frame 812. The safety check clears A’s mark for March at 142 ms. At 160 ms the desktop installs B, generation 13. A’s reply arrives at 164 ms. Control epoch 7 and the target still match, but generation 12 has lost authority. No mark is drawn.</desc>
   <style>
     :root {
       color-scheme:light dark;
@@ -26,100 +26,93 @@
     .rule { stroke:var(--rule); fill:none; stroke-width:1.3 }
     .route { marker-end:url(#arrow) }
     .assign { stroke:var(--copper); stroke-dasharray:6 6; marker-end:url(#control) }
+    text { text-anchor:middle }
+    .clock { font:600 19px 'SFMono-Regular', Consolas, monospace; fill:var(--green) }
+    .hot { stroke:var(--copper); fill:none; stroke-width:2.6; marker-end:url(#control) }
+    .fault { fill:var(--copper) }
+    .chapter { font-size:23px }
+    .sub { font-size:18px }
   </style>
   <defs>
     <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--green)" d="M0 0 7 3.5 0 7z"/></marker>
     <marker id="control" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--copper)" d="M0 0 7 3.5 0 7z"/></marker>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4L4 0M-1 1L1-1M3 5L5 3" stroke="var(--muted)" stroke-width=".8"/>
+    </pattern>
   </defs>
-  <path class="rule" d="M50 38h320M590 38h320"/>
-  <text class="meta" x="50" y="26">ON THE DESKTOP</text>
-  <text class="meta" x="590" y="26">SERVING REGION</text>
-  <g transform="translate(50 52)">
-    <rect class="box" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><rect x="4" y="16" width="32" height="23" rx="2"/><path d="M10 16V10a10 10 0 0 1 20 0v6M20 26v6"/><circle cx="20" cy="25" r="2"/></g>
-    <text x="68" y="33">Device permissions</text>
-    <text class="sub" x="68" y="60">Screen, microphone, input</text>
+  <text class="meta" x="182" y="25">ON THE DESKTOP</text>
+  <text class="meta" x="726" y="25">SERVING REGION</text>
+  <path class="rule" d="M16 38H944M16 558H944"/>
+  <path class="rule" stroke-dasharray="5 6" d="M426 43V65M426 159V212M426 299V345M426 429V449M426 539V551"/>
+
+  <!-- The same chart as the takeover trace, before any overlay is painted. -->
+  <g transform="translate(21 55)">
+    <path d="M6 6H325V143H6Z" fill="url(#hatch)" stroke="var(--muted)"/>
+    <rect class="box" width="319" height="136" rx="3"/>
+    <path class="rule" d="M0 27H319M18 53H301M18 76H301M18 100H301"/>
+    <g fill="var(--muted)">
+      <circle cx="13" cy="13" r="3"/><circle cx="24" cy="13" r="3"/><circle cx="35" cy="13" r="3"/>
+    </g>
+    <text class="sub" x="177" y="20">Frame 812 · 25 ms</text>
+    <path d="M18 100V80L65 65L113 78L162 43L211 59L267 36L301 46V100Z" fill="var(--wash)"/>
+    <path class="icon" d="M18 80L65 65L113 78L162 43L211 59L267 36L301 46"/>
+    <path class="rule" d="M18 35V100H301M113 100V105M162 100V105"/>
+    <text class="sub" x="110" y="125">Mar</text>
+    <text class="sub" x="165" y="125">Apr</text>
+    <circle cx="113" cy="78" r="4.3" fill="var(--green)"/>
+    <path class="box" d="M217 68L223 95L229 87L236 98L241 95L234 84L243 83Z"/>
   </g>
-  <g transform="translate(590 52)">
-    <rect class="box" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><circle cx="20" cy="6" r="5"/><path d="M20 11v9M5 28v-8h30v8M20 20v8"/><rect x="0" y="28" width="10" height="10"/><rect x="15" y="28" width="10" height="10"/><rect x="30" y="28" width="10" height="10"/></g>
-    <text x="68" y="33">Session service</text>
-    <text class="sub" x="68" y="60">Identity, limits, placement</text>
-  </g>
-  <g transform="translate(50 181)">
-    <rect class="box" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><rect x="0" y="2" width="40" height="29" rx="2"/><path d="M14 37h12M20 31v6M5 17h5l4-8 5 15 5-12 4 5h7"/></g>
-    <text x="68" y="33">Capture</text>
-    <text class="sub" x="68" y="60">Shared clock, ordered audio</text>
-  </g>
-  <g transform="translate(590 181)">
-    <rect class="box" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><path d="M6 4v32M34 4v32M10 13h20m-6-6 6 6-6 6M30 27H10m6-6-6 6 6 6"/><path d="M1 4h10M29 36h10"/></g>
-    <text x="68" y="33">Media gateway</text>
-    <text class="sub" x="68" y="60">Live connection, brief buffers</text>
-  </g>
-  <g transform="translate(50 310)">
-    <rect class="box warm" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)" style="stroke:var(--copper)"><path d="M5 1h25l6 6v31H5zM29 1v7h7M12 12h10M12 19h17M12 26h8"/><circle cx="27" cy="28" r="5"/></g>
-    <text x="68" y="33">Task journal</text>
-    <text class="sub" x="68" y="60">Restrictions, pending effects</text>
-  </g>
-  <g transform="translate(590 310)">
-    <rect class="box green" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><rect x="5" y="5" width="30" height="30" rx="2"/><path d="M11 0v5m9-5v5m9-5v5M11 35v5m9-5v5m9-5v5M0 11h5m-5 9h5m-5 9h5M35 11h5m-5 9h5m-5 9h5"/><path d="M11 23h6V13h6v14h6"/></g>
-    <text x="68" y="33">Model worker A · 12</text>
-    <text class="sub" x="68" y="60">Context, inference, proposal</text>
-  </g>
-  <g transform="translate(50 439)">
-    <rect class="box green" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><path d="M3 2l12 29 4-11 11-4zM19 20l11 11M32 4h6v33h-6"/></g>
-    <text x="68" y="33">Local input owner</text>
-    <text class="sub" x="68" y="60">Grant, target, human control</text>
-  </g>
-  <g transform="translate(590 439)">
-    <rect class="box" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><path d="M20 1C14 6 7 6 3 6c0 20 5 25 17 33 12-8 17-13 17-33-4 0-11 0-17-5zM11 18l7 7 12-13"/></g>
-    <text x="68" y="33">Safety checks</text>
-    <text class="sub" x="68" y="60">Fast probe, deeper review</text>
-  </g>
-  <g transform="translate(50 568)">
-    <rect class="box" width="320" height="78" rx="3"/>
-    <g class="icon" transform="translate(14 19)"><rect x="1" y="3" width="38" height="34" rx="2"/><path d="M1 12h38M6 8h1m4 0h1M6 31l9-10 7 6 11-11M26 16h7v7"/></g>
-    <text x="68" y="33">Editor or mail app</text>
-    <text class="sub" x="68" y="60">Selection, save, send receipt</text>
-  </g>
-  <path class="assign" d="M371 80H587"/>
-  <text class="path control" x="480" y="71">Start session</text>
-  <path class="assign" d="M589 119H373"/>
-  <text class="path control" x="480" y="110">Grant · A / 12</text>
-  <path class="assign" d="M210 131V178"/>
-  <text class="path control" x="293" y="162">Allow capture</text>
-  <path class="route" d="M371 221H587"/>
-  <text class="path" x="480" y="210">Screen + speech</text>
-  <path class="route" d="M750 260V307"/>
-  <text class="path" x="822" y="291">Observe</text>
-  <path class="assign" d="M371 350H587"/>
-  <text class="path control" x="480" y="338">Restore task</text>
-  <path class="route" d="M750 389V436"/>
-  <text class="path" x="815" y="420">Propose</text>
-  <path class="route" d="M589 478H373"/>
-  <text class="path" x="480" y="466">Checked step</text>
-  <path class="route" d="M129 438V391"/>
-  <text class="path" x="210" y="420">Read / write</text>
-  <path class="route" d="M291 389V436"/>
-  <path class="route" d="M210 518V565"/>
-  <text class="path" x="284" y="549">One input</text>
-  <path class="assign" d="M911 91H946V349H913"/>
-  <path class="route" d="M49 606H14V221H47"/>
-  <text class="path" x="480" y="503">via gateway</text>
-  <text class="path" transform="translate(39 411) rotate(-90)">Observe result</text>
-  <text class="path control" transform="translate(933 221) rotate(-90)">Assign worker</text>
-  <g transform="translate(410 555)">
-    <path d="M0 0h500M0 91h500M250 41v40" class="rule"/>
-    <text x="250" y="27" class="meta" text-anchor="middle">AFTER THE HANDOFF</text>
-    <path class="icon" style="stroke:var(--copper)" d="M18 54l16 16M34 54 18 70"/>
-    <text class="status control" x="143" y="69">A / 12  ·  reject</text>
-    <path class="icon" d="M270 63l7 7 14-17"/>
-    <text class="status" x="394" y="69">B / 13  ·  recheck</text>
-  </g>
+  <path class="route" d="M347 109H505"/>
+  <text class="path" x="426" y="95">Live screen</text>
+  <text class="sub" x="426" y="137">“Highlight March”</text>
+
+  <rect x="508" y="55" width="432" height="94" rx="3" class="box"/>
+  <text x="724" y="91">Media gateway</text>
+  <text class="sub" x="724" y="124">One connection feeds both workers</text>
+  <path class="route" d="M610 150V201"/>
+  <path class="route" d="M838 150V201"/>
+  <text class="sub" x="724" y="183">Same frame</text>
+
+  <!-- Two workers can observe the desktop. Only one grant is installed. -->
+  <rect x="508" y="204" width="204" height="97" rx="3" class="box green"/>
+  <text class="chapter" x="610" y="240">Worker B · 13</text>
+  <text class="sub" x="610" y="273">Preparing to act</text>
+  <rect x="736" y="204" width="204" height="97" rx="3" class="box warm"/>
+  <text class="chapter" x="838" y="240">Worker A · 12</text>
+  <text class="sub" x="838" y="273">Mark March</text>
+  <rect x="21" y="218" width="319" height="83" rx="3" class="box"/>
+  <text x="180" y="252">Task record</text>
+  <text class="sub" x="180" y="282">March · still at epoch 7</text>
+  <path class="route" stroke-dasharray="5 5" d="M341 260H505"/>
+  <text class="path" x="425" y="247">Restore</text>
+  <path class="route" d="M180 302V346"/>
+  <path class="route" d="M610 350V304"/>
+  <path class="hot" d="M838 302V346"/>
+  <rect x="508" y="349" width="204" height="91" rx="3" class="box"/>
+  <text x="610" y="384" class="chapter">Session service</text>
+  <text class="sub" x="610" y="414">Reassign A → B</text>
+  <rect x="736" y="349" width="204" height="91" rx="3" class="box"/>
+  <text x="838" y="384" class="chapter">Safety check</text>
+  <text class="sub" x="838" y="414">Clear at 142 ms</text>
+
+  <!-- The installed grant changes before the previous worker’s proposal arrives. -->
+  <rect x="21" y="349" width="319" height="188" rx="3" class="box"/>
+  <text x="180" y="383">Local input owner</text>
+  <path class="rule" d="M38 401H323M38 464H323"/>
+  <text x="180" y="441" class="status">Install B · generation 13</text>
+  <text x="180" y="507" class="status fault">Receive A · generation 12</text>
+  <path class="route" d="M507 410H463V434H343"/>
+  <text x="406" y="418" class="clock">160 ms</text>
+  <path class="hot" d="M838 441V500H343"/>
+  <text x="406" y="486" class="clock fault">164 ms</text>
+  <text x="663" y="485" class="path fault">A’s checked proposal</text>
+  <text x="663" y="527" class="sub">Returns through the gateway</text>
+
+  <path class="rule" d="M291 574V646M640 574V646"/>
+  <text class="meta" x="151" y="594">CONTROL EPOCH</text>
+  <text class="status" x="151" y="632">7 = 7   ·   still valid</text>
+  <text class="meta" x="466" y="594">WORKER GENERATION</text>
+  <text class="status fault" x="466" y="632">12 ≠ 13   ·   superseded</text>
+  <text class="meta" x="793" y="594">DESKTOP RESULT</text>
+  <text x="793" y="633" class="fault">Discard the mark</text>
 </svg>
