@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="664" viewBox="0 0 960 664" role="img" aria-labelledby="title description" lang="en">
+  <title id="title">One session, two workers, one owner of desktop input</title>
+  <desc id="description">The session service assigns a worker. The gateway holds the media connection while the worker proposes steps and safety checks review them. The desktop checks the assignment, records pending effects and releases one input. New observations close the loop. After cutover to B, late proposals from A are rejected.</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --leaf:#fdfaf3; --ink:#302a22; --muted:#615749;
+      --rule:#a69881; --green:#315f54; --wash:#dfebe2; --copper:#923d23; --rose:#f7e5d7;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --paper:#171612; --leaf:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --green:#a6dbc4; --wash:#233933; --copper:#ffb38b; --rose:#40291f;
+      }
+    }
+    text { fill:var(--ink); font:600 25px Charter, Georgia, 'Hiragino Mincho ProN', 'Noto Serif JP', serif }
+    .sub, .path, .meta, .status { font:18px Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif; fill:var(--muted) }
+    .meta { font-size:17px; font-weight:600; letter-spacing:2px }
+    .path, .status { font-size:19px; text-anchor:middle; fill:var(--green) }
+    .status { font-weight:600 }
+    .control { fill:var(--copper) }
+    .box { fill:var(--leaf); stroke:var(--ink); stroke-width:1.55 }
+    .green { fill:var(--wash); stroke:var(--green); stroke-width:2 }
+    .warm { fill:var(--rose); stroke:var(--copper); stroke-width:1.8 }
+    .icon, .route, .assign { stroke:var(--green); fill:none; stroke-linejoin:round; stroke-linecap:round; stroke-width:2.2 }
+    .rule { stroke:var(--rule); fill:none; stroke-width:1.3 }
+    .route { marker-end:url(#arrow) }
+    .assign { stroke:var(--copper); stroke-dasharray:6 6; marker-end:url(#control) }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--green)" d="M0 0 7 3.5 0 7z"/></marker>
+    <marker id="control" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--copper)" d="M0 0 7 3.5 0 7z"/></marker>
+  </defs>
+  <path class="rule" d="M50 38h320M590 38h320"/>
+  <text class="meta" x="50" y="26">ON THE DESKTOP</text>
+  <text class="meta" x="590" y="26">SERVING REGION</text>
+  <g transform="translate(50 52)">
+    <rect class="box" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><rect x="4" y="16" width="32" height="23" rx="2"/><path d="M10 16V10a10 10 0 0 1 20 0v6M20 26v6"/><circle cx="20" cy="25" r="2"/></g>
+    <text x="68" y="33">Device permissions</text>
+    <text class="sub" x="68" y="60">Screen, microphone, input</text>
+  </g>
+  <g transform="translate(590 52)">
+    <rect class="box" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><circle cx="20" cy="6" r="5"/><path d="M20 11v9M5 28v-8h30v8M20 20v8"/><rect x="0" y="28" width="10" height="10"/><rect x="15" y="28" width="10" height="10"/><rect x="30" y="28" width="10" height="10"/></g>
+    <text x="68" y="33">Session service</text>
+    <text class="sub" x="68" y="60">Identity, limits, placement</text>
+  </g>
+  <g transform="translate(50 181)">
+    <rect class="box" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><rect x="0" y="2" width="40" height="29" rx="2"/><path d="M14 37h12M20 31v6M5 17h5l4-8 5 15 5-12 4 5h7"/></g>
+    <text x="68" y="33">Capture</text>
+    <text class="sub" x="68" y="60">Shared clock, ordered audio</text>
+  </g>
+  <g transform="translate(590 181)">
+    <rect class="box" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><path d="M6 4v32M34 4v32M10 13h20m-6-6 6 6-6 6M30 27H10m6-6-6 6 6 6"/><path d="M1 4h10M29 36h10"/></g>
+    <text x="68" y="33">Media gateway</text>
+    <text class="sub" x="68" y="60">Live connection, brief buffers</text>
+  </g>
+  <g transform="translate(50 310)">
+    <rect class="box warm" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)" style="stroke:var(--copper)"><path d="M5 1h25l6 6v31H5zM29 1v7h7M12 12h10M12 19h17M12 26h8"/><circle cx="27" cy="28" r="5"/></g>
+    <text x="68" y="33">Task journal</text>
+    <text class="sub" x="68" y="60">Restrictions, pending effects</text>
+  </g>
+  <g transform="translate(590 310)">
+    <rect class="box green" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><rect x="5" y="5" width="30" height="30" rx="2"/><path d="M11 0v5m9-5v5m9-5v5M11 35v5m9-5v5m9-5v5M0 11h5m-5 9h5m-5 9h5M35 11h5m-5 9h5m-5 9h5"/><path d="M11 23h6V13h6v14h6"/></g>
+    <text x="68" y="33">Model worker A · 12</text>
+    <text class="sub" x="68" y="60">Context, inference, proposal</text>
+  </g>
+  <g transform="translate(50 439)">
+    <rect class="box green" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><path d="M3 2l12 29 4-11 11-4zM19 20l11 11M32 4h6v33h-6"/></g>
+    <text x="68" y="33">Local input owner</text>
+    <text class="sub" x="68" y="60">Grant, target, human control</text>
+  </g>
+  <g transform="translate(590 439)">
+    <rect class="box" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><path d="M20 1C14 6 7 6 3 6c0 20 5 25 17 33 12-8 17-13 17-33-4 0-11 0-17-5zM11 18l7 7 12-13"/></g>
+    <text x="68" y="33">Safety checks</text>
+    <text class="sub" x="68" y="60">Fast probe, deeper review</text>
+  </g>
+  <g transform="translate(50 568)">
+    <rect class="box" width="320" height="78" rx="3"/>
+    <g class="icon" transform="translate(14 19)"><rect x="1" y="3" width="38" height="34" rx="2"/><path d="M1 12h38M6 8h1m4 0h1M6 31l9-10 7 6 11-11M26 16h7v7"/></g>
+    <text x="68" y="33">Editor or mail app</text>
+    <text class="sub" x="68" y="60">Selection, save, send receipt</text>
+  </g>
+  <path class="assign" d="M371 80H587"/>
+  <text class="path control" x="480" y="71">Start session</text>
+  <path class="assign" d="M589 119H373"/>
+  <text class="path control" x="480" y="110">Grant · A / 12</text>
+  <path class="assign" d="M210 131V178"/>
+  <text class="path control" x="293" y="162">Allow capture</text>
+  <path class="route" d="M371 221H587"/>
+  <text class="path" x="480" y="210">Screen + speech</text>
+  <path class="route" d="M750 260V307"/>
+  <text class="path" x="822" y="291">Observe</text>
+  <path class="assign" d="M371 350H587"/>
+  <text class="path control" x="480" y="338">Restore task</text>
+  <path class="route" d="M750 389V436"/>
+  <text class="path" x="815" y="420">Propose</text>
+  <path class="route" d="M589 478H373"/>
+  <text class="path" x="480" y="466">Checked step</text>
+  <path class="route" d="M129 438V391"/>
+  <text class="path" x="210" y="420">Read / write</text>
+  <path class="route" d="M291 389V436"/>
+  <path class="route" d="M210 518V565"/>
+  <text class="path" x="284" y="549">One input</text>
+  <path class="assign" d="M911 91H946V349H913"/>
+  <path class="route" d="M49 606H14V221H47"/>
+  <text class="path" x="480" y="503">via gateway</text>
+  <text class="path" transform="translate(39 411) rotate(-90)">Observe result</text>
+  <text class="path control" transform="translate(933 221) rotate(-90)">Assign worker</text>
+  <g transform="translate(410 555)">
+    <path d="M0 0h500M0 91h500M250 41v40" class="rule"/>
+    <text x="250" y="27" class="meta" text-anchor="middle">AFTER THE HANDOFF</text>
+    <path class="icon" style="stroke:var(--copper)" d="M18 54l16 16M34 54 18 70"/>
+    <text class="status control" x="143" y="69">A / 12  ·  reject</text>
+    <path class="icon" d="M270 63l7 7 14-17"/>
+    <text class="status" x="394" y="69">B / 13  ·  recheck</text>
+  </g>
+</svg>

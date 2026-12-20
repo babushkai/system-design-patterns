@@ -4,7 +4,39 @@
 
 “Highlight March on the chart and send it to Mina.” The pointer starts moving. “Actually, April. Don't send anything.”
 
-A fast desktop agent has to solve two different problems. It must see the chart early enough to respond while you speak. It must also abandon a perfectly reasonable action when a correction, a new window or a human hand makes that action wrong. The design below streams observations continuously, lets the model propose work ahead of time, and gives one local component the last word over computer input.
+Now the connection drops. When it returns, both months are still on the chart. Nothing on the screen says you canceled the send.
+
+**A task can outlive the model worker handling it.** Streaming lets the worker start while you speak. In this reference design the desktop keeps your latest instructions, decides which actions may proceed and records any uncertain outcome. A new worker can recover the chart from a fresh screen. If the correction was lost, it has to ask you.
+
+## Who Owns a Live Session?
+
+For “Where is April?” the agent can look at the screen and point with an overlay. “Make it blue in the slide” requires control of the editor. “Send it to Mina” crosses another boundary. Once the mail service accepts the message, taking back the pointer cannot undo the send.
+
+OpenAI documents [live media](https://openai.com/index/meet-skydive/) and [synchronous safety checks](https://deploymentsafety.openai.com/gpt-6-1-terra/skydive). The service boundaries and recovery protocol in this diagram are design choices for this case study.
+
+```mermaid
+%% illustration: skydive-session
+flowchart TB
+    S["Session service · identity, limits, assignment"] -->|Grant for generation 12| D["Desktop · capture and local input"]
+    S -->|Place session| W["Worker A · live context"]
+    D -->|Screen and speech| E["Media gateway · connection state"]
+    E --> W
+    W -->|Proposed step| R["Safety checks"]
+    R -->|Checked proposal via gateway| D
+    D -->|Record intent before Send| J["Local journal · restrictions and pending effects"]
+    D -->|Release one input| A["Application · actual result"]
+    A -->|New view or receipt| D
+    S -.->|Reassign as generation 13| B["Worker B · fresh view"]
+    J -.->|Restore task facts| B
+```
+
+At startup the desktop checks screen, microphone and input permissions separately. The session service authenticates the user and device, checks workspace policy and quota, then finds capacity in a nearby region. It issues a short-lived grant for this device and session, naming the permitted operations and worker A at assignment generation 12. The desktop accepts only operations that local permissions still allow.
+
+A **media gateway** keeps the connection open across worker changes. The worker aligns observations, runs inference and submits proposals for safety checks. The gateway returns each checked proposal to the desktop for dispatch. Raw media stays in bounded memory. The session service stores assignment metadata. [Background listening consumes usage](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), so meter listening time once per session even when two workers overlap.
+
+The distinction matters during an outage. Lose the **gateway** and the desktop must pause capture and input until it reconnects and revalidates access. Lose only the **session service** and the live path can continue until the grant expires. Short grants bound the delay in enforcing a remote revocation but require more frequent renewals. A local Stop always works offline.
+
+OpenAI describes [separate media termination](https://openai.com/index/delivering-low-latency-voice-ai-at-scale/) for its voice infrastructure and [warming a replacement model](https://openai.com/index/continuous-voice-interaction-with-gpt-live/) for GPT-Live. We borrow both ideas here. On a desktop, two workers may reason in parallel while only one can submit a step for execution.
 
 ## What OpenAI Measured
 
@@ -19,7 +51,7 @@ How much faster would a 17× improvement make a ten-second task? Suppose eight s
 
 The click benchmark starts with a visual change, so it cannot tell us the p95 time from a spoken correction to a visible result. The [product guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) distinguishes model speed from cursor and typing speed. It also distinguishes a temporary interruption from stopping the task. Some actions can continue during a handoff.
 
-OpenAI describes [synchronous checks in two stages](https://deploymentsafety.openai.com/gpt-6-1-terra/skydive). Fast probes can escalate a flagged action or response for further reasoning before it proceeds. The protocol, scheduling policy, timing budget and local execution rules below are a **reference design**. The public reports do not establish those implementation details.
+The safety checks also consume time. OpenAI describes a fast first pass that can escalate a flagged action or response for deeper review before release. The scheduling policy and timing budget below are illustrative.
 
 ## The Path from a Spoken Word to a Visible Mark
 
@@ -100,11 +132,14 @@ At 134 ms the worker proposes marking March. At 160 ms the user moves the pointe
 In this design one local event loop owns dispatch. It orders input changes and action releases, gives a pending takeover priority at a tie, and never waits on the network inside that decision. A takeover increments the control epoch and pauses automation. A correction changes the intent revision. Stop closes the session and invalidates queued commands. Remote cancellation reclaims compute later.
 
 ```text
-proposal = (session, epoch, intent_revision, action_id,
+proposal = (session, worker, worker_generation, epoch, intent_revision, action_id,
             frame_id, target, operation, arguments, optional effect_id)
 
 at local dispatch:
     reject if session is closed or control belongs to the user
+    reject if disconnected, the grant expired or the operation lacks permission
+    reject if the step conflicts with an explicit restriction
+    reject if worker or generation differs from the installed assignment
     reject if session, epoch or intent_revision changed
     reject if action_id was reused with different contents
     return the known status if this action is in flight or finished
@@ -115,7 +150,7 @@ at local dispatch:
     mark in flight, consume any approval and release one action
 ```
 
-For Send, persist an `effect_id` and the intended message before this final decision. A new click gets a new `action_id`, but the same intended send keeps its `effect_id`. The user can take control while storage or approval is pending. After any wait, run the checks above from the beginning.
+For Send, first write the `effect_id` and a fingerprint of the confirmed message to the desktop’s durable journal. Record that release is possible before handing the input to the OS. A crash between that write and the click can leave an unsent message marked uncertain. That costs a reconciliation, but the reverse order risks sending twice. After any wait, recheck the proposal. Each new click gets a new `action_id`. The intended send keeps its `effect_id`.
 
 The desktop resolves the frame ID to a local capture time. It checks the focused application, window, display scaling and target bounds again. An unrelated blinking caret should not invalidate the entire desktop. A modal covering March should. If only pixels are available and the target cannot be distinguished reliably, show the proposed location and hand control back.
 
@@ -186,9 +221,17 @@ A second GUI click may create a new send ID. Leave the effect unresolved and blo
 
 At two selected frames per second, a 30-minute session supplies 3,600 observations. At an assumed 256 visual tokens each, replaying them all would put 921,600 visual tokens into the next request. Keep at most the last 16 views from the past eight seconds, or 4,096 visual tokens. During a burst the same limit covers less time.
 
-Keep the goal, explicit restrictions, verified changes and unresolved operations in a separate record. The model can summarize past discussion, but only the control loop updates permissions and operation status. In the original run, “do not send” survives even when the words leave the window. When shortening the prefix, carry forward changes that arrived during the rebuild. Check the latest instruction revision before switching over. After a worker restart, restore the record and acquire a fresh view.
+Keep the goal, explicit restrictions, verified changes and unresolved effects in a task record on the desktop. A summary can compress the conversation. Only the control loop updates permissions and effect status. Carry forward corrections received during compaction. Keep unresolved effects until reconciled, even after the session ends. Discard the working context and all approvals at Stop.
 
-Test recovery by evicting every old frame and restarting with one send unresolved. A correct worker can explain the uncertainty without clicking again.
+### Replacing a Worker Mid-Instruction
+
+The desktop numbers audio packets. Each interpreted instruction names the last contiguous packet the worker used. The desktop records that position with the instruction, so it can detect later speech that the worker never accounted for.
+
+1. **Fence the old worker.** Pause dispatch. The session service replaces A at generation 12 with B at 13 using a compare-and-swap on the assignment. Only one replacement wins. The desktop installs the new grant, clears approvals and acknowledges the switch. Until then B can only prepare. Even a timely, correctly targeted proposal from A now fails the generation check.
+2. **Restore the instruction.** B receives the task record and a fresh view. If the desktop recorded “April, don’t send,” B inherits both parts. If the record ends at “April,” recover any later speech from the short audio buffer. If it has expired, block sending and ask the user to repeat the correction.
+3. **Reconcile the effect.** If the journal shows a possible release of Send, check the original operation before considering another attempt. Replacing a worker changes nothing about what Mina may already have received.
+
+Test the race by delaying A’s checked proposal until B is ready, then losing the acknowledgement of the switch. The desktop must acknowledge the same grant again without resetting the task or reopening an approval.
 
 ## A Fleet of Live Sessions
 
@@ -208,7 +251,15 @@ Now a shared presentation starts animating on every desktop. At ten selected obs
 
 Running every frame through a FIFO queue would leave the model watching the past. Keep at most one replaceable observation waiting per session. Admit work across sessions by remaining time and per-tenant share. Bound long prefill work so an active session can make progress between chunks. [Sarathi-Serve](https://www.usenix.org/conference/osdi24/presentation/agrawal) demonstrates that scheduling technique for text inference. Its results do not predict the timing of this multimodal design.
 
-Keep session state near the worker while it meets deadlines. Moving to a cold worker costs time to rebuild context. On failover, invalidate outstanding proposals and reacquire a current view. When checks saturate, pause affected actions. A backlog cannot authorize skipping a check.
+When safety checks saturate, pause affected actions. A backlog cannot authorize skipping a check.
+
+### Losing a Zone at Peak Load
+
+Suppose a model replica has 64 GiB available for session state after weights and working memory. At 2 GiB per warm session it holds 32 sessions. If it also sustains 40 proposals/s at the target latency, 10,000 proposals/s require 250 replicas by throughput. Keeping 10,000 sessions warm requires **313 replicas**. At 250 replicas, only 8,000 sessions fit.
+
+Spread the fleet across three equal zones. To survive losing any one, each of the other two must hold 5,000 sessions, or **157 replicas per zone**. That gives 471 replicas for the model pool alone. Repeat the failure calculation separately for gateways, vision and safety checks.
+
+Even with that spare memory, roughly 3,333 sessions lose their warm state at once. If the survivors can rebuild 120 sessions/s while protecting ongoing work, rebuilding the lost state alone takes **about 28 seconds**. Reserve rebuild capacity, stagger reconnects and defer new admissions. A warm response target of 250 ms says little about this outage.
 
 ## Evidence for Releasing a Faster Version
 
@@ -218,6 +269,7 @@ Use a scripted desktop with a known chart, timed speech and observable applicati
 |---|---|---|
 | Useful response | Disambiguating input to correct visible change | Fraction of eligible turns correct within 250 ms, plus p50 and p95 for completions. Include expired and missed turns in the denominator. |
 | Takeover | Local input received to local automation disabled | Count any old-epoch release after the stop decision separately from effects already in flight |
+| Recovery | Lost worker to first verified step under its replacement | Time waiting for reassignment, context rebuild and a fresh view. Count sessions that never resume and any old-worker releases after cutover. |
 | Task outcome | User request to verified final application state | Completion time, wrong targets, duplicate effects and unresolved sends per attempted task |
 
 Inject a pause just before dispatch and move the window. Delay the safety verdict past expiry. Disconnect after the application accepts Send but before the receipt arrives. A release must drop the stale proposals and leave the uncertain send pending reconciliation. First compare proposed targets with the expected controls without releasing input. Then enable overlays on a small cohort before enabling document edits. A single unauthorized send in the test blocks rollout regardless of the median latency.
@@ -226,13 +278,17 @@ For diagnosis retain stage durations, sequence gaps, coarse action classes and r
 
 ## Choosing the Interaction Path
 
-Use continuous observation when a changing display and an unfinished instruction can overlap. Use a requested image for an occasional question about a stable screen. Prefer an application API when a consequential action needs conditional writes or a durable result. For the chart, that can mean a live overlay for March, a fresh observation for April, and no send at all.
+Use a requested image for an occasional question about a stable screen. Stream when a changing display and an unfinished instruction can overlap. Keep the desktop in control of input, and prefer an application API when an operation needs a conditional write or a durable receipt.
+
+Return to the dropped connection. A fresh screen tells the replacement worker where April is. The instruction record tells it whether sending is allowed. Only the mail system can establish whether a message already went out. Recover each fact from the component that can actually know it.
 
 ## References
 
 - [OpenAI, Meet Skydive](https://openai.com/index/meet-skydive/)
 - [OpenAI, Using Skydive on Mac and Windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)
 - [OpenAI, GPT-6.1 Terra system card, Skydive appendix](https://deploymentsafety.openai.com/gpt-6-1-terra/skydive)
+- [OpenAI, How OpenAI delivers low-latency voice AI at scale](https://openai.com/index/delivering-low-latency-voice-ai-at-scale/)
+- [OpenAI, How we built a realtime system for responsive voice AI in six months](https://openai.com/index/continuous-voice-interaction-with-gpt-live/)
 - [OpenAI, Designing AI agents to resist prompt injection](https://openai.com/index/designing-agents-to-resist-prompt-injection/)
 - [RFC 3550, RTP timestamps and sender reports](https://www.rfc-editor.org/rfc/rfc3550.html)
 - [RFC 8831, WebRTC data channels](https://www.rfc-editor.org/rfc/rfc8831.html)
