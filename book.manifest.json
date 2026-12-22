@@ -198,7 +198,8 @@
         {"route": "12-service-mesh/01-service-discovery", "title": {"en": "Discovery & Control-Plane State", "ja": "サービスディスカバリ"}},
         {"route": "12-service-mesh/02-api-gateway", "title": {"en": "Edge Gateway & API Mediation", "ja": "APIゲートウェイ"}},
         {"route": "12-service-mesh/03-sidecar-pattern", "title": {"en": "Mesh Data & Control Planes", "ja": "サイドカーパターン"}},
-        {"route": "12-service-mesh/04-api-design-patterns", "title": {"en": "API Design & Evolution", "ja": "API設計パターン"}}
+        {"route": "12-service-mesh/04-api-design-patterns", "title": {"en": "API Design & Evolution", "ja": "API設計パターン"}},
+        {"route": "12-service-mesh/05-service-boundaries", "title": {"en": "Service Boundaries & Decomposition", "ja": "サービス境界と分割"}}
       ]
     },
     {

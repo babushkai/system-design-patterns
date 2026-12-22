@@ -192,6 +192,7 @@ Two stop rules keep the machinery honest. Delete any control that has blocked no
 
 ## Related Chapters
 
+- [Service Boundaries and Decomposition](../12-service-mesh/05-service-boundaries.md): how many separately owned promises an organization of a given size can keep
 - [Design Documents and Architecture Decision Records](./01-design-documents-and-decision-records.md): governance without a written decision corpus has nothing to enforce or supersede
 - [Verification Strategy for Distributed Systems](./04-verification-strategy-for-distributed-systems.md): constraints that cannot be tested will be violated, so review and verification are one system
 - [Incident Command and Learning](../11-observability/07-incident-management.md): postmortems are the only reliable source of new constraints worth enforcing
