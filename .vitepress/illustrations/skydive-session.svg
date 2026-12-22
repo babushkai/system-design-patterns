@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="664" viewBox="0 0 960 664" role="img" aria-labelledby="title description" lang="en">
+  <title id="title">Four milliseconds after the worker changes</title>
+  <desc id="description">Both workers see frame 812. The safety check clears A’s mark for March at 142 ms. At 160 ms the desktop installs B, generation 13. A’s reply arrives at 164 ms. Control epoch 7 and the target still match, but generation 12 has lost authority. No mark is drawn.</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --leaf:#fdfaf3; --ink:#302a22; --muted:#615749;
+      --rule:#a69881; --green:#315f54; --wash:#dfebe2; --copper:#923d23; --rose:#f7e5d7;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --paper:#171612; --leaf:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --green:#a6dbc4; --wash:#233933; --copper:#ffb38b; --rose:#40291f;
+      }
+    }
+    text { fill:var(--ink); font:600 25px Charter, Georgia, 'Hiragino Mincho ProN', 'Noto Serif JP', serif }
+    .sub, .path, .meta, .status { font:18px Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif; fill:var(--muted) }
+    .meta { font-size:17px; font-weight:600; letter-spacing:2px }
+    .path, .status { font-size:19px; text-anchor:middle; fill:var(--green) }
+    .status { font-weight:600 }
+    .control { fill:var(--copper) }
+    .box { fill:var(--leaf); stroke:var(--ink); stroke-width:1.55 }
+    .green { fill:var(--wash); stroke:var(--green); stroke-width:2 }
+    .warm { fill:var(--rose); stroke:var(--copper); stroke-width:1.8 }
+    .icon, .route, .assign { stroke:var(--green); fill:none; stroke-linejoin:round; stroke-linecap:round; stroke-width:2.2 }
+    .rule { stroke:var(--rule); fill:none; stroke-width:1.3 }
+    .route { marker-end:url(#arrow) }
+    .assign { stroke:var(--copper); stroke-dasharray:6 6; marker-end:url(#control) }
+    text { text-anchor:middle }
+    .clock { font:600 19px 'SFMono-Regular', Consolas, monospace; fill:var(--green) }
+    .hot { stroke:var(--copper); fill:none; stroke-width:2.6; marker-end:url(#control) }
+    .fault { fill:var(--copper) }
+    .chapter { font-size:23px }
+    .sub { font-size:18px }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--green)" d="M0 0 7 3.5 0 7z"/></marker>
+    <marker id="control" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--copper)" d="M0 0 7 3.5 0 7z"/></marker>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4L4 0M-1 1L1-1M3 5L5 3" stroke="var(--muted)" stroke-width=".8"/>
+    </pattern>
+  </defs>
+  <text class="meta" x="182" y="25">ON THE DESKTOP</text>
+  <text class="meta" x="726" y="25">SERVING REGION</text>
+  <path class="rule" d="M16 38H944M16 558H944"/>
+  <path class="rule" stroke-dasharray="5 6" d="M426 43V65M426 159V212M426 299V345M426 429V449M426 539V551"/>
+
+  <!-- The same chart as the takeover trace, before any overlay is painted. -->
+  <g transform="translate(21 55)">
+    <path d="M6 6H325V143H6Z" fill="url(#hatch)" stroke="var(--muted)"/>
+    <rect class="box" width="319" height="136" rx="3"/>
+    <path class="rule" d="M0 27H319M18 53H301M18 76H301M18 100H301"/>
+    <g fill="var(--muted)">
+      <circle cx="13" cy="13" r="3"/><circle cx="24" cy="13" r="3"/><circle cx="35" cy="13" r="3"/>
+    </g>
+    <text class="sub" x="177" y="20">Frame 812 · 25 ms</text>
+    <path d="M18 100V80L65 65L113 78L162 43L211 59L267 36L301 46V100Z" fill="var(--wash)"/>
+    <path class="icon" d="M18 80L65 65L113 78L162 43L211 59L267 36L301 46"/>
+    <path class="rule" d="M18 35V100H301M113 100V105M162 100V105"/>
+    <text class="sub" x="110" y="125">Mar</text>
+    <text class="sub" x="165" y="125">Apr</text>
+    <circle cx="113" cy="78" r="4.3" fill="var(--green)"/>
+    <path class="box" d="M217 68L223 95L229 87L236 98L241 95L234 84L243 83Z"/>
+  </g>
+  <path class="route" d="M347 109H505"/>
+  <text class="path" x="426" y="95">Live screen</text>
+  <text class="sub" x="426" y="137">“Highlight March”</text>
+
+  <rect x="508" y="55" width="432" height="94" rx="3" class="box"/>
+  <text x="724" y="91">Media gateway</text>
+  <text class="sub" x="724" y="124">One connection feeds both workers</text>
+  <path class="route" d="M610 150V201"/>
+  <path class="route" d="M838 150V201"/>
+  <text class="sub" x="724" y="183">Same frame</text>
+
+  <!-- Two workers can observe the desktop. Only one grant is installed. -->
+  <rect x="508" y="204" width="204" height="97" rx="3" class="box green"/>
+  <text class="chapter" x="610" y="240">Worker B · 13</text>
+  <text class="sub" x="610" y="273">Preparing to act</text>
+  <rect x="736" y="204" width="204" height="97" rx="3" class="box warm"/>
+  <text class="chapter" x="838" y="240">Worker A · 12</text>
+  <text class="sub" x="838" y="273">Mark March</text>
+  <rect x="21" y="218" width="319" height="83" rx="3" class="box"/>
+  <text x="180" y="252">Task record</text>
+  <text class="sub" x="180" y="282">March · still at epoch 7</text>
+  <path class="route" stroke-dasharray="5 5" d="M341 260H505"/>
+  <text class="path" x="425" y="247">Restore</text>
+  <path class="route" d="M180 302V346"/>
+  <path class="route" d="M610 350V304"/>
+  <path class="hot" d="M838 302V346"/>
+  <rect x="508" y="349" width="204" height="91" rx="3" class="box"/>
+  <text x="610" y="384" class="chapter">Session service</text>
+  <text class="sub" x="610" y="414">Reassign A → B</text>
+  <rect x="736" y="349" width="204" height="91" rx="3" class="box"/>
+  <text x="838" y="384" class="chapter">Safety check</text>
+  <text class="sub" x="838" y="414">Clear at 142 ms</text>
+
+  <!-- The installed grant changes before the previous worker’s proposal arrives. -->
+  <rect x="21" y="349" width="319" height="188" rx="3" class="box"/>
+  <text x="180" y="383">Local input owner</text>
+  <path class="rule" d="M38 401H323M38 464H323"/>
+  <text x="180" y="441" class="status">Install B · generation 13</text>
+  <text x="180" y="507" class="status fault">Receive A · generation 12</text>
+  <path class="route" d="M507 410H463V434H343"/>
+  <text x="406" y="418" class="clock">160 ms</text>
+  <path class="hot" d="M838 441V500H343"/>
+  <text x="406" y="486" class="clock fault">164 ms</text>
+  <text x="663" y="485" class="path fault">A’s checked proposal</text>
+  <text x="663" y="527" class="sub">Returns through the gateway</text>
+
+  <path class="rule" d="M291 574V646M640 574V646"/>
+  <text class="meta" x="151" y="594">CONTROL EPOCH</text>
+  <text class="status" x="151" y="632">7 = 7   ·   still valid</text>
+  <text class="meta" x="466" y="594">WORKER GENERATION</text>
+  <text class="status fault" x="466" y="632">12 ≠ 13   ·   superseded</text>
+  <text class="meta" x="793" y="594">DESKTOP RESULT</text>
+  <text x="793" y="633" class="fault">Discard the mark</text>
+</svg>
