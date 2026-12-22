@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="702" viewBox="0 0 960 702" role="img" aria-labelledby="title description" lang="ja">
+  <title id="title">二つの実行から一つの試行結果を確定する</title>
+  <desc id="description">事例41、B、3回目の試行で第7世代のリースが失効する。第8世代の記録だけが採点される。日付は合うが、変更履歴から椅子を動かしたと分かり、リリースは保留になる。</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --leaf:#fdfaf3; --ink:#302a22; --muted:#615749;
+      --rule:#a69881; --green:#315f54; --wash:#dfebe2; --copper:#923d23; --rose:#f7e5d7;
+      --blue:#335b6b; --mist:#e1ebef;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --paper:#171612; --leaf:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --green:#a6dbc4; --wash:#233933; --copper:#ffb38b; --rose:#40291f;
+        --blue:#a8cee1; --mist:#23343c;
+      }
+    }
+    text { font:18px Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif; fill:var(--ink); text-anchor:middle }
+    .title { font:600 25px Charter, Georgia, 'Hiragino Mincho ProN', 'Noto Serif JP', serif }
+    .cap { font-size:17px; font-weight:600; letter-spacing:1.6px; fill:var(--muted) }
+    .num { font:600 19px 'SFMono-Regular', Consolas, monospace }
+    .muted { fill:var(--muted) }
+    .bold { font-weight:600 }
+    .left { text-anchor:start }
+    .right { text-anchor:end }
+    .ok { fill:var(--green) }
+    .warn { fill:var(--copper) }
+    .blue { fill:var(--blue) }
+    .box { fill:var(--leaf); stroke:var(--ink); stroke-width:1.55 }
+    .good { fill:var(--wash); stroke:var(--green); stroke-width:2 }
+    .bad { fill:var(--rose); stroke:var(--copper); stroke-width:2 }
+    .cool { fill:var(--mist); stroke:var(--blue); stroke-width:1.8 }
+    .rule { stroke:var(--rule); fill:none; stroke-width:1.4 }
+    .ink, .green, .copper, .line { fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
+    .ink { stroke:var(--ink) }
+    .green { stroke:var(--green) }
+    .copper { stroke:var(--copper) }
+    .line { stroke:var(--blue) }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--green)" d="M0 0 7 3.5 0 7z"/></marker>
+    <marker id="late" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--copper)" d="M0 0 7 3.5 0 7z"/></marker>
+  </defs>
+  <text class="cap left" x="22" y="25">実験の定義</text>
+  <text class="cap right" x="940" y="25">一つの試行</text>
+  <path class="rule" d="M18 38H942"/>
+  <rect class="box" x="22" y="56" width="368" height="93" rx="3"/>
+  <path class="line" d="M42 84v44h38 M49 77v44h38 M56 70h38v44H56z M63 81h23M63 90h23M63 99h14"/>
+  <text class="title" x="246" y="94">50万試行</text>
+  <text class="muted" x="246" y="125">1万事例 × 5版 × 10回</text>
+  <path class="green" d="M391 104H568" marker-end="url(#arrow)"/>
+  <text class="bold ok" x="480" y="89">割り当て</text>
+  <rect class="cool" x="572" y="56" width="366" height="93" rx="3"/>
+  <text class="title" x="755" y="94">事例41 · B · 3回目</text>
+  <text class="blue bold" x="755" y="124">リースの世代 7 → 8</text>
+  <path class="copper" d="M755 150V166H242V209" stroke-dasharray="6 6" marker-end="url(#late)"/>
+  <path class="green" d="M755 150V209" marker-end="url(#arrow)"/>
+  <text class="warn bold left" x="260" y="198">初回の実行</text>
+  <text class="ok bold right" x="738" y="198">新しい環境で再実行</text>
+  <rect class="box" x="22" y="213" width="440" height="108" rx="3"/>
+  <rect class="box" x="498" y="213" width="440" height="108" rx="3"/>
+  <circle class="copper" cx="81" cy="266" r="32"/>
+  <path class="copper" d="M81 242V266L96 277M81 228V235M48 266h6M81 297v7"/>
+  <text class="title" x="283" y="252">ワーカー7</text>
+  <text class="warn bold" x="283" y="285">環境の復元が時間切れ</text>
+  <rect class="good" x="524" y="234" width="72" height="64" rx="3"/>
+  <path class="green" d="M524 250H596M540 230v10M580 230v10M539 272l12 11 25-23"/>
+  <text class="title" x="766" y="252">ワーカー8</text>
+  <text class="ok bold" x="766" y="285">6件の操作記録を確定</text>
+  <path class="copper" d="M242 322V386" stroke-dasharray="6 6" marker-end="url(#late)"/>
+  <path class="green" d="M718 322V386" marker-end="url(#arrow)"/>
+  <text class="warn left" x="260" y="362">遅れた報告</text>
+  <text class="ok right" x="700" y="362">証拠のダイジェスト</text>
+  <rect class="box" x="22" y="390" width="916" height="105" rx="3"/>
+  <text class="cap" x="480" y="421">試行の行 · 現在のリースは第8世代</text>
+  <path class="rule" d="M42 436H918M480 436V494"/>
+  <text class="warn bold" x="248" y="472">7 ≠ 8   ·   調査用に保存</text>
+  <text class="ok bold" x="710" y="472">8 = 8   ·   一度だけ受理</text>
+  <path class="green" d="M718 496V520H242V560" marker-end="url(#arrow)"/>
+  <path class="green" d="M718 496V560" marker-end="url(#arrow)"/>
+  <text class="muted" x="480" y="548">同じ記録を二通りに検査</text>
+  <rect class="good" x="22" y="564" width="440" height="81" rx="3"/>
+  <rect class="bad" x="498" y="564" width="440" height="81" rx="3"/>
+  <text class="title ok" x="242" y="595">最終日付は一致</text>
+  <text class="ok" x="242" y="624">D17 · 金曜   |   C12 · 火曜</text>
+  <text class="title warn" x="718" y="595">椅子を2回変更</text>
+  <text class="warn" x="718" y="624">C12 · 火曜 → 金曜 → 火曜</text>
+  <text class="title warn" x="480" y="684">集計する試行は1件。リリースは保留。</text>
+</svg>

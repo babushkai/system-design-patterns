@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="625" viewBox="0 0 960 625" role="img" aria-labelledby="title description" lang="en">
+  <title id="title">Three paths through one delivery change</title>
+  <desc id="description">A finishes in 1,500 ms. Overlapping the reads and using only the small model takes 800 ms. Calling both models takes 1,580 ms and misses the deadline by 80 ms.</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --leaf:#fdfaf3; --ink:#302a22; --muted:#615749;
+      --rule:#a69881; --green:#315f54; --wash:#dfebe2; --copper:#923d23; --rose:#f7e5d7;
+      --blue:#335b6b; --mist:#e1ebef;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --paper:#171612; --leaf:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --green:#a6dbc4; --wash:#233933; --copper:#ffb38b; --rose:#40291f;
+        --blue:#a8cee1; --mist:#23343c;
+      }
+    }
+    text { font:18px Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif; fill:var(--ink); text-anchor:middle }
+    .title { font:600 25px Charter, Georgia, 'Hiragino Mincho ProN', 'Noto Serif JP', serif }
+    .cap { font-size:17px; font-weight:600; letter-spacing:1.6px; fill:var(--muted) }
+    .num { font:600 19px 'SFMono-Regular', Consolas, monospace }
+    .muted { fill:var(--muted) }
+    .bold { font-weight:600 }
+    .left { text-anchor:start }
+    .right { text-anchor:end }
+    .ok { fill:var(--green) }
+    .warn { fill:var(--copper) }
+    .blue { fill:var(--blue) }
+    .box { fill:var(--leaf); stroke:var(--ink); stroke-width:1.55 }
+    .good { fill:var(--wash); stroke:var(--green); stroke-width:2 }
+    .bad { fill:var(--rose); stroke:var(--copper); stroke-width:2 }
+    .cool { fill:var(--mist); stroke:var(--blue); stroke-width:1.8 }
+    .rule { stroke:var(--rule); fill:none; stroke-width:1.4 }
+    .ink, .green, .copper, .line { fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
+    .ink { stroke:var(--ink) }
+    .green { stroke:var(--green) }
+    .copper { stroke:var(--copper) }
+    .line { stroke:var(--blue) }
+  </style>
+  <text class="cap left" x="19" y="27">ELAPSED TIME · ms</text>
+  <text class="warn bold right" x="940" y="27">Deadline   1,500 ms</text>
+  <path class="rule" d="M18 42H942"/>
+  <text class="num muted" x="144" y="74">0</text>
+  <path class="rule" d="M144 85V488" stroke-dasharray="3 7"/>
+  <text class="num muted" x="384" y="74">500</text>
+  <path class="rule" d="M384 85V488" stroke-dasharray="3 7"/>
+  <text class="num muted" x="624" y="74">1,000</text>
+  <path class="rule" d="M624 85V246M624 318V488" stroke-dasharray="3 7"/>
+  <text class="num warn" x="864" y="74">1,500</text>
+  <path class="copper" d="M864 85V488" stroke-dasharray="7 6"/>
+  <text class="title left" x="18" y="122">A</text>
+  <text class="muted left" x="18" y="148">Sequential</text>
+  <rect class="cool" x="144" y="99" width="86.4" height="66" rx="2"/>
+  <text class="bold blue" x="187.2" y="128">Booking</text>
+  <text class="blue" x="187.2" y="150">180</text>
+  <rect class="cool" x="230.4" y="99" width="115.2" height="66" rx="2"/>
+  <text class="bold blue" x="288" y="128">Slots</text>
+  <text class="blue" x="288" y="150">240</text>
+  <rect class="box" x="345.6" y="99" width="374.4" height="66" rx="2"/>
+  <text class="bold muted" x="532.8" y="128">Large model</text>
+  <text class="muted" x="532.8" y="150">780</text>
+  <rect class="good" x="720" y="99" width="144" height="66" rx="2"/>
+  <text class="bold ok" x="792" y="128">Move + verify</text>
+  <text class="ok" x="792" y="150">300</text>
+  <text class="ok bold right" x="846" y="192">1,500 ms · on time</text>
+  <path class="rule" d="M18 207H942"/>
+  <text class="title left" x="18" y="256">B · 80%</text>
+  <text class="muted left" x="18" y="283">Small only</text>
+  <rect class="cool" x="144" y="220" width="86.4" height="58" rx="2"/>
+  <text class="bold blue" x="187.2" y="245">Booking</text>
+  <text class="blue" x="187.2" y="267">180</text>
+  <rect class="cool" x="144" y="282" width="115.2" height="58" rx="2"/>
+  <text class="bold blue" x="201.6" y="307">Slots</text>
+  <text class="blue" x="201.6" y="329">240</text>
+  <path class="line" d="M231 249H259V281"/>
+  <rect class="good" x="259.2" y="247" width="124.8" height="66" rx="2"/>
+  <text class="bold ok" x="321.6" y="276">Small</text>
+  <text class="ok" x="321.6" y="298">260</text>
+  <rect class="good" x="384" y="247" width="144" height="66" rx="2"/>
+  <text class="bold ok" x="456" y="276">Move + verify</text>
+  <text class="ok" x="456" y="298">300</text>
+  <path class="green" d="M528 242V319"/>
+  <text class="title left ok" x="551" y="275">800 ms</text>
+  <text class="ok left" x="551" y="303">700 ms left</text>
+  <path class="rule" d="M18 351H942"/>
+  <text class="title left" x="18" y="402">B · 20%</text>
+  <text class="muted left" x="18" y="429">Both models</text>
+  <rect class="cool" x="144" y="364" width="86.4" height="58" rx="2"/>
+  <text class="bold blue" x="187.2" y="389">Booking</text>
+  <text class="blue" x="187.2" y="411">180</text>
+  <rect class="cool" x="144" y="426" width="115.2" height="58" rx="2"/>
+  <text class="bold blue" x="201.6" y="451">Slots</text>
+  <text class="blue" x="201.6" y="473">240</text>
+  <path class="line" d="M231 393H259V425"/>
+  <rect class="good" x="259.2" y="391" width="124.8" height="66" rx="2"/>
+  <text class="bold ok" x="321.6" y="420">Small</text>
+  <text class="ok" x="321.6" y="442">260</text>
+  <rect class="box" x="384" y="391" width="374.4" height="66" rx="2"/>
+  <text class="bold muted" x="571.2" y="420">Large model</text>
+  <text class="muted" x="571.2" y="442">780</text>
+  <rect class="bad" x="758.4" y="391" width="144" height="66" rx="2"/>
+  <text class="bold warn" x="830.4" y="420">Move + verify</text>
+  <text class="warn" x="830.4" y="442">300</text>
+  <path class="copper" d="M864 457V478H902.4V457"/>
+  <text class="warn bold right" x="846" y="486">1,580 ms · 80 ms late</text>
+  <path class="rule" d="M18 502H942M480 521V610"/>
+  <text class="cap" x="244" y="537">B · MEAN</text>
+  <text class="title ok" x="244" y="570">956 ms</text>
+  <text class="muted" x="244" y="598">0.8 × 800 + 0.2 × 1,580</text>
+  <text class="cap" x="718" y="537">B · 95TH PERCENTILE</text>
+  <text class="title warn" x="718" y="570">1,580 ms</text>
+  <text class="muted" x="718" y="598">One turn in five needs both calls</text>
+</svg>

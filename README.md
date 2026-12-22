@@ -11,7 +11,7 @@
 <p>
   <a href="https://design.babushkai.com/"><img alt="Read online" src="https://img.shields.io/badge/read-online-8a5a3b?style=flat-square"></a>
   <a href="https://github.com/babushkai/system-design-patterns/releases/latest"><img alt="PDF and EPUB" src="https://img.shields.io/github/v/release/babushkai/system-design-patterns?style=flat-square&label=pdf%20%C2%B7%20epub&color=8a5a3b"></a>
-  <img alt="22 parts, 196 chapters" src="https://img.shields.io/badge/22%20parts-196%20chapters-4a3a30?style=flat-square">
+  <img alt="22 parts, 197 chapters" src="https://img.shields.io/badge/22%20parts-197%20chapters-4a3a30?style=flat-square">
   <a href="https://design.babushkai.com/ja/"><img alt="English and Japanese" src="https://img.shields.io/badge/English-%E6%97%A5%E6%9C%AC%E8%AA%9E-4a3a30?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4a3a30?style=flat-square"></a>
 </p>
@@ -110,6 +110,7 @@ Sixteen paths through the book, each following one question from first mechanism
 - **Real-time delivery and collaboration** - [Client Delivery Transports](07-real-time/01-polling.md) picks how a client learns that something changed, [Publish-Subscribe Architecture](05-messaging/02-pub-sub.md) and [Presence](07-real-time/06-presence.md) carry the fan-out, [WebRTC](07-real-time/05-webrtc.md) covers peer media, and [Collaborative Sync & CRDTs](07-real-time/07-crdts-collaborative-editing.md) with [Conflict Resolution](02-distributed-databases/04-conflict-resolution.md) settle two people typing at once.
 - **Service boundaries and API contracts** - [Service Boundaries & Decomposition](12-service-mesh/05-service-boundaries.md) decides whether a boundary should exist and what it may own, [Discovery & Control-Plane State](12-service-mesh/01-service-discovery.md), [Mesh Data & Control Planes](12-service-mesh/03-sidecar-pattern.md), and [Edge Gateway & API Mediation](12-service-mesh/02-api-gateway.md) decide where cross-cutting policy lives, then [API Design & Evolution](12-service-mesh/04-api-design-patterns.md), [API Threat Boundaries](10-security/04-api-security.md), and [Zero-Trust Workload Architecture](10-security/05-zero-trust-architecture.md) decide what each hop is allowed to assume.
 - **Retrieval and ranking** - [Index Architecture & Internals](14-search-systems/01-inverted-indexes.md) and [Lexical Query Execution](14-search-systems/02-full-text-search.md) build the lexical path, [Vector Retrieval Systems](14-search-systems/03-vector-search.md) builds the semantic one, [Geospatial Indexing](14-search-systems/05-geospatial-indexing.md) answers what is near a point, then [Ranking & Evaluation](14-search-systems/04-ranking-algorithms.md) and [Typeahead & Autocomplete](14-search-systems/06-typeahead-autocomplete.md) turn scores into a product, with [RAG Patterns](17-llm-systems/04-rag-patterns.md) and [Recommendation Systems](16-ml-systems/07-recommendation-systems.md) as the two consumers.
+- **Operating a delivery agent** - [Harness Engineering](17-llm-systems/09-harness-engineering.md) limits which booking a worker can change. [Agent Inference](17-llm-systems/12-agent-inference.md) compares three ways to meet the deadline. [Agent Evaluation Infrastructure](17-llm-systems/13-agent-evaluation-infrastructure.md) tests whether the faster policy is safe to release.
 - **Engineering systems for coding agents** - [Platform Fundamentals](19-compound-engineering/01-compound-engineering-fundamentals.md), [Tool & Runtime Contracts](19-compound-engineering/02-coding-agent-tool-design.md), and [Context & Policy Plane](19-compound-engineering/03-agent-context-engineering.md) build the platform, then [Repository Architecture](19-compound-engineering/04-ai-native-software-architecture.md), [Verification & Governance](19-compound-engineering/05-quality-engineering-with-ai-agents.md), and [Parallel Development](19-compound-engineering/06-compound-development-workflows.md) make it survive a fleet of agents, on top of [Agent Fundamentals](17-llm-systems/01-agent-fundamentals.md) and [Harness Engineering](17-llm-systems/09-harness-engineering.md).
 - **Measuring at scale** - [Metrics Systems](11-observability/02-metrics-monitoring.md) defines what is recorded, [Time-Series Storage Engines](03-storage-engines/09-time-series-storage.md) shows why cardinality rather than volume is the limit, [Probabilistic Sketches](03-storage-engines/10-probabilistic-sketches.md) keeps counts and percentiles mergeable, and [Analytical Query Engines](13-data-pipelines/03-analytical-query-engines.md) takes the per-entity questions a metrics store should refuse.
 - **Reference designs for recurring problems** - [URL Shortener](21-reference-designs/01-url-shortener.md) for identifier allocation and cache-bounded revocation, [Notification Delivery Platform](21-reference-designs/02-notification-delivery.md) for consent and irreversible sends, [Web Crawler](21-reference-designs/03-web-crawler.md) for scheduling under politeness, [Ad Click Aggregation](21-reference-designs/04-ad-click-aggregation.md) for event-time counts that are billed, [Ticketing & Inventory Reservation](21-reference-designs/05-ticketing-inventory-reservation.md) for holds under contention, and [Order Matching Engine](21-reference-designs/06-order-matching-engine.md) for a deterministic single-writer core.
@@ -173,7 +174,7 @@ Each case study starts from a product you can use today and works back to the me
 ## Table of Contents
 
 <details open>
-<summary><strong>22 parts, 196 chapters</strong></summary>
+<summary><strong>22 parts, 197 chapters</strong></summary>
 
 <!-- BOOK_TOC:START -->
 
@@ -373,6 +374,7 @@ Each case study starts from a product you can use today and works back to the me
 - [LLM Evaluation and Observability](17-llm-systems/10-llm-evaluation.md)
 - [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md)
 - [Agent Inference: Serving Multi-Step LLM Workloads](17-llm-systems/12-agent-inference.md)
+- [Agent Evaluation Infrastructure](17-llm-systems/13-agent-evaluation-infrastructure.md)
 
 ### Part 18: Workflow & Job Systems
 - [Workflow System Fundamentals](18-workflow-job-systems/01-workflow-system-fundamentals.md)

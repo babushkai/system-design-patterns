@@ -281,7 +281,8 @@
         {"route": "17-llm-systems/09-harness-engineering", "title": {"en": "Harness Engineering", "ja": "ハーネスエンジニアリング"}},
         {"route": "17-llm-systems/10-llm-evaluation", "title": {"en": "LLM Evaluation", "ja": "LLM評価"}},
         {"route": "17-llm-systems/11-gpu-inference-internals", "title": {"en": "GPU Inference Internals", "ja": "GPU推論の内部構造"}},
-        {"route": "17-llm-systems/12-agent-inference", "title": {"en": "Agent Inference", "ja": "エージェント推論"}}
+        {"route": "17-llm-systems/12-agent-inference", "title": {"en": "Agent Inference", "ja": "エージェント推論"}},
+        {"route": "17-llm-systems/13-agent-evaluation-infrastructure", "title": {"en": "Agent Evaluation Infrastructure", "ja": "エージェント評価基盤"}}
       ]
     },
     {

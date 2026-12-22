@@ -212,6 +212,42 @@ For draft length $k$, acceptance probability, drafter cost, verifier shape, batc
 
 Grammar-constrained decoding is complementary. It removes invalid syntactic continuations and may accelerate deterministic spans, but it does not make tool arguments semantically valid or authorized. Schema compilation and mask diversity can become visible when every task generates a distinct schema.
 
+## Which Work Is Worth Starting?
+
+“Move the desk delivery to Friday. Leave the chair on Tuesday.” The agent has a delivery area from the session. It can either wait for booking `D17` before asking about Friday, or preview slots in that area while reading the booking. A preview is an authorized read with no reservation. Holding the last slot would interfere with other customers.
+
+The baseline runs both reads in sequence and always uses the larger model to plan the move. The candidate overlaps the reads, then tries a smaller model first. The times below describe a single turn on warm workers before enforcing a deadline. An entire delivery task may require several turns and carrier responses. Both paths spend the same 300 ms on the conditional write and verification.
+
+```mermaid
+%% illustration: agent-inference-budget
+flowchart TB
+    A["A · Read booking 180 ms"] --> S["List slots 240 ms"]
+    S --> L["Large model 780 ms"]
+    L --> V["Write and verify 300 ms · finish 1,500 ms"]
+    B["B · Read booking 180 ms"] --> J["Join at 240 ms"]
+    F["Preview slots 240 ms"] --> J
+    J --> M["Small model 260 ms"]
+    M -->|Validated| W["Write and verify · finish 800 ms"]
+    M -->|Ambiguous| E["Large model 780 ms"]
+    E --> X["Write and verify · finish 1,580 ms"]
+```
+
+The overlap saves 180 ms. Replacing the large call saves another 520 ms on the easy path. An escalation pays for both models. With 20% escalations and these fixed durations, B averages `0.8 × 800 + 0.2 × 1,580 = 956 ms`, but its p95 is **1,580 ms**, slower than A. An average can improve while more users miss a 1,500 ms deadline.
+
+### Choosing a Path Before Spending the Budget
+
+A [model cascade](https://arxiv.org/abs/2305.05176) gives the next model only the cases that need it. Suppose the small call costs two units and the large call nine. The cascade costs `2 + 9p` on average, where `p` is the escalation fraction. It beats nine units only below `7/9`. At 20% it costs 3.8 units. That comparison covers model work on this turn. Add discarded previews, failed attempts and downstream corrections before claiming cheaper completed tasks.
+
+Use held-out outcomes to estimate escalation and error rates for each task class. A single item with an exact booking match may suit the small model. Multiple possible targets or a recent change in delivery area may justify going directly to the larger one. If the customer never specified which item, ask. Extra reasoning cannot supply missing consent.
+
+A 1,500 ms turn leaves 1,200 ms before the reserved write and verification. After the parallel reads and the small call, only 700 ms of that planning budget remains. A 780 ms escalation no longer fits. For cases likely to escalate, route directly to the large model after the reads and finish in `240 + 780 + 300 = 1,320 ms`. Recompute the remaining budget with queue delay at admission. If no safe route fits, defer the change and tell the customer.
+
+### When a Second Candidate Helps
+
+A disputed slot can justify two independent plans in parallel if spare capacity exists and a deterministic check can reject the wrong plan. Give both branches read access to the same snapshot. Only the selected plan may ask the [runtime](09-harness-engineering.md) for a write. Cancel the loser and count the work it already consumed. Two agreeing plans that both name the whole order still fail the booking check.
+
+[Experiments on test-time compute](https://arxiv.org/abs/2408.03314) found that the benefit depends on problem difficulty. Measure it on the cases where extra reasoning would actually run. On a paired set of 1,000 ambiguous cases, suppose a second pass rescues 45 mistakes and breaks 15 good plans. Spending 6,000 extra units bought 30 net successes, or 200 units each. Compare that with asking the customer, and inspect forbidden actions separately. [Agent Evaluation Infrastructure](13-agent-evaluation-infrastructure.md) follows the same delivery through a full release comparison.
+
 ## Service Classes and Overload
 
 Agent traffic benefits from explicit classes:

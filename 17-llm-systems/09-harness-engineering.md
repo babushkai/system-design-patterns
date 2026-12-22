@@ -161,6 +161,41 @@ Policy checks run again at commit. A plan approved ten minutes ago may now targe
 
 ---
 
+## Which Worker May Change a Booking?
+
+“Move the desk delivery to Friday. Leave the chair on Tuesday.” Order 41 contains desk booking `D17` and chair booking `C12`. The carrier offers both `move_order` and `move_booking`. Giving a model permission to update order 41 would let it move the chair too.
+
+Expose a booking operation. The host resolves the customer from the authenticated session and narrows the grant to `D17`, Friday and the observed booking revision. A model can suggest a different booking, but it cannot enlarge that grant. If the carrier exposes only a whole-order operation, stop and offer a handoff. Moving both and then restoring the chair can send two unwanted notifications.
+
+### A Warm Sandbox With a Short Life
+
+At 20 task starts per second, a two-second delay to replenish a pool consumes 40 warm environments at steady load. A trace with 75 starts in a two-second burst would exhaust that reserve. Size the pool from the distribution of arrivals during refill, cap each tenant's active leases and reserve capacity for resumed tasks. Once the reserve runs out, queue within the task deadline or reject the start.
+
+Warm a clean image with the carrier client installed. On checkout, attach a private writable layer and issue a new identity. [Firecracker’s snapshot guidance](https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md#snapshot-security-and-uniqueness) explains why clones can otherwise inherit identifiers meant to be unique. At a durable checkpoint, save the workspace revision and pending operations outside the sandbox. Release the machine during a long wait for approval. On resume, restore the workspace on a fresh instance, recheck permissions and fetch current availability. An old calendar in a snapshot is useful for explaining the previous decision. It cannot reserve Friday.
+
+### Cancellation While the Carrier Is Committing
+
+Two reads can overlap. Fetch the booking and preview Friday slots in the customer's known delivery area. Stream progress to the user as each finishes. Join on tenant, area and service type before using the results. If the booking has moved to another area, discard the preview. Neither read holds a slot.
+
+Now the user presses Cancel just as worker A loses its lease. Worker B takes over. The move has a stable operation key, `M9`. What can B safely do if the timing changes by a few milliseconds?
+
+| Last durable evidence | What B may do |
+|---|---|
+| Only a partial model response | Stop decoding, cancel outstanding reads and ignore their late results. No write was authorized. |
+| Intent recorded, dispatch still pending | Serialize cancellation and dispatch on the task row. If cancellation wins, invalidate the queued move. |
+| Carrier request released, no reply | Query the carrier by `M9`. Keep the outcome unknown until there is evidence. A closed stream proves nothing about the booking. |
+| Carrier confirms the move | Record the new date even if the task was cancelled. A request to move it back needs fresh authority and a new availability check. |
+
+The tool gateway checks the current lease generation **before dispatch**. Only the gateway can reach the carrier. If A passed that boundary just before the handoff, the carrier must atomically deduplicate `M9` with the change, reject a different payload under the same key and condition the move on the expected revision. A retry with the same payload and an already committed key returns its receipt before testing the old revision. Without that contract, B reconciles the booking or asks for help. It cannot assume a timeout made a retry safe.
+
+### Changing the Runtime Mid-Task
+
+Suppose version 1 stored only `order_id`. Version 2 requires `booking_id`. At handoff, atomically advance the generation and record the pinned runtime and checkpoint. If the old record cannot distinguish the two bookings, keep it with a compatible reader for reconciliation and ask the customer to confirm the target. Guessing a booking during migration silently changes the grant.
+
+Test the upgrade by stopping A on each side of dispatch, starting B, then delivering A's late response. Expect one desk move at most and no chair writes. [Agent Evaluation Infrastructure](13-agent-evaluation-infrastructure.md) turns this trace into a release test.
+
+---
+
 ## Harness Verification and Fault Injection
 
 The harness needs deterministic contract tests independent of model quality: request compilation, tool schema compatibility, policy decisions, idempotent inbox/outbox handling, action fencing, context revision checks, budget propagation, cancellation, workspace recovery, and trace redaction. Use a scripted model adapter to emit malformed calls, duplicate action IDs, late responses, cyclic plans, and completion claims without evidence.

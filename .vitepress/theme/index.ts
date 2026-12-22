@@ -94,6 +94,10 @@ export default {
       "SendReplay",
       defineAsyncComponent(() => import("./components/SendReplay.vue")),
     );
+    app.component(
+      "DeliveryGrader",
+      defineAsyncComponent(() => import("./components/DeliveryGrader.vue")),
+    );
     app.component("RetryExample", RetryExample);
     app.component("LandingPage", LandingPage);
   },
