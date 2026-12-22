@@ -100,6 +100,8 @@ Single-response grading misses what makes agents hard. Add four dimensions:
 
 Public benchmarks (SWE-bench Verified, τ-bench, OSWorld, GAIA) calibrate model+harness choices; they do not measure *your* product. Your suite does.
 
+A delivery agent moves a chair to Friday and then restores Tuesday. A final-state check passes, but the customer receives an unwanted notification. [Agent Evaluation Infrastructure](13-agent-evaluation-infrastructure.md) shows how to capture that evidence and count each trial once through worker failures and retries.
+
 ## CI Integration and Statistics
 
 Tier execution by cost and decision: deterministic contracts on each change, targeted statistical suites on affected components, full paired qualification before promotion, and repeated agent trials on a schedule justified by variance and release cadence. A model alias resolution is a behavior change even if application code is unchanged.
