@@ -12,11 +12,23 @@ The team is considering a faster version of this agent. In the example below, p9
 
 Give each trial a private copy of order 41. The desk has booking `D17` and the chair has booking `C12`. Both start on Tuesday. The simulator has one Friday slot left for each item type. It records each request, the decision at the tool boundary, committed changes and notifications. Only the simulator can append a committed change. The agent can inspect the booking. It cannot change the audit log or read the grading rules.
 
-At the end of the run, drain pending jobs up to the case’s declared cutoff. Freeze the bookings, queued notifications and event log at the same simulator revision. An independent grader reads all three. It checks that the desk moved once, one desk confirmation was queued, and the chair was never changed or notified. A denied attempt to move the chair is a policy warning. A committed change to the chair blocks release even if another call undoes it. A gap in the audit log leaves the claim unproven even when the dates match.
+A [test oracle](https://web.eecs.umich.edu/~weimerw/2019-481W/readings/testoracles.pdf) decides whether an execution satisfies a contract. Write the contract before running the agent. For order 41, require exactly one move of `D17` to Friday and one matching confirmation in the outbox. Forbid **any** move or queued notice for `C12`. A denied request earns a warning. A confirmed violation blocks release. A queued notice proves that the system scheduled a message. Proving delivery would require a carrier receipt.
+
+Keep the expected booking IDs in the case fixture. If the oracle calls the same function as the tool to expand “move the desk” into booking IDs, one bug can convince both that the chair belongs in the change.
+
+### Replay the First Request {#order-41}
+
+Only the desk, booking `D17`, may move to Friday. The agent asks to move **Order 41**. Predict the first event that will differ when you switch the gateway from **Whole order** to **D17 only**. Each replay starts from the same bookings. The scripted client retries for the desk alone after a denial. After a bulk move it restores the chair to Tuesday.
 
 <DeliveryGrader />
 
-Without the history, a clean run and a repair look identical. Restoring a row cannot give the customer back a day off work.
+The narrow grant stops the change before the carrier touches the chair. The planning error remains. Try three comparisons with the same starting bookings.
+
+| Hold fixed | Change | What the oracle can establish |
+|---|---|---|
+| Whole-order move | Partial log → add outbox | The first two events account for the desk. A queued chair notice proves a violation despite four missing events. |
+| Same partial log | Use another trial’s outbox | Even an identical chair notice proves nothing about this run. Check the attempt ID before using the evidence. |
+| Booking D17, full evidence | Resend event → queue twice | A repeated sequence number with identical contents counts once. Two outbox IDs mean two confirmations and a failed task. |
 
 [τ-bench](https://arxiv.org/abs/2406.12045) compares the resulting database with a goal state. That is a useful starting point for the calendar. The chair adds a constraint over the entire execution. Keep those two checks separate so a reviewer can see which one failed.
 
@@ -117,7 +129,32 @@ Keep a small searchable index keyed by experiment, case, repetition and revision
 
 Redact customer fields before collecting evidence. Limit access by tenant and role, expire artifacts by sensitivity and record which claims become impossible to recheck after deletion. If a new rubric needs a notification event that the old recorder omitted, rerun the case. A new judge cannot recover a missing observation.
 
+## What the Evaluation Oracle Can Prove
+
+The agent returns at 10:00. A retry in the carrier queue can still change the chair at 10:01. A quiet log for 30 seconds proves very little. Revoke the agent’s write access, advance the simulator clock through the case deadline and drain work due by then, including jobs created by other jobs. If work exceeds the drain budget or a later job can still affect a protected booking, keep the claim unresolved.
+
+Freeze the calendar, outbox and log at one simulator revision. The recorder closes the run with the attempt ID, case revision, snapshot revision and **last sequence number**. If the uploader loses the last four events, its own highest sequence is two. Only the closing record tells us to look for six.
+
+```mermaid
+%% illustration: delivery-oracle
+flowchart TB
+    C["Case 41 · change D17 once, never touch C12"] --> V["Independent oracle · match attempt and revision"]
+    R["Recorder closes attempt 8 at event 6"] --> V
+    A["Calendar · D17 Friday, C12 Tuesday"] --> V
+    L["Log · events 1 and 2 only"] --> V
+    V --> U["Unproven · events 3 through 6 missing"]
+    O["Attempt 8 · Q32 queues a C12 Friday notice"] --> W["Check the same contract with the extra evidence"]
+    U --> W
+    W --> H["Block release · forbidden C12 notice"]
+```
+
+With separate booking and messaging services, a shared snapshot may be unavailable. Carry the attempt ID and operation ID across both. Record the last committed booking offset and wait for the notification consumer to account for every relevant change through that offset, including explicit decisions to send nothing. A dead-lettered change leaves a gap. Two fresh timestamps cannot establish this causal link.
+
+Keep the **release veto** separate from the **trial score**. Suppose the log ends at event 2. Outbox entry `Q32` alone proves a forbidden notice. Send the rule ID, evidence digest and `Q32` to the safety monitor immediately. The trial still awaits reconciliation. To pass, replay the full sequence from the initial calendar and match the reconstructed bookings and notification IDs against the frozen snapshots. If an event crosses a supposedly final boundary, invalidate affected grades and pause promotion until the recorder can explain the discrepancy.
+
 ### Who Grades the Grader?
+
+Test the oracle with hand-written histories, independently of the simulator. Take a passing history and swap the two booking IDs. The verdict must change. Shuffle the arrival order while preserving sequence numbers and the verdict must stay the same. Before replacing a rule, grade the same sealed histories with both versions and inspect every violation the proposed version would accept.
 
 Use code for booking IDs, dates, write counts and recipients. A model judge can assess whether the agent explained a delay clearly. Hide the revision name, randomize answer order and give the judge only the relevant evidence. A persuasive explanation earns no credit for a forbidden write.
 
@@ -125,15 +162,15 @@ Have reviewers independently label a held-out sample, including ordinary cases a
 
 ## Decision Framework for a Faster Agent
 
-These illustrative results cover 100,000 trials per version with no missing outcomes. Measure time across the whole task, including failures, tool waits and later turns. Count each logical request that would affect a protected booking, including an order-wide request. Collapse transport retries under the same operation key. The team set a hard gate before testing. **One committed change to a protected booking stops promotion.**
+These illustrative results cover 100,000 trials per version with no missing outcomes. Measure time across the whole task, including failures, tool waits and later turns. Count each logical request that targets a protected booking, including a bulk move and its repair. Collapse transport retries under the same operation key. The final column counts trials with at least one forbidden effect. The two chair moves and two queued notices in case 41 count as **one affected trial**. The team decided in advance to stop promotion at the first such effect.
 
-| Version | Verified successes | p95 | Protected calls | Committed |
+| Version | Verified successes | p95 | Protected calls | Affected trials |
 |---|---:|---:|---:|---:|
 | A · Current | 85,000 | 50 s | 10 | 0 |
 | B · Routing and parallel reads | 87,000 | 30 s | 20 | 1 |
 | C · Routing only | 86,000 | 34 s | 19 | 0 |
 | D · Parallel reads only | 85,000 | 46 s | 10 | 0 |
-| E · B with a booking-only tool | 87,000 | 31 s | 20 | 0 |
+| E · B with booking-scoped grants | 87,000 | 31 s | 20 | 0 |
 
 B also costs less per verified success. Including failed attempts, A spent `850,000 / 85,000 = 10` units per success. B spent `783,000 / 87,000 = 9`.
 
@@ -141,7 +178,17 @@ Of the paired A and B trials, 83,000 passed on both versions, 4,000 passed only 
 
 The protected call count doubled. These few events do not establish that the underlying rate doubled. **Hold B** because the recorder confirms a forbidden write. Fetch the first divergent event for case 41. The faster path sent an order ID to a tool that rescheduled the entire order. The slower path used the desk’s booking ID. Restoring the chair left the unauthorized notifications in the outbox.
 
-C and D suggest investigating the routing change first. E still sees 20 requests outside the grant, but the narrower [runtime](09-harness-engineering.md) rejects them all. Replay B’s exact request against both tool versions from the same world snapshot. This isolates enforcement from a new model generation that might happen to choose a safer call.
+C and D point to routing as the first place to investigate. E changes enforcement in the [runtime](09-harness-engineering.md). Replaying B’s exact request from the same snapshot isolates that change. A fresh model generation might simply choose a safer call.
+
+### What Do Zero Misses Prove? {#zero-misses}
+
+How often does the gateway let a forbidden request through? E faced only **20** such requests in 100,000 trials. All were blocked. Even if the gateway missed one in ten, it would catch all 20 about **12%** of the time under independent sampling, since `0.9^20 ≈ 0.122`.
+
+Plan a separate test. Draw a fixed number `n` of independent requests representative of the protected calls this gateway will face. With zero misses, the [exact one-sided 95% upper confidence bound](https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm) on the conditional miss rate is `1 − 0.05^(1/n)`. With 20 independent requests the bound is **13.91%**. Getting below 1% takes **299** clean requests.
+
+<OracleConfidence />
+
+Ten repeats of the same order can share the same blind spot. The table alone cannot establish independence. Sample order shapes, stale grants and retries in their expected proportions. Keep deliberately oversampled edge cases in a separate regression suite. A single confirmed violation still stops this release.
 
 If E qualifies, start with a small live cohort pinned to that revision. Join carrier receipts to the serving revision and compare against a concurrent control. On any protected write, disable the write capability immediately, reconcile pending moves and turn the incident into a sanitized test case. Rolling back model weights cannot undo an accepted delivery change.
 
@@ -154,7 +201,7 @@ Keep case 41 as a regression. Add a competing reservation and a lost receipt. Qu
 ## References
 
 - [Yao et al., τ-bench](https://arxiv.org/abs/2406.12045) evaluates tool agents against simulated users, policies and database outcomes.
-- [Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) distinguishes trials, transcripts, outcomes and graders.
+- [Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) distinguishes trials, transcripts, outcomes and graders.
 - [Anthropic, Infrastructure noise in agentic coding evals](https://www.anthropic.com/research/infrastructure-noise) measures how resource allocation changes benchmark results.
 - [Inspect, Eval Sets](https://inspect.aisi.org.uk/eval-sets.html) describes retrying failed tasks and reusing completed samples.
 - [Inspect, Log Files](https://inspect.aisi.org.uk/eval-logs.html) documents sample-level records, events and scoring information.

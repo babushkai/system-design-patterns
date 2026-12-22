@@ -100,7 +100,7 @@ Single-response grading misses what makes agents hard. Add four dimensions:
 
 Public benchmarks (SWE-bench Verified, τ-bench, OSWorld, GAIA) calibrate model+harness choices; they do not measure *your* product. Your suite does.
 
-A delivery agent moves a chair to Friday and then restores Tuesday. A final-state check passes, but the customer receives an unwanted notification. [Agent Evaluation Infrastructure](13-agent-evaluation-infrastructure.md) shows how to capture that evidence and count each trial once through worker failures and retries.
+A delivery agent moves a chair to Friday and then restores Tuesday. A final-state check passes, but the customer receives an unwanted notification. [Replay the delivery request](13-agent-evaluation-infrastructure.md#order-41) in Agent Evaluation Infrastructure to see which evidence lets an independent oracle catch the mistake.
 
 ## CI Integration and Statistics
 

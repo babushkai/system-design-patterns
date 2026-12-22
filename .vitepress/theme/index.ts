@@ -98,6 +98,10 @@ export default {
       "DeliveryGrader",
       defineAsyncComponent(() => import("./components/DeliveryGrader.vue")),
     );
+    app.component(
+      "OracleConfidence",
+      defineAsyncComponent(() => import("./components/OracleConfidence.vue")),
+    );
     app.component("RetryExample", RetryExample);
     app.component("LandingPage", LandingPage);
   },
