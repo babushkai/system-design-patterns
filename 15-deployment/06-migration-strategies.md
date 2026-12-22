@@ -616,6 +616,7 @@ On the question of where to begin, the common instinct is to start with the leas
 
 ## Related Chapters
 
+- [Service Boundaries and Decomposition](../12-service-mesh/05-service-boundaries.md): which seam is worth the migration, and where an extraction may safely stop
 - [Database Schema Migrations](03-database-migrations.md): schema change mechanics are one migration type; this chapter supplies the traffic side of the cutover
 - [Feature-Flag Control Planes](02-feature-flags.md): a flag can gate which behavior is live, so it becomes the switch a dual-write cutover needs
 - [Change Data Capture](../13-data-pipelines/04-change-data-capture.md): snapshot plus tail plus repair is the machinery that keeps a shadow copy converging

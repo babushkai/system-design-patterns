@@ -866,6 +866,7 @@ Choose:
 
 ## Related Chapters
 
+- [Service Boundaries and Decomposition](05-service-boundaries.md): whether there should be a contract here at all, before asking how to evolve it
 - [Data Encoding](../03-storage-engines/07-data-encoding.md): the wire format question sitting underneath every compatibility rule here
 - [Edge Gateway and API Mediation](02-api-gateway.md): evolution rules enforced by a mediation layer instead of by team convention
 - [Transactional Outbox, Inbox, and CDC Publication](../05-messaging/07-outbox-pattern.md): an event is an API whose audience you cannot enumerate in advance

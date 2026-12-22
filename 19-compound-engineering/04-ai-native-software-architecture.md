@@ -296,7 +296,7 @@ Avoid “modularization” projects that move files without changing authority o
 
 ## Decision Framework
 
-Split a module when it contains independently changing responsibilities with a stable seam, distinct state ownership, or materially different security/failure policy. Keep behavior together when it enforces one invariant and splitting would require chatty, leaky coordination. Introduce a service boundary only when independent deployment, scaling, isolation, ownership, or failure containment justifies distributed-systems cost.
+Split a module when it contains independently changing responsibilities with a stable seam, distinct state ownership, or materially different security/failure policy. Keep behavior together when it enforces one invariant and splitting would require chatty, leaky coordination. Introduce a service boundary only when independent deployment, scaling, isolation, ownership, or failure containment justifies distributed-systems cost; [Service Boundaries and Decomposition](../12-service-mesh/05-service-boundaries.md) shows how to test that justification with change history.
 
 Adopt schema generation when multiple consumers need a stable machine-readable contract; keep hand-written types for local details that do not cross a trust or version boundary. Add repository maps when the graph cannot be discovered cheaply from normal tooling; generate them from authoritative metadata rather than maintaining a second architecture by hand.
 

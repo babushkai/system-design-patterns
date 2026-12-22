@@ -110,6 +110,8 @@
   "a34ff82cea68064af603": "12-service-mesh-03-sidecar-pattern-2",
   "8afb8e11ae47ced62f63": "12-service-mesh-04-api-design-patterns-1",
   "69909dd3fbf39e69eecc": "12-service-mesh-04-api-design-patterns-2",
+  "ac7ed9b8593be378ac05": "12-service-mesh-05-service-boundaries-1",
+  "4dd2a6009c6c74f7f7d0": "12-service-mesh-05-service-boundaries-2",
   "5c37759dc0382e9c3e55": "13-data-pipelines-01-batch-processing-1",
   "b8e5d42bff2fe302fe5b": "13-data-pipelines-02-stream-processing-1",
   "d64d31915ab50e6a759e": "13-data-pipelines-03-analytical-query-engines-1",
