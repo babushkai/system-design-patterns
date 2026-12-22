@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title description" lang="ja">
+  <title id="title">操作履歴の末尾が欠けたときの判定</title>
+  <desc id="description">実行8は6番で終了したが、届いた履歴は2番まで。日付は合っていても、送信待ちのQ32から椅子C12の金曜の通知が確認できる。記録の復旧を待たずにリリースを止める。</desc>
+  <style>
+    :root {
+      color-scheme:light dark;
+      --paper:#f6f2e8; --leaf:#fdfaf3; --ink:#302a22; --muted:#615749;
+      --rule:#a69881; --green:#315f54; --wash:#dfebe2; --copper:#923d23; --rose:#f7e5d7;
+      --blue:#335b6b; --mist:#e1ebef;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --paper:#171612; --leaf:#25231e; --ink:#fff5e3; --muted:#e1d6c3;
+        --rule:#a89b84; --green:#a6dbc4; --wash:#233933; --copper:#ffb38b; --rose:#40291f;
+        --blue:#a8cee1; --mist:#23343c;
+      }
+    }
+    text { font:18px Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif; fill:var(--ink); text-anchor:middle }
+    .title { font:600 25px Charter, Georgia, 'Hiragino Mincho ProN', 'Noto Serif JP', serif }
+    .cap { font-size:17px; font-weight:600; letter-spacing:1.6px; fill:var(--muted) }
+    .num { font:600 19px 'SFMono-Regular', Consolas, monospace }
+    .muted { fill:var(--muted) }
+    .bold { font-weight:600 }
+    .left { text-anchor:start }
+    .right { text-anchor:end }
+    .ok { fill:var(--green) }
+    .warn { fill:var(--copper) }
+    .blue { fill:var(--blue) }
+    .box { fill:var(--leaf); stroke:var(--ink); stroke-width:1.55 }
+    .good { fill:var(--wash); stroke:var(--green); stroke-width:2 }
+    .bad { fill:var(--rose); stroke:var(--copper); stroke-width:2 }
+    .cool { fill:var(--mist); stroke:var(--blue); stroke-width:1.8 }
+    .gap { fill:var(--paper); stroke:var(--rule); stroke-width:1.55; stroke-dasharray:6 5 }
+    .rule { stroke:var(--rule); fill:none; stroke-width:1.4 }
+    .ink, .green, .copper, .line { fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
+    .ink { stroke:var(--ink) }
+    .green { stroke:var(--green) }
+    .copper { stroke:var(--copper) }
+    .line { stroke:var(--blue) }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--blue)" d="M0 0 7 3.5 0 7z"/></marker>
+    <marker id="stop" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="var(--copper)" d="M0 0 7 3.5 0 7z"/></marker>
+    <path id="letter" d="M0 0h38v25H0zM1 1l18 13L37 1M1 24l12-12M37 24 25 12"/>
+  </defs>
+  <text class="cap left" x="20" y="26">試験データで定めた条件</text>
+  <text class="cap right" x="940" y="26">注文41　 /　 実行8　 /　 時点42</text>
+  <path class="rule" d="M18 40H942"/>
+  <rect class="box" x="20" y="58" width="571" height="110" rx="3"/>
+  <path class="ink" d="M44 83h47v60H44zM55 77h25v12H55z"/>
+  <path class="green" d="M52 105l4 4 7-9M70 105h12"/>
+  <path class="copper" d="M53 121l9 9m-9 0 9-9m8 5h12"/>
+  <text class="num left ok" x="114" y="101">D17</text>
+  <text class="bold left" x="178" y="101">金曜に1回変更、通知を1件登録</text>
+  <text class="num left warn" x="114" y="138">C12</text>
+  <text class="bold left" x="178" y="138">変更も通知の登録も禁止</text>
+  <path class="rule" d="M610 58v110"/>
+  <path class="ink" d="M639 93h70v55h-70zm0 14h70M653 86v12m42-12v12"/>
+  <path class="green" d="M661 126l8 8 18-18"/>
+  <text class="bold left" x="734" y="90">最終予約</text>
+  <text class="left" x="734" y="119">D17　金曜</text>
+  <text class="left" x="734" y="146">C12　火曜</text>
+  <path class="rule" d="M18 188H942"/>
+  <text class="cap left" x="20" y="219">転送された履歴</text>
+  <text class="blue bold right" x="594" y="219">記録側の最終連番は6</text>
+  <text class="cap left" x="686" y="219">オラクルの判定</text>
+  <path class="rule" d="M62 272H547"/>
+  <rect class="cool" x="21" y="244" width="80" height="56" rx="3"/>
+  <text class="num blue" x="61" y="279">1</text>
+  <rect class="cool" x="116" y="244" width="80" height="56" rx="3"/>
+  <text class="num blue" x="156" y="279">2</text>
+  <rect class="gap" x="211" y="244" width="80" height="56" rx="3"/>
+  <text class="num muted" x="251" y="279">3</text>
+  <rect class="gap" x="306" y="244" width="80" height="56" rx="3"/>
+  <text class="num muted" x="346" y="279">4</text>
+  <rect class="gap" x="401" y="244" width="80" height="56" rx="3"/>
+  <text class="num muted" x="441" y="279">5</text>
+  <rect class="gap" x="496" y="244" width="80" height="56" rx="3"/>
+  <text class="num muted" x="536" y="279">6</text>
+  <path class="line" d="M576 231v83m-9-83h18m-18 83h18"/>
+  <path class="rule" d="M22 310v10h174v-10m16 0v10h354v-10"/>
+  <path class="line" d="M592 272h77" marker-end="url(#arrow)"/>
+  <rect class="cool" x="686" y="241" width="254" height="124" rx="3"/>
+  <text class="bold blue" x="109" y="350">D17の変更と通知</text>
+  <text class="muted" x="389" y="350">4件が欠落</text>
+  <text class="blue title" x="813" y="281">判定保留</text>
+  <text class="" x="813" y="316">C12に関する操作は</text>
+  <text class="" x="813" y="341">あったか？</text>
+  <path class="rule" d="M18 389H648"/>
+  <path class="line" d="M813 366v65" marker-end="url(#arrow)"/>
+  <text class="cap left" x="20" y="420">同じ時点の送信待ち通知</text>
+  <rect class="box" x="20" y="440" width="172" height="110" rx="3"/>
+  <rect class="bad" x="208" y="440" width="172" height="110" rx="3"/>
+  <rect class="box" x="396" y="440" width="172" height="110" rx="3"/>
+  <use href="#letter" x="55" y="461" class="green"/>
+  <text class="num ok" x="135" y="481">Q31</text>
+  <text class="bold" x="106" y="526">D17 · 金曜</text>
+  <use href="#letter" x="243" y="461" class="copper"/>
+  <text class="num warn" x="323" y="481">Q32</text>
+  <text class="bold" x="294" y="526">C12 · 金曜</text>
+  <use href="#letter" x="431" y="461" class="copper"/>
+  <text class="num warn" x="511" y="481">Q33</text>
+  <text class="bold" x="482" y="526">C12 · 火曜</text>
+  <path class="copper" d="M294 552v19h325v-81h50" marker-end="url(#stop)"/>
+  <rect class="bad" x="686" y="442" width="254" height="123" rx="3"/>
+  <text class="title warn" x="813" y="482">リリース不可</text>
+  <text class="" x="813" y="517">Q32でC12の通知が</text>
+  <text class="" x="813" y="542">登録されたと分かる。</text>
+  <path class="rule" d="M18 593H942"/>
+  <text class="bold left" x="20" y="623">違反の調査はすぐに始める。</text>
+  <text class="muted right" x="940" y="623">試行の採点は3〜6番の復旧後に行う。</text>
+</svg>
