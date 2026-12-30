@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="282" viewBox="0 0 600 282" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">GRPOで四つの報酬から平均0.75を引き正規化する</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="299" y="25" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">一つの生成方策から得た四つの標本</text>
+<text x="175" y="59" class="fink halo" font-size="18" text-anchor="middle" font-weight="bold">A</text>
+<rect x="129" y="74" width="92" height="39" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="175" y="99.45" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">1</text>
+<path d="M175 117L175 144" stroke-width="5" fill="none" class="spaper"/>
+<path d="M175 117L175 144" stroke-width="2" fill="none" class="steal"/>
+<path d="M179 137L175 144L171 137" stroke-width="5" fill="none" class="spaper"/>
+<path d="M179 137L175 144L171 137" stroke-width="2" fill="none" class="steal"/>
+<rect x="129" y="149" width="92" height="39" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="175" y="174.8" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">+0.577</text>
+<text x="289" y="59" class="fink halo" font-size="18" text-anchor="middle" font-weight="bold">B</text>
+<rect x="243" y="74" width="92" height="39" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="289" y="99.45" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">1</text>
+<path d="M289 117L289 144" stroke-width="5" fill="none" class="spaper"/>
+<path d="M289 117L289 144" stroke-width="2" fill="none" class="steal"/>
+<path d="M293 137L289 144L285 137" stroke-width="5" fill="none" class="spaper"/>
+<path d="M293 137L289 144L285 137" stroke-width="2" fill="none" class="steal"/>
+<rect x="243" y="149" width="92" height="39" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="289" y="174.8" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">+0.577</text>
+<text x="403" y="59" class="fink halo" font-size="18" text-anchor="middle" font-weight="bold">C</text>
+<rect x="357" y="74" width="92" height="39" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="403" y="99.45" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">1</text>
+<path d="M403 117L403 144" stroke-width="5" fill="none" class="spaper"/>
+<path d="M403 117L403 144" stroke-width="2" fill="none" class="steal"/>
+<path d="M407 137L403 144L399 137" stroke-width="5" fill="none" class="spaper"/>
+<path d="M407 137L403 144L399 137" stroke-width="2" fill="none" class="steal"/>
+<rect x="357" y="149" width="92" height="39" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="403" y="174.8" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">+0.577</text>
+<text x="517" y="59" class="fink halo" font-size="18" text-anchor="middle" font-weight="bold">D</text>
+<rect x="471" y="74" width="92" height="39" rx="1" class="frose sred" stroke-width="1.4"/>
+<text x="517" y="99.45" class="fred" font-size="17" text-anchor="middle" font-weight="bold">0</text>
+<path d="M517 117L517 144" stroke-width="5" fill="none" class="spaper"/>
+<path d="M517 117L517 144" stroke-width="2" fill="none" class="sred"/>
+<path d="M521 137L517 144L513 137" stroke-width="5" fill="none" class="spaper"/>
+<path d="M521 137L517 144L513 137" stroke-width="2" fill="none" class="sred"/>
+<rect x="471" y="149" width="92" height="39" rx="1" class="frose sred" stroke-width="1.4"/>
+<text x="517" y="174.8" class="fred" font-size="18" text-anchor="middle" font-weight="bold">−1.732</text>
+<text x="12" y="101" class="fsub halo" font-size="18" text-anchor="start" font-weight="bold">報酬</text>
+<text x="12" y="175" class="fsub halo" font-size="18" text-anchor="start" font-weight="bold">優位性</text>
+<text x="300" y="218" class="fsub halo" font-size="17" text-anchor="middle">平均 0.75    ·    母標準偏差 √3 / 4</text>
+<path d="M15 235L585 235" stroke-width="1" fill="none" class="srule"/>
+<text x="300" y="265" class="fteal halo" font-size="18" text-anchor="middle" font-weight="bold">記録した行動確率と合わせて方策を更新する。</text>
+</svg>

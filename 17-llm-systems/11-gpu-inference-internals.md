@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-LLM inference contains two resource regimes behind one API. *Prefill* processes many prompt tokens in parallel and often approaches the compute or attention-kernel roof; *decode* advances each active sequence by one token and is commonly constrained by weight and KV-cache traffic. The useful model is the roofline bound:
+An LLM request can hit a different limit at each stage. *Prefill* processes many prompt tokens in parallel and often approaches the compute or attention-kernel roof. *Decode* usually advances each active sequence by one token and often spends most of its time moving weights and KV state. Estimate the shortest possible step time with the roofline bound
 
 $$
 t_{step} \ge \max\left(\frac{F}{\eta_c C_{peak}},
@@ -35,7 +35,7 @@ The H100-to-H200 example separates two benefits: more capacity admits larger mod
 
 ## Roofline: Why Decode Is Memory-Bound
 
-A transformer forward pass performs roughly `2 × P` FLOPs per token, where `P` is the parameter count (each parameter participates in one multiply and one accumulate). The bytes side depends on batch size, because weights are read from HBM *once per forward pass* and shared across every sequence in the batch.
+For a dense transformer, a first estimate for the linear layers is `2 × P` FLOPs per token. Here `P` counts weights used in matrix products, each contributing a multiply and an addition. Estimate weight traffic by assuming each weight is read from HBM once and shared across all sequences in the batch. Check actual read volume in a profiler.
 
 **Decode at batch size 1.** Generating one token for one sequence:
 
@@ -49,7 +49,7 @@ Arithmetic intensity ≈ 140e9 / 70e9 = 2 FLOPs/byte
 Machine balance (H100, FP8): 590 FLOPs/byte  →  intensity is ~295× below balance
 ```
 
-The GPU spends its time streaming weights, not multiplying. The tokens/sec ceiling follows directly:
+Under those assumptions, the weight reads alone limit the rate of ordinary one-token steps to
 
 ```text
 Single-stream ceiling = bandwidth / bytes per token
@@ -62,7 +62,7 @@ The quotient is an optimistic weight-only upper bound, not a guaranteed 48 token
 
 **Prefill.** Processing $N$ prompt tokens performs approximately `2 × P × N` dense-model FLOPs while amortizing weight reads across tokens. Weight-only intensity therefore grows roughly with $N$. Short or skinny prefills may remain launch- or bandwidth-limited, while long prompts introduce attention work and activation traffic that the simple parameter-count model omits. The important asymmetry is empirical: prefill and decode often occupy different roofline regions, so co-scheduling policy must control their interference.
 
-Speculative decoding is the same arithmetic exploited from another angle: a small draft model proposes k tokens, and the large model *verifies all k in one forward pass*: one weight read amortized over k tokens, exactly like batching, but within a single stream. That is why speculation helps most at low batch (spare compute everywhere) and fades at high batch (compute already spoken for).
+Speculative decoding amortizes a target weight read within one stream. A draft model proposes a continuation and the target scores multiple positions in one pass. Compare the number of committed tokens per pass with the extra work of drafting and verification. At high load, a verification pass can displace useful work from other streams.
 
 ---
 
@@ -76,15 +76,15 @@ Per-token size for a grouped-query attention (GQA) model:
 KV bytes/token = 2 (K and V) × layers × kv_heads × head_dim × bytes/param
 
 Llama-3-70B (80 layers, 8 KV heads, head_dim 128, BF16):
-  2 × 80 × 8 × 128 × 2 ≈ 320 KB per token
-  → a 128K-context sequence holds ≈ 40 GB of aggregate KV across its replica.
+  2 × 80 × 8 × 128 × 2 = 327,680 bytes = 320 KiB per token
+  → 131,072 positions hold 40 GiB of aggregate KV across the replica.
 ```
 
-The logical amount is sharded according to the serving parallelism; the BF16 weights themselves already require multiple 80 GB devices. Capacity planning therefore applies the same placement contract to both weight and KV shards rather than treating 40 GB as a stand-alone single-device deployment.
+The logical cache spans the replica. BF16 weights alone for this model already require multiple 80 GB devices. Account for the placement and replication of both weights and KV when sizing each device.
 
 This equation gives aggregate logical KV memory across the replica; [Model Serving](../16-ml-systems/03-model-serving.md) covers platform admission, paging, and fragmentation.
 
-The capacity story is well known; the *bandwidth* story is the one that surprises. During decode, attention reads prior KV state in addition to weights. Across a sharded replica, an illustrative logical batch of 32 sequences at 16K tokens with the sizing above contains `32 × 16,384 × 320 KB ≈ 168 GB` of aggregate KV, compared with about 70 GB of aggregate FP8 weights. The physical traffic per device depends on tensor/sequence parallelism, KV layout, kernels, and cache hierarchy, but the context-dependent term does not amortize like dense weights. GQA, latent KV representations, and lower-precision KV can therefore change throughput as well as capacity. Prefix reuse avoids recomputing the shared prefill; it does not eliminate decode-time reads of resident KV.
+During decode, dense attention reads prior KV state in addition to weights. A batch of 32 sequences at 16,384 tokens each has `32 × 16,384 × 320 KiB = 160 GiB` of logical KV, around 172 GB, compared with about 70 GB of FP8 weights. The physical traffic per device depends on sharding, KV layout, kernels and the cache hierarchy. Context grows independently for each stream. GQA, latent KV representations and lower-precision KV can therefore change throughput as well as capacity. Prefix reuse saves prefill work. The next decode step still attends to the shared prefix.
 
 With 16-token blocks, 1,000 unrelated sequences of length 17 each occupy two blocks. Their 17,000 live tokens reserve 32,000 slots. The 15,000 unused slots are in partially occupied blocks and cannot admit a new sequence. Measure this waste across the live length distribution before shrinking blocks and increasing lookup overhead.
 
@@ -280,3 +280,7 @@ If the platform cannot state what reset or isolation guarantee applies to a devi
 - [Agent Inference](12-agent-inference.md): multi-step workloads break the assumptions made here about request lifetime
 - [ML Capacity and Cost Planning](../16-ml-systems/14-ml-capacity-cost-planning.md): the capacity plan that consumes the constants measured in this chapter
 - [Attention Is All You Need](../09-whitepapers/15-attention-transformers.md): the paper that fixes the arithmetic these schedulers exist to amortize
+- [Anatomy of an Inference Request](../25-inference-runtime/01-inference-request.md): how prefill, sampling and decode appear on the client timeline
+- [KV Cache Internals](../25-inference-runtime/02-kv-cache.md): how prefix sharing and page rounding change the memory bound
+- [GPU Kernels for Attention](../25-inference-runtime/03-gpu-kernels.md): how tiled attention preserves softmax across memory transfers
+- [Quantization for Inference](../25-inference-runtime/07-model-quantization.md): why smaller weights can still take longer to execute

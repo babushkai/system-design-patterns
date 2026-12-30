@@ -95,3 +95,9 @@ graph TD
 - [vLLM](https://github.com/vllm-project/vllm) / [SGLang](https://github.com/sgl-project/sglang) — エンジン群。その本番ケーススタディがフリートのパターンを文書化
 - [LLMインフラ](../17-llm-systems/05-llm-infrastructure.md) / [ハーネスエンジニアリング](../17-llm-systems/09-harness-engineering.md) — このケーススタディが実体化するパターン記事
 - [GPU推論の内部構造](../17-llm-systems/11-gpu-inference-internals.md) — これらのプラットフォームの土台にあるルーフラインの数学、KVキャッシュの帯域台帳、並列化のトレードオフ
+
+---
+
+## 関連する章
+
+- [推論の性能設計と検証](../25-inference-runtime/06-inference-performance.md) - 現実的な到着と期限で配信を比較する方法

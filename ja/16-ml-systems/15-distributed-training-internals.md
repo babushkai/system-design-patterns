@@ -299,3 +299,11 @@ MFUは交渉の通貨でもあります: 「GPUが2倍必要です」と「MFU�
 - Young, J. W. (1974) / Daly, J. T. (2006). Optimal checkpoint interval analyses.
 - Zhao, Y., et al. (2023). *PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel*. VLDB.
 - NCCL documentation: *Collective Operations* (ring/tree algorithms and their cost models).
+
+---
+
+## 関連する章
+
+- [大規模な事前学習](../24-llm-training/01-pretraining.md) - 学習の予算と分散した言語モデルの目的関数の正規化
+- [学習効率と数値安定性](../24-llm-training/04-training-efficiency.md) - 低精度と再計算が最大メモリ量に与える影響
+- [学習の不安定性を診断する](../24-llm-training/08-training-stability.md) - 損失の急増から最初の不整合を追う方法

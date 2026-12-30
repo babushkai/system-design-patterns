@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="279" viewBox="0 0 600 279" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">Compare several model and token counts at equal dense compute before scaling up</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="299" y="25" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">Equal dense compute   ·   C ≈ 6PD</text>
+<rect x="19.5" y="52" width="169" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="104" y="80" class="fsub" font-size="18" text-anchor="middle" font-weight="bold">P / 2   ×   2D</text>
+<text x="104" y="102" class="fink" font-size="16" text-anchor="middle">More tokens</text>
+<path d="M104 119L104 137L300 137L300 154" stroke-width="5" fill="none" class="spaper"/>
+<path d="M104 119L104 137L300 137L300 154" stroke-width="2" fill="none" class="steal"/>
+<path d="M304 147L300 154L296 147" stroke-width="5" fill="none" class="spaper"/>
+<path d="M304 147L300 154L296 147" stroke-width="2" fill="none" class="steal"/>
+<rect x="215.5" y="52" width="169" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="300" y="80" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">P   ×   D</text>
+<text x="300" y="102" class="fink" font-size="16" text-anchor="middle">Reference run</text>
+<path d="M300 119L300 137L300 137L300 154" stroke-width="5" fill="none" class="spaper"/>
+<path d="M300 119L300 137L300 137L300 154" stroke-width="2" fill="none" class="steal"/>
+<path d="M304 147L300 154L296 147" stroke-width="5" fill="none" class="spaper"/>
+<path d="M304 147L300 154L296 147" stroke-width="2" fill="none" class="steal"/>
+<rect x="411.5" y="52" width="169" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="496" y="80" class="fsub" font-size="18" text-anchor="middle" font-weight="bold">2P   ×   D / 2</text>
+<text x="496" y="102" class="fink" font-size="16" text-anchor="middle">Larger model</text>
+<path d="M496 119L496 137L300 137L300 154" stroke-width="5" fill="none" class="spaper"/>
+<path d="M496 119L496 137L300 137L300 154" stroke-width="2" fill="none" class="steal"/>
+<path d="M304 147L300 154L296 147" stroke-width="5" fill="none" class="spaper"/>
+<path d="M304 147L300 154L296 147" stroke-width="2" fill="none" class="steal"/>
+<rect x="172" y="157" width="256" height="42" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="300" y="184" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">Fit validation loss</text>
+<path d="M299 203L299 220" stroke-width="5" fill="none" class="spaper"/>
+<path d="M299 203L299 220" stroke-width="2" fill="none" class="steal"/>
+<path d="M303 213L299 220L295 213" stroke-width="5" fill="none" class="spaper"/>
+<path d="M303 213L299 220L295 213" stroke-width="2" fill="none" class="steal"/>
+<text x="300" y="243" class="fred halo" font-size="18" text-anchor="middle" font-weight="bold">Check a larger held-out run before committing the budget.</text>
+<text x="300" y="269" class="fsub halo" font-size="16" text-anchor="middle">Include serving cost when choosing among the fits.</text>
+</svg>

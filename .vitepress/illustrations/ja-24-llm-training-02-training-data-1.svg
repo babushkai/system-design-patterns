@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="284" viewBox="0 0 600 284" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">関連文書をトークン化前に同じ集合へ割り当て、重なりを検査する</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="92" y="26" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">文書</text>
+<text x="290" y="26" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">系列</text>
+<text x="486" y="26" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">割り当て</text>
+<rect x="19" y="46" width="146" height="42" rx="4" class="fleaf ssub" stroke-width="1.5"/>
+<text x="92" y="73" class="fsub" font-size="17" text-anchor="middle" font-weight="bold">原本A</text>
+<rect x="19" y="103" width="146" height="42" rx="4" class="fleaf ssub" stroke-width="1.5"/>
+<text x="92" y="130" class="fsub" font-size="17" text-anchor="middle" font-weight="bold">Aの複製</text>
+<rect x="19" y="173" width="146" height="42" rx="4" class="fleaf ssub" stroke-width="1.5"/>
+<text x="92" y="200" class="fsub" font-size="17" text-anchor="middle" font-weight="bold">原本B</text>
+<path d="M168 67L197 67L197 95L220 95" stroke-width="5" fill="none" class="spaper"/>
+<path d="M168 67L197 67L197 95L220 95" stroke-width="2" fill="none" class="steal"/>
+<path d="M213 91L220 95L213 99" stroke-width="5" fill="none" class="spaper"/>
+<path d="M213 91L220 95L213 99" stroke-width="2" fill="none" class="steal"/>
+<path d="M168 124L197 124L197 95L220 95" stroke-width="5" fill="none" class="spaper"/>
+<path d="M168 124L197 124L197 95L220 95" stroke-width="2" fill="none" class="steal"/>
+<path d="M213 91L220 95L213 99" stroke-width="5" fill="none" class="spaper"/>
+<path d="M213 91L220 95L213 99" stroke-width="2" fill="none" class="steal"/>
+<path d="M168 194L220 194" stroke-width="5" fill="none" class="spaper"/>
+<path d="M168 194L220 194" stroke-width="2" fill="none" class="sred"/>
+<path d="M213 190L220 194L213 198" stroke-width="5" fill="none" class="spaper"/>
+<path d="M213 190L220 194L213 198" stroke-width="2" fill="none" class="sred"/>
+<rect x="225" y="63" width="134" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="292" y="91" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">Aの変種</text>
+<text x="292" y="113" class="fink" font-size="15" text-anchor="middle">一緒に扱う</text>
+<rect x="225" y="173" width="134" height="42" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="292" y="200" class="fred" font-size="17" text-anchor="middle" font-weight="bold">Bのみ</text>
+<path d="M363 95L389 95" stroke-width="5" fill="none" class="spaper"/>
+<path d="M363 95L389 95" stroke-width="2" fill="none" class="steal"/>
+<path d="M382 91L389 95L382 99" stroke-width="5" fill="none" class="spaper"/>
+<path d="M382 91L389 95L382 99" stroke-width="2" fill="none" class="steal"/>
+<path d="M363 194L389 194" stroke-width="5" fill="none" class="spaper"/>
+<path d="M363 194L389 194" stroke-width="2" fill="none" class="sred"/>
+<path d="M382 190L389 194L382 198" stroke-width="5" fill="none" class="spaper"/>
+<path d="M382 190L389 194L382 198" stroke-width="2" fill="none" class="sred"/>
+<rect x="394" y="63" width="186" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="487" y="91" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">学習</text>
+<text x="487" y="113" class="fink" font-size="16" text-anchor="middle">トークン化と結合</text>
+<rect x="394" y="162" width="186" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="487" y="190" class="fred" font-size="18" text-anchor="middle" font-weight="bold">評価</text>
+<text x="487" y="212" class="fink" font-size="16" text-anchor="middle">系列ごと保留</text>
+<path d="M486 131L486 159" stroke-width="1.8" fill="none" class="ssub" stroke-dasharray="5 6"/>
+<text x="407" y="150" class="fsub halo" font-size="16" text-anchor="middle" font-weight="bold">照合</text>
+<path d="M15 243L585 243" stroke-width="1" fill="none" class="srule"/>
+<text x="300" y="270" class="fsub halo" font-size="17" text-anchor="middle">結合後の一つの系列に複数の文書が入る。</text>
+</svg>

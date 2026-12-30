@@ -145,3 +145,11 @@
 - [Axolotl Training Framework](https://github.com/OpenAccess-AI-Collective/axolotl)
 - [LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory)
 - [Weights & Biases LLM Training](https://docs.wandb.ai/guides/llm)
+
+---
+
+## 関連する章
+
+- [選好最適化と強化学習](../24-llm-training/05-preference-optimization-rl.md) - 選好対と標本群が生む学習信号の違い
+- [推論能力を鍛える学習基盤](../24-llm-training/06-reasoning-models.md) - 方策の版を追いながら検証済みの結果で学習する方法
+- [アダプター学習とモデル統合](../24-llm-training/07-adapters-and-merging.md) - アダプターの統合と変換後のモデルの検証

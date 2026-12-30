@@ -273,3 +273,5 @@ These systems consequences are covered in [LLM Inference Platforms](../08-case-s
 - [Context Management](../17-llm-systems/08-context-management.md): context length is this paper quadratic term returning as a product constraint and an invoice
 - [GPU Inference Internals](../17-llm-systems/11-gpu-inference-internals.md): attention memory traffic is why inference is bandwidth-bound rather than FLOP-bound in practice
 - [FinOps and Cost Engineering](../11-observability/06-finops-cost-engineering.md): quadratic scaling reappears as a cost curve that someone must defend in a design review
+- [Transformer Internals](../23-llm-architecture/02-transformer-internals.md): which parts of the original block changed in a modern decoder
+- [Modern Attention Mechanisms](../23-llm-architecture/04-modern-attention.md): why sharing heads or compressing keys changes the memory budget

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="301" viewBox="0 0 600 301" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">The scheduler can admit ten of twelve sequences crossing a page boundary</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="300" y="25" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">80 active decode requests   ·   256 positions available</text>
+<rect x="20" y="57" width="222" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="131" y="85" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">68 keep their page</text>
+<text x="131" y="107" class="fink" font-size="16" text-anchor="middle">No allocation</text>
+<rect x="271.5" y="57" width="301" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="422" y="85" class="fsub" font-size="18" text-anchor="middle" font-weight="bold">12 cross a boundary</text>
+<text x="422" y="107" class="fink" font-size="16" text-anchor="middle">10 free pages</text>
+<path d="M131 125L131 185" stroke-width="5" fill="none" class="spaper"/>
+<path d="M131 125L131 185" stroke-width="2" fill="none" class="steal"/>
+<path d="M135 178L131 185L127 178" stroke-width="5" fill="none" class="spaper"/>
+<path d="M135 178L131 185L127 178" stroke-width="2" fill="none" class="steal"/>
+<rect x="281" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="305" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="329" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="353" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="377" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="401" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="425" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="449" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="473" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="497" y="135" width="18" height="19" rx="2" class="fsage steal" stroke-width="1.4"/>
+<rect x="521" y="135" width="18" height="19" rx="2" class="frose sred" stroke-width="1.4"/>
+<rect x="545" y="135" width="18" height="19" rx="2" class="frose sred" stroke-width="1.4"/>
+<path d="M397 158L397 170L284 170L284 185" stroke-width="5" fill="none" class="spaper"/>
+<path d="M397 158L397 170L284 170L284 185" stroke-width="2" fill="none" class="steal"/>
+<path d="M288 178L284 185L280 178" stroke-width="5" fill="none" class="spaper"/>
+<path d="M288 178L284 185L280 178" stroke-width="2" fill="none" class="steal"/>
+<path d="M546 158L546 185" stroke-width="5" fill="none" class="spaper"/>
+<path d="M546 158L546 185" stroke-width="2" fill="none" class="sred"/>
+<path d="M550 178L546 185L542 178" stroke-width="5" fill="none" class="spaper"/>
+<path d="M550 178L546 185L542 178" stroke-width="2" fill="none" class="sred"/>
+<rect x="22.5" y="190" width="355" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="200" y="218" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">Launch 78 rows</text>
+<text x="200" y="240" class="fink" font-size="16" text-anchor="middle">Reserve before dispatch</text>
+<rect x="400" y="190" width="180" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="490" y="218" class="fred" font-size="18" text-anchor="middle" font-weight="bold">Defer 2</text>
+<text x="490" y="240" class="fink" font-size="16" text-anchor="middle">Track queue age</text>
+<text x="298" y="285" class="fsub halo" font-size="16" text-anchor="middle">The page budget binds before the token budget.</text>
+</svg>

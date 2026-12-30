@@ -65,7 +65,7 @@ The reduction depends on layer dimensions, target modules, and rank. **QLoRA** s
 
 Choose target modules and rank through ablation. Low rank can underfit a complex distribution shift; excessive rank raises memory and can overfit without improving the product metric. A merged adapter removes runtime adapter selection but creates a separate full artifact. An unmerged adapter preserves composability and multi-tenant serving but adds compatibility, cache, scheduling, and isolation concerns.
 
-At the end you either **merge** the adapter into the base weights (zero serving overhead, one artifact) or keep it separate, which enables the serving pattern below.
+You can **merge** the adapter into the base weights to remove the per-request adapter work or keep it separate for the serving pattern below. Compare both paths on the same inputs. Requantizing the merged weights can change logits and kernel selection.
 
 ### Preference Optimization: DPO and Friends
 
@@ -310,3 +310,6 @@ Safety tuning does not replace runtime policy. Distribution shift, adversarial i
 - [Training Pipelines](../16-ml-systems/05-training-pipelines.md): a fine-tune is a training run, with every lineage obligation that implies
 - [Dataset Management and Versioning](../16-ml-systems/11-dataset-management-versioning.md): an instruction dataset you cannot version cannot be retrained or audited
 - [LLM Evaluation and Observability](10-llm-evaluation.md): telling a real capability gain apart from evaluation set contamination
+- [Preference Optimization and Reinforcement Learning](../24-llm-training/05-preference-optimization-rl.md): how preference pairs and sampled groups produce different learning signals
+- [Training Reasoning Models](../24-llm-training/06-reasoning-models.md): how to train on verified outcomes without losing track of policy versions
+- [Adapter Training and Model Merging](../24-llm-training/07-adapters-and-merging.md): how to combine adapter updates and test the exported model

@@ -11,7 +11,7 @@
 <p>
   <a href="https://design.babushkai.com/"><img alt="Read online" src="https://img.shields.io/badge/read-online-8a5a3b?style=flat-square"></a>
   <a href="https://github.com/babushkai/system-design-patterns/releases/latest"><img alt="PDF and EPUB" src="https://img.shields.io/github/v/release/babushkai/system-design-patterns?style=flat-square&label=pdf%20%C2%B7%20epub&color=8a5a3b"></a>
-  <img alt="22 parts, 197 chapters" src="https://img.shields.io/badge/22%20parts-197%20chapters-4a3a30?style=flat-square">
+  <img alt="25 parts, 221 chapters" src="https://img.shields.io/badge/25%20parts-221%20chapters-4a3a30?style=flat-square">
   <a href="https://design.babushkai.com/ja/"><img alt="English and Japanese" src="https://img.shields.io/badge/English-%E6%97%A5%E6%9C%AC%E8%AA%9E-4a3a30?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-4a3a30?style=flat-square"></a>
 </p>
@@ -74,6 +74,9 @@ The parts are grouped by role, not by difficulty. Pick an entry point, then foll
 | 20: [Production Readiness](20-production-readiness/01-design-documents-and-decision-records.md) | The layer that turns a working design into an approved, verified, lawful one | Read when a design needs sign-off, a dependency needs an owner, or an audit needs evidence |
 | 21: [Reference Designs](21-reference-designs/01-url-shortener.md) | Complete designs for recurring problems, assembled from the mechanism chapters | Read after the mechanisms a design names; each one closes with the review questions to ask of your own version |
 | 22: [Always-On Agents](22-always-on-agents/01-always-on-agent-fundamentals.md) | Agents that hold a mandate for months and wake on events, timers, and schedules with nobody watching | Read after Parts 17 and 18; it assumes the agent loop and durable execution |
+| 23: [LLM Architecture and Mathematical Foundations](23-llm-architecture/01-linear-algebra.md) | How token representations, attention, experts and alternative architectures carry information | Trace one decoder from input features to logits and calculate the state it retains |
+| 24: [LLM Training and Post-Training](24-llm-training/01-pretraining.md) | How data, optimization, feedback and numerical precision shape a model | Plan a run, inspect one update and diagnose a loss spike before choosing a recovery |
+| 25: [Inference Engines and Runtime Optimization](25-inference-runtime/01-inference-request.md) | How a request consumes compute, cache capacity and network bandwidth | Follow one request, then test optimizations under realistic arrivals and deadlines |
 
 ### Reading one chapter
 
@@ -93,10 +96,10 @@ Chapters own one concept each. Where two designs meet, the boundary is stated in
 
 ### Reading tracks
 
-Sixteen paths through the book, each following one question from first mechanism to production.
+Twenty paths through the book, each following one question from first mechanism to production.
 
 <details>
-<summary><strong>Show the sixteen tracks</strong></summary>
+<summary><strong>Show the twenty tracks</strong></summary>
 
 - **Data correctness** - [ACID Transactions](01-foundations/01-acid-transactions.md) and [Isolation Levels](01-foundations/02-isolation-levels.md), then [Consistency Models](01-foundations/04-consistency-models.md), the three [replication](02-distributed-databases/01-single-leader-replication.md) chapters, [Distributed Transactions](02-distributed-databases/07-distributed-transactions.md), and [Consensus Algorithms](02-distributed-databases/08-consensus-algorithms.md). Finish in [Storage Engines](03-storage-engines/01-b-trees.md) to see where durability actually lands.
 - **Traffic that survives its own success** - [Capacity Planning](01-foundations/10-capacity-planning.md), then [Load Balancing](06-scaling/01-load-balancing.md), [Rate Limiting](06-scaling/05-rate-limiting.md), [Circuit Breakers](06-scaling/06-circuit-breakers.md), [Backpressure](06-scaling/07-backpressure.md), [Retries & Hedging](06-scaling/10-retries-timeouts-hedging.md), and [Cell-Based Architecture](06-scaling/11-cell-based-architecture.md).
@@ -106,6 +109,9 @@ Sixteen paths through the book, each following one question from first mechanism
 - **Identity and trust** - [Authentication Systems](10-security/01-authentication-fundamentals.md), [OAuth 2.0 and OpenID Connect](10-security/02-oauth2-openid-connect.md), [JOSE and JWT Verification](10-security/03-jwt-tokens.md), [API Threat Boundaries](10-security/04-api-security.md), [Cryptographic Key Architecture](10-security/06-encryption.md), and [Authorization at Scale](10-security/07-authorization-patterns.md), with [DDoS Defense Architecture](10-security/09-ddos-defense.md) for traffic whose only purpose is exhaustion.
 - **Work that outlives the request** - [Workflow Fundamentals](18-workflow-job-systems/01-workflow-system-fundamentals.md), [Background Jobs & Workers](18-workflow-job-systems/02-background-jobs-worker-pools.md), [Durable Execution](18-workflow-job-systems/04-durable-execution-workflow-engines.md), [Effect Commit Protocols](18-workflow-job-systems/06-retry-idempotency-compensation.md), and [Leases, Heartbeats & Recovery](18-workflow-job-systems/08-leases-heartbeats-recovery.md).
 - **AI systems** - [ML System Fundamentals](16-ml-systems/01-ml-system-fundamentals.md), [Feature Stores](16-ml-systems/02-feature-stores.md), [Model Serving](16-ml-systems/03-model-serving.md), and [Offline Evaluation](16-ml-systems/12-offline-evaluation-metrics.md), then [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md), [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [RAG Patterns](17-llm-systems/04-rag-patterns.md), and [LLM Evaluation](17-llm-systems/10-llm-evaluation.md).
+- **From a Gram matrix to a model update** - [Linear Algebra for LLMs](23-llm-architecture/01-linear-algebra.md) distinguishes three matrix products. Follow them through [Transformer Internals](23-llm-architecture/02-transformer-internals.md), [Optimizers for Language Models](24-llm-training/03-optimizers.md) and [Adapter Training and Model Merging](24-llm-training/07-adapters-and-merging.md). Test the resulting artifact in [Quantization for Inference](25-inference-runtime/07-model-quantization.md).
+- **Training a reasoning model** - Budget [pretraining](24-llm-training/01-pretraining.md), build the [training corpus](24-llm-training/02-training-data.md) and [diagnose unstable updates](24-llm-training/08-training-stability.md). Then compare [preference optimization and reinforcement learning](24-llm-training/05-preference-optimization-rl.md) and [follow a verified rollout](24-llm-training/06-reasoning-models.md) back to the learner.
+- **Why a token stream stalls** - Start with [prefill and decode](25-inference-runtime/01-inference-request.md), size the [KV cache](25-inference-runtime/02-kv-cache.md) and trace an [attention kernel](25-inference-runtime/03-gpu-kernels.md). Compare [engine scheduling](25-inference-runtime/04-inference-engines.md), [speculative decoding](25-inference-runtime/05-advanced-decoding.md) and [a distributed handoff](25-inference-runtime/08-distributed-inference.md) using the same [performance test](25-inference-runtime/06-inference-performance.md).
 - **Reads that stay fast and honest** - [Cache Strategies & Economics](04-caching/01-cache-strategies.md) and [Invalidation & Coherence](04-caching/02-cache-invalidation.md) decide how much staleness you are selling, then [Distributed Cache Internals](04-caching/03-distributed-caching.md) and [Stampede, Cold Start & Warming](04-caching/04-cache-stampede.md) show what happens when the cache leaves, with [CDN Architecture](06-scaling/04-cdn-architecture.md) for the same argument one layer out.
 - **Real-time delivery and collaboration** - [Client Delivery Transports](07-real-time/01-polling.md) picks how a client learns that something changed, [Publish-Subscribe Architecture](05-messaging/02-pub-sub.md) and [Presence](07-real-time/06-presence.md) carry the fan-out, [WebRTC](07-real-time/05-webrtc.md) covers peer media, and [Collaborative Sync & CRDTs](07-real-time/07-crdts-collaborative-editing.md) with [Conflict Resolution](02-distributed-databases/04-conflict-resolution.md) settle two people typing at once.
 - **Service boundaries and API contracts** - [Service Boundaries & Decomposition](12-service-mesh/05-service-boundaries.md) decides whether a boundary should exist and what it may own, [Discovery & Control-Plane State](12-service-mesh/01-service-discovery.md), [Mesh Data & Control Planes](12-service-mesh/03-sidecar-pattern.md), and [Edge Gateway & API Mediation](12-service-mesh/02-api-gateway.md) decide where cross-cutting policy lives, then [API Design & Evolution](12-service-mesh/04-api-design-patterns.md), [API Threat Boundaries](10-security/04-api-security.md), and [Zero-Trust Workload Architecture](10-security/05-zero-trust-architecture.md) decide what each hop is allowed to assume.
@@ -141,7 +147,7 @@ The whitepaper chapters are analyses of what a paper actually established, so th
 | [Monarch](09-whitepapers/12-monarch.md) | [Metrics Systems & Monitoring](11-observability/02-metrics-monitoring.md), [Tracing & Telemetry Pipelines](11-observability/01-distributed-tracing.md) |
 | [FoundationDB](09-whitepapers/13-foundationdb.md) | [Consensus Algorithms](02-distributed-databases/08-consensus-algorithms.md), [Distributed Transactions](02-distributed-databases/07-distributed-transactions.md) |
 | [DynamoDB (2022)](09-whitepapers/14-dynamodb-2022.md) | [Database Sharding](06-scaling/03-database-sharding.md), [Secondary Indexes](02-distributed-databases/06-secondary-indexes.md) |
-| [The Transformer](09-whitepapers/15-attention-transformers.md) | [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md) |
+| [The Transformer](09-whitepapers/15-attention-transformers.md) | [Transformer Internals](23-llm-architecture/02-transformer-internals.md), [Modern Attention Mechanisms](23-llm-architecture/04-modern-attention.md), [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md) |
 
 </details>
 
@@ -166,7 +172,7 @@ Each case study starts from a product you can use today and works back to the me
 | [WhatsApp](08-case-studies/10-whatsapp.md) | [Cryptographic Key Architecture](10-security/06-encryption.md), [Client Delivery Transports](07-real-time/01-polling.md), [Network Transport Internals](06-scaling/14-network-transport-internals.md) |
 | [Figma](08-case-studies/11-figma.md) | [Conflict Resolution](02-distributed-databases/04-conflict-resolution.md), [Collaborative Sync & CRDTs](07-real-time/07-crdts-collaborative-editing.md), [Write-Ahead Logging](03-storage-engines/04-write-ahead-logging.md) |
 | [Cloudflare](08-case-studies/12-cloudflare.md) | [Multi-Region Architecture](06-scaling/09-multi-region-architecture.md), [Multi-Tenant Isolation & Lifecycle](06-scaling/12-multi-tenancy.md), [SLOs & Error-Budget Control](11-observability/05-slos-error-budgets.md) |
-| [LLM Inference Platforms](08-case-studies/13-llm-inference-platforms.md) | [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md), [FinOps & Cost Engineering](11-observability/06-finops-cost-engineering.md) |
+| [LLM Inference Platforms](08-case-studies/13-llm-inference-platforms.md) | [Inference Engine Architecture](25-inference-runtime/04-inference-engines.md), [Inference Performance Engineering](25-inference-runtime/06-inference-performance.md), [GPU Inference Internals](17-llm-systems/11-gpu-inference-internals.md), [LLM Infrastructure](17-llm-systems/05-llm-infrastructure.md), [FinOps & Cost Engineering](11-observability/06-finops-cost-engineering.md) |
 | [OpenAI Skydive](08-case-studies/14-openai-skydive.md) | [WebRTC Media Systems](07-real-time/05-webrtc.md), [Agent Inference](17-llm-systems/12-agent-inference.md), [Effect Commit Protocols for Workflows](18-workflow-job-systems/06-retry-idempotency-compensation.md) |
 
 </details>
@@ -174,7 +180,7 @@ Each case study starts from a product you can use today and works back to the me
 ## Table of Contents
 
 <details open>
-<summary><strong>22 parts, 197 chapters</strong></summary>
+<summary><strong>25 parts, 221 chapters</strong></summary>
 
 <!-- BOOK_TOC:START -->
 
@@ -418,6 +424,36 @@ Each case study starts from a product you can use today and works back to the me
 - [Memory Lifecycle for Standing Agents](22-always-on-agents/04-memory-lifecycle.md)
 - [Standing Authority and Containment](22-always-on-agents/05-standing-authority-containment.md)
 - [Attention, Evaluation, and Operations](22-always-on-agents/06-attention-evaluation-operations.md)
+
+### Part 23: LLM Architecture and Mathematical Foundations
+- [Linear Algebra for LLMs](23-llm-architecture/01-linear-algebra.md)
+- [Transformer Internals](23-llm-architecture/02-transformer-internals.md)
+- [Tokenization and Embeddings](23-llm-architecture/03-tokenization-embeddings.md)
+- [Modern Attention Mechanisms](23-llm-architecture/04-modern-attention.md)
+- [Long-Context Models](23-llm-architecture/05-long-context.md)
+- [Mixture of Experts](23-llm-architecture/06-mixture-of-experts.md)
+- [Multimodal Language Models](23-llm-architecture/07-multimodal-models.md)
+- [State Space and Diffusion Language Models](23-llm-architecture/08-alternative-architectures.md)
+
+### Part 24: LLM Training and Post-Training
+- [Pretraining at Scale](24-llm-training/01-pretraining.md)
+- [LLM Training Data Engineering](24-llm-training/02-training-data.md)
+- [Optimizers for Language Models](24-llm-training/03-optimizers.md)
+- [Training Efficiency and Numerical Stability](24-llm-training/04-training-efficiency.md)
+- [Preference Optimization and Reinforcement Learning](24-llm-training/05-preference-optimization-rl.md)
+- [Training Reasoning Models](24-llm-training/06-reasoning-models.md)
+- [Adapter Training and Model Merging](24-llm-training/07-adapters-and-merging.md)
+- [Diagnosing Training Instability](24-llm-training/08-training-stability.md)
+
+### Part 25: Inference Engines and Runtime Optimization
+- [Anatomy of an Inference Request](25-inference-runtime/01-inference-request.md)
+- [KV Cache Internals](25-inference-runtime/02-kv-cache.md)
+- [GPU Kernels for Attention](25-inference-runtime/03-gpu-kernels.md)
+- [Inference Engine Architecture](25-inference-runtime/04-inference-engines.md)
+- [Advanced Decoding](25-inference-runtime/05-advanced-decoding.md)
+- [Inference Performance Engineering](25-inference-runtime/06-inference-performance.md)
+- [Quantization for Inference](25-inference-runtime/07-model-quantization.md)
+- [Distributed Inference and KV Transfer](25-inference-runtime/08-distributed-inference.md)
 
 <!-- BOOK_TOC:END -->
 

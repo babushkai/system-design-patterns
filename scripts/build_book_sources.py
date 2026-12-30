@@ -56,6 +56,11 @@ FENCE_RE = re.compile(r"^(```|~~~)")
 MERMAID_BLOCK_RE = re.compile(r"^(```|~~~)mermaid[^\n]*\n(.*?)\n\1[ \t]*$", re.DOTALL | re.MULTILINE)
 MARKDOWN_LINK_RE = re.compile(r"\]\(([^)\s]+?\.md)(#[^)\s]*)?\)")
 H1_RE = re.compile(r"^# (.+?)\s*$")
+INTERACTIVE_EXAMPLE_RE = re.compile(
+    r"^<(?:QuorumExample|RetryExample|HoldRace|SkydiveTrace|SendReplay|DeliveryGrader|"
+    r"GramExample|GrpoExample|PrefillExample|KvBudget) />\n",
+    re.MULTILINE,
+)
 
 
 def chapter_id(route: str) -> str:
@@ -184,7 +189,7 @@ def transform_chapter(text: str, route: str, routes: set[str], renderer: Diagram
             out.append(chunk)
             continue
         # Interactive controls accompany a worked example that also stands alone in print.
-        chunk = re.sub(r"^<(?:QuorumExample|RetryExample|HoldRace|SkydiveTrace|SendReplay|DeliveryGrader) />\n", "", chunk, flags=re.M)
+        chunk = INTERACTIVE_EXAMPLE_RE.sub("", chunk)
         chunk = rewrite_links(chunk, route, routes)
         if not titled:
             lines = chunk.splitlines(keepends=True)

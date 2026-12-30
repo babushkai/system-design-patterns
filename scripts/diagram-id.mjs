@@ -50,5 +50,7 @@ export function plateFor(source) {
   const svg = read('illustrations/' + name + '.svg')
   const id = createHash('sha256').update(svg).digest('hex').slice(0, 20)
   const title = svg.match(/<title[^>]*>([^<]+)<\/title>/)?.[1]
-  return { id, name, title }
+  // Hand-drawn figures can use the worked example instead of the default graph layout.
+  const customLayout = /<svg\b[^>]*\bdata-layout="custom"/.test(svg)
+  return { id, name, title, customLayout }
 }

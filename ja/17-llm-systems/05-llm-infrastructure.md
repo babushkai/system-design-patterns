@@ -1342,3 +1342,10 @@ class LLMMetrics:
 - [OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) — LLMシステムの標準トレース/メトリクススキーマ
 - [NeMo Guardrails](https://github.com/NVIDIA/NeMo-Guardrails) / [Guardrails AI](https://github.com/guardrails-ai/guardrails)
 - [LiteLLM](https://github.com/BerriAI/litellm) — マルチプロバイダゲートウェイ、ルーティング、予算
+
+---
+
+## 関連する章
+
+- [推論エンジンのアーキテクチャ](../25-inference-runtime/04-inference-engines.md) - スケジューラーによるメモリ予約と実行グラフの選択
+- [分散推論とKV転送](../25-inference-runtime/08-distributed-inference.md) - 重複出力を防ぐプリフィルからデコードへの引き継ぎ

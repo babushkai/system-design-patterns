@@ -80,7 +80,7 @@ const copy = {
       intelligence: {
         question: 'How do models and agents reach production?',
         answer:
-          'Feature stores, GPU inference, serving, offline and online evaluation, retrieval, and platforms for coding agents.',
+          'Feature stores, language model training, GPU inference, serving, evaluation, retrieval and coding agents.',
       },
       signoff: {
         question: 'Is this design ready to be signed off?',
@@ -121,7 +121,7 @@ const copy = {
       },
       intelligence: {
         question: 'モデルとエージェントをどう本番に出すか？',
-        answer: 'フィーチャーストア、GPU推論、サービング、評価、検索、そしてコーディングエージェントの基盤。',
+        answer: 'フィーチャーストア、言語モデルの学習、GPU推論、サービング、評価、検索、コーディングエージェント。',
       },
       signoff: {
         question: 'その設計は承認できる状態か？',

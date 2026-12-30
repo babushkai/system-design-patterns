@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="284" viewBox="0 0 600 284" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">上位二つのエキスパートの出力と共有分岐を足す</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<rect x="16" y="86" width="106" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="69" y="114" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">入力</text>
+<text x="69" y="136" class="fink" font-size="16" text-anchor="middle">x</text>
+<path d="M126 118L151 118" stroke-width="5" fill="none" class="spaper"/>
+<path d="M126 118L151 118" stroke-width="2" fill="none" class="steal"/>
+<path d="M144 114L151 118L144 122" stroke-width="5" fill="none" class="spaper"/>
+<path d="M144 114L151 118L144 122" stroke-width="2" fill="none" class="steal"/>
+<rect x="155" y="86" width="116" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="213" y="114" class="fsub" font-size="18" text-anchor="middle" font-weight="bold">ルーター</text>
+<text x="213" y="136" class="fink" font-size="16" text-anchor="middle">上位2個</text>
+<path d="M276 118L296 118L296 42L344 42" stroke-width="5" fill="none" class="spaper"/>
+<path d="M276 118L296 118L296 42L344 42" stroke-width="2" fill="none" class="steal"/>
+<path d="M337 38L344 42L337 46" stroke-width="5" fill="none" class="spaper"/>
+<path d="M337 38L344 42L337 46" stroke-width="2" fill="none" class="steal"/>
+<path d="M456 42L483 42L483 118L505 118" stroke-width="5" fill="none" class="spaper"/>
+<path d="M456 42L483 42L483 118L505 118" stroke-width="2" fill="none" class="steal"/>
+<path d="M498 114L505 118L498 122" stroke-width="5" fill="none" class="spaper"/>
+<path d="M498 114L505 118L498 122" stroke-width="2" fill="none" class="steal"/>
+<text x="323" y="32" class="fteal halo" font-size="22" text-anchor="middle" font-weight="bold">⅔</text>
+<rect x="348" y="21" width="104" height="42" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="400" y="48" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">E1</text>
+<path d="M276 118L296 118L296 118L344 118" stroke-width="5" fill="none" class="spaper"/>
+<path d="M276 118L296 118L296 118L344 118" stroke-width="2" fill="none" class="steal"/>
+<path d="M337 114L344 118L337 122" stroke-width="5" fill="none" class="spaper"/>
+<path d="M337 114L344 118L337 122" stroke-width="2" fill="none" class="steal"/>
+<path d="M456 118L483 118L483 118L505 118" stroke-width="5" fill="none" class="spaper"/>
+<path d="M456 118L483 118L483 118L505 118" stroke-width="2" fill="none" class="steal"/>
+<path d="M498 114L505 118L498 122" stroke-width="5" fill="none" class="spaper"/>
+<path d="M498 114L505 118L498 122" stroke-width="2" fill="none" class="steal"/>
+<text x="323" y="108" class="fteal halo" font-size="22" text-anchor="middle" font-weight="bold">⅓</text>
+<rect x="348" y="97" width="104" height="42" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="400" y="124" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">E2</text>
+<rect x="348" y="173" width="104" height="42" rx="4" class="fleaf ssub" stroke-width="1.5" stroke-dasharray="4 5"/>
+<text x="400" y="200" class="fsub" font-size="18" text-anchor="middle" font-weight="bold">E3</text>
+<text x="462" y="201" class="fsub halo" font-size="16" text-anchor="start">対象外</text>
+<circle cx="528" cy="118" r="19" class="fleaf steal" stroke-width="2"/>
+<text x="528" y="125" class="fteal" font-size="24" text-anchor="middle" font-weight="bold">+</text>
+<path d="M550 118L581 118" stroke-width="5" fill="none" class="spaper"/>
+<path d="M550 118L581 118" stroke-width="2" fill="none" class="steal"/>
+<path d="M574 114L581 118L574 122" stroke-width="5" fill="none" class="spaper"/>
+<path d="M574 114L581 118L574 122" stroke-width="2" fill="none" class="steal"/>
+<path d="M70 154L70 248L174 248" stroke-width="5" fill="none" class="spaper"/>
+<path d="M70 154L70 248L174 248" stroke-width="2" fill="none" class="sred"/>
+<path d="M167 244L174 248L167 252" stroke-width="5" fill="none" class="spaper"/>
+<path d="M167 244L174 248L167 252" stroke-width="2" fill="none" class="sred"/>
+<rect x="178" y="227" width="184" height="42" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="270" y="254" class="fred" font-size="17" text-anchor="middle" font-weight="bold">共有エキスパート</text>
+<path d="M366 248L528 248L528 222L563 222L563 151L528 151L528 141" stroke-width="5" fill="none" class="spaper"/>
+<path d="M366 248L528 248L528 222L563 222L563 151L528 151L528 141" stroke-width="2" fill="none" class="sred"/>
+<path d="M524 148L528 141L532 148" stroke-width="5" fill="none" class="spaper"/>
+<path d="M524 148L528 141L532 148" stroke-width="2" fill="none" class="sred"/>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="274" viewBox="0 0 600 274" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">One short batch pushes the mean of worker losses to 5 while token averaging gives 2.124</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="87" y="24" class="fsub halo" font-size="17" text-anchor="middle" font-weight="bold">Rank 0</text>
+<rect x="24" y="44" width="126" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="87" y="72" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">4,096 tokens</text>
+<text x="87" y="94" class="fink" font-size="15" text-anchor="middle">Loss 2</text>
+<path d="M87 112L87 129" stroke-width="1.8" fill="none" class="ssub"/>
+<text x="229" y="24" class="fsub halo" font-size="17" text-anchor="middle" font-weight="bold">Rank 1</text>
+<rect x="166" y="44" width="126" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="229" y="72" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">4,096 tokens</text>
+<text x="229" y="94" class="fink" font-size="15" text-anchor="middle">Loss 2</text>
+<path d="M229 112L229 129" stroke-width="1.8" fill="none" class="ssub"/>
+<text x="371" y="24" class="fsub halo" font-size="17" text-anchor="middle" font-weight="bold">Rank 2</text>
+<rect x="308" y="44" width="126" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="371" y="72" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">4,096 tokens</text>
+<text x="371" y="94" class="fink" font-size="15" text-anchor="middle">Loss 2</text>
+<path d="M371 112L371 129" stroke-width="1.8" fill="none" class="ssub"/>
+<text x="513" y="24" class="fsub halo" font-size="17" text-anchor="middle" font-weight="bold">Rank 3</text>
+<rect x="450" y="44" width="126" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="513" y="72" class="fred" font-size="17" text-anchor="middle" font-weight="bold">128 tokens</text>
+<text x="513" y="94" class="fink" font-size="15" text-anchor="middle">Loss 14</text>
+<path d="M513 112L513 129" stroke-width="1.8" fill="none" class="ssub"/>
+<path d="M87 129L513 129" stroke-width="1.8" fill="none" class="ssub"/>
+<path d="M159 129L159 151" stroke-width="5" fill="none" class="spaper"/>
+<path d="M159 129L159 151" stroke-width="2" fill="none" class="sred"/>
+<path d="M163 144L159 151L155 144" stroke-width="5" fill="none" class="spaper"/>
+<path d="M163 144L159 151L155 144" stroke-width="2" fill="none" class="sred"/>
+<path d="M440 129L440 151" stroke-width="5" fill="none" class="spaper"/>
+<path d="M440 129L440 151" stroke-width="2" fill="none" class="steal"/>
+<path d="M444 144L440 151L436 144" stroke-width="5" fill="none" class="spaper"/>
+<path d="M444 144L440 151L436 144" stroke-width="2" fill="none" class="steal"/>
+<rect x="27" y="157" width="264" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="159" y="185" class="fred" font-size="18" text-anchor="middle" font-weight="bold">Equal weight per rank</text>
+<text x="159" y="207" class="fink" font-size="16" text-anchor="middle">(2 + 2 + 2 + 14) / 4 = 5</text>
+<rect x="308" y="157" width="264" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="440" y="185" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">Equal weight per token</text>
+<text x="440" y="207" class="fink" font-size="16" text-anchor="middle">26,368 / 12,416 ≈ 2.124</text>
+<text x="300" y="254" class="fsub halo" font-size="17" text-anchor="middle">Check both the reported loss and the gradients before clipping.</text>
+</svg>

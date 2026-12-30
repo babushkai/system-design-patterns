@@ -68,3 +68,10 @@ LLMインフラのすべての運用特性がこのアーキテクチャに遡�
 - [FlashAttention](https://arxiv.org/abs/2205.14135) / [Efficient Memory Management for LLM Serving with PagedAttention](https://arxiv.org/abs/2309.06180) — n²項とKV項へのシステムの戦役
 - [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361) / [Training Compute-Optimal LLMs (Chinchilla)](https://arxiv.org/abs/2203.15556)
 - [LLMインフラ](../17-llm-systems/05-llm-infrastructure.md) — この論文のコスト項があなたのポケベルになる場所
+
+---
+
+## 関連する章
+
+- [Transformerの内部構造](../23-llm-architecture/02-transformer-internals.md) - 原論文から現代のデコーダーで変わった部分
+- [現代のAttention機構](../23-llm-architecture/04-modern-attention.md) - ヘッド共有とキーの圧縮によるメモリ予算の変化
