@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="278" viewBox="0 0 600 278" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">三つのトークンから同じ正の固有値を持つ二つのグラム行列を作る</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="105" y="27" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">トークン間</text>
+<text x="105" y="55" class="fteal halo" font-size="21" text-anchor="middle">XXᵀ</text>
+<text x="300" y="27" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">三つの状態</text>
+<text x="300" y="55" class="fteal halo" font-size="21" text-anchor="middle">X</text>
+<text x="492" y="27" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">特徴量間</text>
+<text x="492" y="55" class="fteal halo" font-size="21" text-anchor="middle">XᵀX</text>
+<rect x="49.5" y="78.5" width="35" height="35" rx="1" class="frose srose" stroke-width="1.4"/>
+<text x="67" y="102" class="fred num" font-size="19" text-anchor="middle">1</text>
+<rect x="87.5" y="78.5" width="35" height="35" rx="1" class="fsand ssand" stroke-width="1.4"/>
+<text x="105" y="102" class="fink num" font-size="19" text-anchor="middle">0</text>
+<rect x="125.5" y="78.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="143" y="102" class="fink num" font-size="19" text-anchor="middle">1</text>
+<rect x="49.5" y="116.5" width="35" height="35" rx="1" class="fsand ssand" stroke-width="1.4"/>
+<text x="67" y="140" class="fink num" font-size="19" text-anchor="middle">0</text>
+<rect x="87.5" y="116.5" width="35" height="35" rx="1" class="frose srose" stroke-width="1.4"/>
+<text x="105" y="140" class="fred num" font-size="19" text-anchor="middle">4</text>
+<rect x="125.5" y="116.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="143" y="140" class="fink num" font-size="19" text-anchor="middle">4</text>
+<rect x="49.5" y="154.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="67" y="178" class="fink num" font-size="19" text-anchor="middle">1</text>
+<rect x="87.5" y="154.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="105" y="178" class="fink num" font-size="19" text-anchor="middle">4</text>
+<rect x="125.5" y="154.5" width="35" height="35" rx="1" class="frose srose" stroke-width="1.4"/>
+<text x="143" y="178" class="fred num" font-size="19" text-anchor="middle">5</text>
+<path d="M51 77h-6v114h6" stroke-width="1.8" fill="none" class="sink"/>
+<path d="M159 77h6v114h-6" stroke-width="1.8" fill="none" class="sink"/>
+<rect x="263.5" y="78.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="281" y="102" class="fink num" font-size="19" text-anchor="middle">1</text>
+<rect x="301.5" y="78.5" width="35" height="35" rx="1" class="fsand ssand" stroke-width="1.4"/>
+<text x="319" y="102" class="fink num" font-size="19" text-anchor="middle">0</text>
+<rect x="263.5" y="116.5" width="35" height="35" rx="1" class="fsand ssand" stroke-width="1.4"/>
+<text x="281" y="140" class="fink num" font-size="19" text-anchor="middle">0</text>
+<rect x="301.5" y="116.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="319" y="140" class="fink num" font-size="19" text-anchor="middle">2</text>
+<rect x="263.5" y="154.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="281" y="178" class="fink num" font-size="19" text-anchor="middle">1</text>
+<rect x="301.5" y="154.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="319" y="178" class="fink num" font-size="19" text-anchor="middle">2</text>
+<path d="M265 77h-6v114h6" stroke-width="1.8" fill="none" class="sink"/>
+<path d="M335 77h6v114h-6" stroke-width="1.8" fill="none" class="sink"/>
+<rect x="455.5" y="97.5" width="35" height="35" rx="1" class="frose srose" stroke-width="1.4"/>
+<text x="473" y="121" class="fred num" font-size="19" text-anchor="middle">2</text>
+<rect x="493.5" y="97.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="511" y="121" class="fink num" font-size="19" text-anchor="middle">2</text>
+<rect x="455.5" y="135.5" width="35" height="35" rx="1" class="fsage ssage" stroke-width="1.4"/>
+<text x="473" y="159" class="fink num" font-size="19" text-anchor="middle">2</text>
+<rect x="493.5" y="135.5" width="35" height="35" rx="1" class="frose srose" stroke-width="1.4"/>
+<text x="511" y="159" class="fred num" font-size="19" text-anchor="middle">8</text>
+<path d="M457 96h-6v76h6" stroke-width="1.8" fill="none" class="sink"/>
+<path d="M527 96h6v76h-6" stroke-width="1.8" fill="none" class="sink"/>
+<path d="M238 134L185 134" stroke-width="5" fill="none" class="spaper"/>
+<path d="M238 134L185 134" stroke-width="2" fill="none" class="steal"/>
+<path d="M192 138L185 134L192 130" stroke-width="5" fill="none" class="spaper"/>
+<path d="M192 138L185 134L192 130" stroke-width="2" fill="none" class="steal"/>
+<path d="M362 134L429 134" stroke-width="5" fill="none" class="spaper"/>
+<path d="M362 134L429 134" stroke-width="2" fill="none" class="steal"/>
+<path d="M422 130L429 134L422 138" stroke-width="5" fill="none" class="spaper"/>
+<path d="M422 130L429 134L422 138" stroke-width="2" fill="none" class="steal"/>
+<text x="105" y="219" class="fsub halo" font-size="17" text-anchor="middle">3 × 3   ·   ランク2</text>
+<text x="300" y="219" class="fsub halo" font-size="17" text-anchor="middle">3 × 2</text>
+<text x="492" y="219" class="fsub halo" font-size="17" text-anchor="middle">2 × 2   ·   ランク2</text>
+<path d="M15 235L585 235" stroke-width="1" fill="none" class="srule"/>
+<text x="300" y="263" class="fred halo" font-size="18" text-anchor="middle" font-weight="bold">どちらもトレースは10、正の固有値は 5 ± √13。</text>
+</svg>

@@ -98,6 +98,22 @@ export default {
       "DeliveryGrader",
       defineAsyncComponent(() => import("./components/DeliveryGrader.vue")),
     );
+    app.component(
+      "GramExample",
+      defineAsyncComponent(() => import("./components/GramExample.vue")),
+    );
+    app.component(
+      "GrpoExample",
+      defineAsyncComponent(() => import("./components/GrpoExample.vue")),
+    );
+    app.component(
+      "PrefillExample",
+      defineAsyncComponent(() => import("./components/PrefillExample.vue")),
+    );
+    app.component(
+      "KvBudget",
+      defineAsyncComponent(() => import("./components/KvBudget.vue")),
+    );
     app.component("RetryExample", RetryExample);
     app.component("LandingPage", LandingPage);
   },

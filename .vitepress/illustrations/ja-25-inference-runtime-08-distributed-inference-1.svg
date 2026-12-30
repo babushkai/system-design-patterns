@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="268" viewBox="0 0 600 268" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">25 msの転送のうち12 msを隠せば設置を含めた待ちは16 ms</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="300" y="26" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">40 GiB/sで1 GiBを送るスケジュールの例</text>
+<text x="13" y="77" class="fsub halo" font-size="17" text-anchor="start" font-weight="bold">プリフィル</text>
+<text x="13" y="128" class="fsub halo" font-size="17" text-anchor="start" font-weight="bold">KV転送</text>
+<text x="13" y="179" class="fsub halo" font-size="17" text-anchor="start" font-weight="bold">設置</text>
+<rect x="132" y="50" width="192" height="39" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="228" y="75.45" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">最後の12 ms</text>
+<rect x="132" y="101" width="192" height="39" rx="1" class="fsand ssub" stroke-width="1.4"/>
+<text x="228" y="126.45" class="fsub" font-size="17" text-anchor="middle" font-weight="bold">重なる12 ms</text>
+<rect x="324" y="101" width="208" height="39" rx="1" class="frose sred" stroke-width="1.4"/>
+<text x="428" y="126.45" class="fred" font-size="17" text-anchor="middle" font-weight="bold">待ち13 ms</text>
+<rect x="532" y="152" width="48" height="39" rx="1" class="frose sred" stroke-width="1.4"/>
+<text x="556" y="177.45" class="fred" font-size="17" text-anchor="middle" font-weight="bold">3</text>
+<path d="M132 145L132 203" stroke-width="1.2" fill="none" class="ssub" stroke-dasharray="5 6"/>
+<text x="132" y="220" class="fsub halo" font-size="16" text-anchor="middle">0</text>
+<path d="M324 145L324 203" stroke-width="1.2" fill="none" class="ssub" stroke-dasharray="5 6"/>
+<text x="324" y="220" class="fsub halo" font-size="16" text-anchor="middle">12</text>
+<path d="M532 194L532 203" stroke-width="1.2" fill="none" class="ssub" stroke-dasharray="5 6"/>
+<text x="532" y="220" class="fsub halo" font-size="16" text-anchor="middle">25</text>
+<path d="M580 194L580 203" stroke-width="1.2" fill="none" class="ssub" stroke-dasharray="5 6"/>
+<text x="580" y="220" class="fsub halo" font-size="16" text-anchor="middle">28</text>
+<text x="119" y="220" class="fsub halo" font-size="16" text-anchor="end">ms</text>
+<path d="M324 48L324 96" stroke-width="1.2" fill="none" class="ssub" stroke-dasharray="5 6"/>
+<path d="M327 237L578 237" stroke-width="5" fill="none" class="spaper"/>
+<path d="M327 237L578 237" stroke-width="2" fill="none" class="sred"/>
+<path d="M571 233L578 237L571 241" stroke-width="5" fill="none" class="spaper"/>
+<path d="M571 233L578 237L571 241" stroke-width="2" fill="none" class="sred"/>
+<text x="453" y="262" class="fred halo" font-size="17" text-anchor="middle" font-weight="bold">重要な経路に16 ms</text>
+</svg>

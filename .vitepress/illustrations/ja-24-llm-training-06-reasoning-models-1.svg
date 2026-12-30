@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="270" viewBox="0 0 600 270" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">方策の版を付けて生成、検証、容量制限付きの行列から学習へ渡す</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<rect x="19.5" y="22" width="151" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="95" y="50" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">方策</text>
+<text x="95" y="72" class="fink" font-size="16" text-anchor="middle">版 n</text>
+<rect x="217.5" y="22" width="157" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="296" y="50" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">生成側</text>
+<text x="296" y="72" class="fink" font-size="16" text-anchor="middle">行動を記録</text>
+<rect x="419.5" y="22" width="161" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="500" y="50" class="fsub" font-size="17" text-anchor="middle" font-weight="bold">環境</text>
+<text x="500" y="72" class="fink" font-size="15" text-anchor="middle">課題ごとに初期化</text>
+<path d="M174 54L213 54" stroke-width="5" fill="none" class="spaper"/>
+<path d="M174 54L213 54" stroke-width="2" fill="none" class="steal"/>
+<path d="M206 50L213 54L206 58" stroke-width="5" fill="none" class="spaper"/>
+<path d="M206 50L213 54L206 58" stroke-width="2" fill="none" class="steal"/>
+<path d="M378 43L416 43" stroke-width="5" fill="none" class="spaper"/>
+<path d="M378 43L416 43" stroke-width="2" fill="none" class="ssub"/>
+<path d="M409 39L416 43L409 47" stroke-width="5" fill="none" class="spaper"/>
+<path d="M409 39L416 43L409 47" stroke-width="2" fill="none" class="ssub"/>
+<path d="M416 65L378 65" stroke-width="5" fill="none" class="spaper"/>
+<path d="M416 65L378 65" stroke-width="2" fill="none" class="ssub"/>
+<path d="M385 69L378 65L385 61" stroke-width="5" fill="none" class="spaper"/>
+<path d="M385 69L378 65L385 61" stroke-width="2" fill="none" class="ssub"/>
+<path d="M296 91L296 118L500 118L500 150" stroke-width="5" fill="none" class="spaper"/>
+<path d="M296 91L296 118L500 118L500 150" stroke-width="2" fill="none" class="steal"/>
+<path d="M504 143L500 150L496 143" stroke-width="5" fill="none" class="spaper"/>
+<path d="M504 143L500 150L496 143" stroke-width="2" fill="none" class="steal"/>
+<text x="392" y="106" class="fsub halo" font-size="16" text-anchor="middle">軌跡と版</text>
+<rect x="419.5" y="155" width="161" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="500" y="183" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">検証側</text>
+<text x="500" y="205" class="fink" font-size="16" text-anchor="middle">結果を判定</text>
+<path d="M416 187L379 187" stroke-width="5" fill="none" class="spaper"/>
+<path d="M416 187L379 187" stroke-width="2" fill="none" class="sred"/>
+<path d="M386 191L379 187L386 183" stroke-width="5" fill="none" class="spaper"/>
+<path d="M386 191L379 187L386 183" stroke-width="2" fill="none" class="sred"/>
+<rect x="217.5" y="155" width="157" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="296" y="183" class="fred" font-size="18" text-anchor="middle" font-weight="bold">待ち行列</text>
+<text x="296" y="205" class="fink" font-size="16" text-anchor="middle">遅れを制限</text>
+<path d="M214 187L175 187" stroke-width="5" fill="none" class="spaper"/>
+<path d="M214 187L175 187" stroke-width="2" fill="none" class="steal"/>
+<path d="M182 191L175 187L182 183" stroke-width="5" fill="none" class="spaper"/>
+<path d="M182 191L175 187L182 183" stroke-width="2" fill="none" class="steal"/>
+<rect x="19.5" y="155" width="151" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="95" y="183" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">学習側</text>
+<text x="95" y="205" class="fink" font-size="16" text-anchor="middle">更新を適用</text>
+<path d="M95 150L95 91" stroke-width="5" fill="none" class="spaper"/>
+<path d="M95 150L95 91" stroke-width="2" fill="none" class="steal"/>
+<path d="M91 98L95 91L99 98" stroke-width="5" fill="none" class="spaper"/>
+<path d="M91 98L95 91L99 98" stroke-width="2" fill="none" class="steal"/>
+<text x="111" y="126" class="fsub halo" font-size="16" text-anchor="start">n + 1</text>
+<text x="300" y="256" class="fsub halo" font-size="18" text-anchor="middle">再試行しても生成時の確率を残す。</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="282" viewBox="0 0 600 282" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">同じトークンで分岐、統合、再量子化を比較する</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<rect x="156" y="11" width="288" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="300" y="39" class="fsub" font-size="18" text-anchor="middle" font-weight="bold">固定した基盤を復元</text>
+<text x="300" y="61" class="fink" font-size="16" text-anchor="middle">W* = D(Q(W))</text>
+<path d="M300 78L300 93L103 93L103 119" stroke-width="5" fill="none" class="spaper"/>
+<path d="M300 78L300 93L103 93L103 119" stroke-width="2" fill="none" class="steal"/>
+<path d="M107 112L103 119L99 112" stroke-width="5" fill="none" class="spaper"/>
+<path d="M107 112L103 119L99 112" stroke-width="2" fill="none" class="steal"/>
+<rect x="14.5" y="123" width="177" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="103" y="151" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">分岐を維持</text>
+<text x="103" y="173" class="fink" font-size="16" text-anchor="middle">XW* + s(XA)B</text>
+<path d="M300 78L300 93L300 93L300 119" stroke-width="5" fill="none" class="spaper"/>
+<path d="M300 78L300 93L300 93L300 119" stroke-width="2" fill="none" class="steal"/>
+<path d="M304 112L300 119L296 112" stroke-width="5" fill="none" class="spaper"/>
+<path d="M304 112L300 119L296 112" stroke-width="2" fill="none" class="steal"/>
+<rect x="211.5" y="123" width="177" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="300" y="151" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">先に統合</text>
+<text x="300" y="173" class="fink" font-size="16" text-anchor="middle">X(W* + sAB)</text>
+<path d="M300 78L300 93L497 93L497 119" stroke-width="5" fill="none" class="spaper"/>
+<path d="M300 78L300 93L497 93L497 119" stroke-width="2" fill="none" class="sred"/>
+<path d="M501 112L497 119L493 112" stroke-width="5" fill="none" class="spaper"/>
+<path d="M501 112L497 119L493 112" stroke-width="2" fill="none" class="sred"/>
+<rect x="408.5" y="123" width="177" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="497" y="151" class="fred" font-size="18" text-anchor="middle" font-weight="bold">再量子化</text>
+<text x="497" y="173" class="fink" font-size="16" text-anchor="middle">X D(Q(W* + sAB))</text>
+<path d="M103 194L103 219" stroke-width="1.8" fill="none" class="steal"/>
+<path d="M103 219L300 219" stroke-width="1.8" fill="none" class="steal"/>
+<path d="M300 194L300 219" stroke-width="1.8" fill="none" class="steal"/>
+<text x="201.5" y="246" class="fteal halo" font-size="16" text-anchor="middle" font-weight="bold">配置と倍率を確認</text>
+<path d="M300 194L300 219" stroke-width="1.8" fill="none" class="sred"/>
+<path d="M300 219L497 219" stroke-width="1.8" fill="none" class="sred"/>
+<path d="M497 194L497 219" stroke-width="1.8" fill="none" class="sred"/>
+<text x="398.5" y="246" class="fred halo" font-size="16" text-anchor="middle" font-weight="bold">丸め誤差を測る</text>
+</svg>

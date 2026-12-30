@@ -420,3 +420,5 @@ Prefer the least operationally complex architecture that meets quality, policy, 
 - [Model Serving](../16-ml-systems/03-model-serving.md): serving a stateless model, which is simpler than this in almost every way
 - [Backpressure](../06-scaling/07-backpressure.md): a token stream is a slow response, so overload must be shed at admission
 - [LLM Inference Platforms](../08-case-studies/13-llm-inference-platforms.md): the same infrastructure sold as a product, with tenants, quotas, and incidents
+- [Inference Engine Architecture](../25-inference-runtime/04-inference-engines.md): how a scheduler reserves memory and chooses an execution graph
+- [Distributed Inference and KV Transfer](../25-inference-runtime/08-distributed-inference.md): how to move a live request from prefill to decode without duplicate output

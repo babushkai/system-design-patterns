@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="266" viewBox="0 0 600 266" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">全位置の変換が一致するときだけ先頭を再利用する</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="301" y="25" class="fink halo" font-size="19" text-anchor="middle" font-weight="bold">同じトークンIDで位置の扱いを比較する</text>
+<text x="18" y="74" class="fsub halo" font-size="18" text-anchor="start" font-weight="bold">保存済み</text>
+<rect x="118" y="49" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="140" cy="69" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M140 69L151 69" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="140" cy="69" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="171" y="49" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="193" cy="69" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M193 69L200.74 61.19" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="193" cy="69" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="224" y="49" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="246" cy="69" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M246 69L245.9 58" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="246" cy="69" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="277" y="49" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="299" cy="69" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M299 69L291.12 61.33" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="299" cy="69" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="330" y="49" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="352" cy="69" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M352 69L341 69.2" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="352" cy="69" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="383" y="49" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="405" cy="69" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M405 69L397.4 76.96" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="405" cy="69" r="2" class="fteal steal" stroke-width="0"/>
+<path d="M442 69L479 69" stroke-width="5" fill="none" class="spaper"/>
+<path d="M442 69L479 69" stroke-width="2" fill="none" class="steal"/>
+<path d="M472 65L479 69L472 73" stroke-width="5" fill="none" class="spaper"/>
+<path d="M472 65L479 69L472 73" stroke-width="2" fill="none" class="steal"/>
+<text x="536" y="75" class="fteal halo" font-size="18" text-anchor="middle" font-weight="bold">設定A</text>
+<text x="18" y="135" class="fsub halo" font-size="18" text-anchor="start" font-weight="bold">一致</text>
+<rect x="118" y="110" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="140" cy="130" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M140 130L151 130" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="140" cy="130" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="171" y="110" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="193" cy="130" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M193 130L200.74 122.19" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="193" cy="130" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="224" y="110" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="246" cy="130" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M246 130L245.9 119" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="246" cy="130" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="277" y="110" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="299" cy="130" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M299 130L291.12 122.33" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="299" cy="130" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="330" y="110" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="352" cy="130" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M352 130L341 130.2" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="352" cy="130" r="2" class="fteal steal" stroke-width="0"/>
+<rect x="383" y="110" width="44" height="40" rx="3" class="fsage steal" stroke-width="1.4"/>
+<circle cx="405" cy="130" r="13" class="fleaf steal" stroke-width="1"/>
+<path d="M405 130L397.4 137.96" stroke-width="2.4" fill="none" class="steal"/>
+<circle cx="405" cy="130" r="2" class="fteal steal" stroke-width="0"/>
+<path d="M442 130L479 130" stroke-width="5" fill="none" class="spaper"/>
+<path d="M442 130L479 130" stroke-width="2" fill="none" class="steal"/>
+<path d="M472 126L479 130L472 134" stroke-width="5" fill="none" class="spaper"/>
+<path d="M472 126L479 130L472 134" stroke-width="2" fill="none" class="steal"/>
+<text x="536" y="136" class="fteal halo" font-size="18" text-anchor="middle" font-weight="bold">再利用</text>
+<text x="18" y="196" class="fsub halo" font-size="18" text-anchor="start" font-weight="bold">変更</text>
+<rect x="118" y="171" width="44" height="40" rx="3" class="frose sred" stroke-width="1.4"/>
+<circle cx="140" cy="191" r="13" class="fleaf sred" stroke-width="1"/>
+<path d="M140 191L151 191" stroke-width="2.4" fill="none" class="sred"/>
+<circle cx="140" cy="191" r="2" class="fred sred" stroke-width="0"/>
+<rect x="171" y="171" width="44" height="40" rx="3" class="frose sred" stroke-width="1.4"/>
+<circle cx="193" cy="191" r="13" class="fleaf sred" stroke-width="1"/>
+<path d="M193 191L203.17 186.82" stroke-width="2.4" fill="none" class="sred"/>
+<circle cx="193" cy="191" r="2" class="fred sred" stroke-width="0"/>
+<rect x="224" y="171" width="44" height="40" rx="3" class="frose sred" stroke-width="1.4"/>
+<circle cx="246" cy="191" r="13" class="fleaf sred" stroke-width="1"/>
+<path d="M246 191L253.82 183.26" stroke-width="2.4" fill="none" class="sred"/>
+<circle cx="246" cy="191" r="2" class="fred sred" stroke-width="0"/>
+<rect x="277" y="171" width="44" height="40" rx="3" class="frose sred" stroke-width="1.4"/>
+<circle cx="299" cy="191" r="13" class="fleaf sred" stroke-width="1"/>
+<path d="M299 191L303.29 180.87" stroke-width="2.4" fill="none" class="sred"/>
+<circle cx="299" cy="191" r="2" class="fred sred" stroke-width="0"/>
+<rect x="330" y="171" width="44" height="40" rx="3" class="frose sred" stroke-width="1.4"/>
+<circle cx="352" cy="191" r="13" class="fleaf sred" stroke-width="1"/>
+<path d="M352 191L352.12 180" stroke-width="2.4" fill="none" class="sred"/>
+<circle cx="352" cy="191" r="2" class="fred sred" stroke-width="0"/>
+<rect x="383" y="171" width="44" height="40" rx="3" class="frose sred" stroke-width="1.4"/>
+<circle cx="405" cy="191" r="13" class="fleaf sred" stroke-width="1"/>
+<path d="M405 191L400.93 180.78" stroke-width="2.4" fill="none" class="sred"/>
+<circle cx="405" cy="191" r="2" class="fred sred" stroke-width="0"/>
+<path d="M442 191L479 191" stroke-width="5" fill="none" class="spaper"/>
+<path d="M442 191L479 191" stroke-width="2" fill="none" class="sred"/>
+<path d="M472 187L479 191L472 195" stroke-width="5" fill="none" class="spaper"/>
+<path d="M472 187L479 191L472 195" stroke-width="2" fill="none" class="sred"/>
+<text x="536" y="197" class="fred halo" font-size="18" text-anchor="middle" font-weight="bold">再計算</text>
+<text x="300" y="254" class="fsub halo" font-size="17" text-anchor="middle">次のトークンの論理位置から続ける。</text>
+</svg>

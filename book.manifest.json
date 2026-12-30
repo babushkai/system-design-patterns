@@ -352,6 +352,51 @@
         {"route": "22-always-on-agents/05-standing-authority-containment", "title": {"en": "Standing Authority & Containment", "ja": "常設権限と封じ込め"}},
         {"route": "22-always-on-agents/06-attention-evaluation-operations", "title": {"en": "Attention, Evaluation & Operations", "ja": "アテンション・評価・運用"}}
       ]
+    },
+    {
+      "number": 23,
+      "dir": "23-llm-architecture",
+      "title": {"en": "LLM Architecture and Mathematical Foundations", "ja": "LLMのアーキテクチャと数学的基礎"},
+      "chapters": [
+        {"route": "23-llm-architecture/01-linear-algebra", "title": {"en": "Linear Algebra for LLMs", "ja": "LLMのための線形代数"}},
+        {"route": "23-llm-architecture/02-transformer-internals", "title": {"en": "Transformer Internals", "ja": "Transformerの内部構造"}},
+        {"route": "23-llm-architecture/03-tokenization-embeddings", "title": {"en": "Tokenization and Embeddings", "ja": "トークン化と埋め込み"}},
+        {"route": "23-llm-architecture/04-modern-attention", "title": {"en": "Modern Attention Mechanisms", "ja": "現代のAttention機構"}},
+        {"route": "23-llm-architecture/05-long-context", "title": {"en": "Long-Context Models", "ja": "長文コンテキストの設計"}},
+        {"route": "23-llm-architecture/06-mixture-of-experts", "title": {"en": "Mixture of Experts", "ja": "Mixture of Expertsの設計"}},
+        {"route": "23-llm-architecture/07-multimodal-models", "title": {"en": "Multimodal Language Models", "ja": "マルチモーダル言語モデル"}},
+        {"route": "23-llm-architecture/08-alternative-architectures", "title": {"en": "State Space and Diffusion Language Models", "ja": "状態空間モデルと拡散言語モデル"}}
+      ]
+    },
+    {
+      "number": 24,
+      "dir": "24-llm-training",
+      "title": {"en": "LLM Training and Post-Training", "ja": "LLMの事前学習と事後学習"},
+      "chapters": [
+        {"route": "24-llm-training/01-pretraining", "title": {"en": "Pretraining at Scale", "ja": "大規模な事前学習"}},
+        {"route": "24-llm-training/02-training-data", "title": {"en": "LLM Training Data Engineering", "ja": "LLMの学習データ設計"}},
+        {"route": "24-llm-training/03-optimizers", "title": {"en": "Optimizers for Language Models", "ja": "言語モデルの最適化手法"}},
+        {"route": "24-llm-training/04-training-efficiency", "title": {"en": "Training Efficiency and Numerical Stability", "ja": "学習効率と数値安定性"}},
+        {"route": "24-llm-training/05-preference-optimization-rl", "title": {"en": "Preference Optimization and Reinforcement Learning", "ja": "選好最適化と強化学習"}},
+        {"route": "24-llm-training/06-reasoning-models", "title": {"en": "Training Reasoning Models", "ja": "推論能力を鍛える学習基盤"}},
+        {"route": "24-llm-training/07-adapters-and-merging", "title": {"en": "Adapter Training and Model Merging", "ja": "アダプター学習とモデル統合"}},
+        {"route": "24-llm-training/08-training-stability", "title": {"en": "Diagnosing Training Instability", "ja": "学習の不安定性を診断する"}}
+      ]
+    },
+    {
+      "number": 25,
+      "dir": "25-inference-runtime",
+      "title": {"en": "Inference Engines and Runtime Optimization", "ja": "推論エンジンとランタイム最適化"},
+      "chapters": [
+        {"route": "25-inference-runtime/01-inference-request", "title": {"en": "Anatomy of an Inference Request", "ja": "推論リクエストの処理過程"}},
+        {"route": "25-inference-runtime/02-kv-cache", "title": {"en": "KV Cache Internals", "ja": "KVキャッシュの内部構造"}},
+        {"route": "25-inference-runtime/03-gpu-kernels", "title": {"en": "GPU Kernels for Attention", "ja": "AttentionのGPUカーネル"}},
+        {"route": "25-inference-runtime/04-inference-engines", "title": {"en": "Inference Engine Architecture", "ja": "推論エンジンのアーキテクチャ"}},
+        {"route": "25-inference-runtime/05-advanced-decoding", "title": {"en": "Advanced Decoding", "ja": "高度なデコーディング手法"}},
+        {"route": "25-inference-runtime/06-inference-performance", "title": {"en": "Inference Performance Engineering", "ja": "推論の性能設計と検証"}},
+        {"route": "25-inference-runtime/07-model-quantization", "title": {"en": "Quantization for Inference", "ja": "推論のための量子化"}},
+        {"route": "25-inference-runtime/08-distributed-inference", "title": {"en": "Distributed Inference and KV Transfer", "ja": "分散推論とKV転送"}}
+      ]
     }
   ]
 }

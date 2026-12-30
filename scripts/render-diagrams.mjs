@@ -29,7 +29,7 @@ for (const prefix of ['', 'ja/']) {
       const id = diagramId(source)
       const path = `${output}/${id}.svg`
       const plate = plateFor(source)
-      if (plate && refresh && !customLayouts.has(plate.name)) {
+      if (plate && refresh && !plate.customLayout && !customLayouts.has(plate.name)) {
         jobs.set(id, { file, source, path: '.vitepress/illustrations/' + plate.name + '.svg' })
         continue
       }

@@ -482,3 +482,6 @@ Then require the operating design to answer:
 - [Dataset Management and Versioning](11-dataset-management-versioning.md): an input pipeline that must replay identical bytes to count as reproducible
 - [Object Storage Architecture and Commit Protocols](../03-storage-engines/08-object-storage.md): checkpoints as large immutable objects, where restore bandwidth sets the failure budget
 - [Embedding Tables and Sparse Model Infrastructure](17-embedding-tables-sparse-models.md): the sparse half of the model, bounded by memory and not FLOPs
+- [Pretraining at Scale](../24-llm-training/01-pretraining.md): how to budget a run and normalize a distributed language objective
+- [Training Efficiency and Numerical Stability](../24-llm-training/04-training-efficiency.md): where precision and recomputation change the busiest rank’s peak memory
+- [Diagnosing Training Instability](../24-llm-training/08-training-stability.md): how to trace a loss spike to the first inconsistent operation

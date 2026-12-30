@@ -60,6 +60,9 @@ HOMEPAGE_SOURCES = [
 DEEP_SYSTEM_SECTIONS = [
     Path("16-ml-systems"),
     Path("17-llm-systems"),
+    Path("23-llm-architecture"),
+    Path("24-llm-training"),
+    Path("25-inference-runtime"),
 ]
 DEEP_SYSTEM_REQUIRED_HEADINGS = [
     re.compile(r"^## TL;DR$", re.MULTILINE),
@@ -533,7 +536,7 @@ def validate_related_chapters(errors: list[str]) -> None:
     the directory boundary, which is exactly how a 160-chapter reference turns into 19
     small ones.
 
-    Japanese chapters are exempt because the mirror has no Related Chapters sections yet.
+    The Japanese mirror is exempt while only some chapters carry these sections.
     That gap is a translation backlog, not a standard to hold new writing to, so remove
     this exemption once the mirror carries the section.
     """

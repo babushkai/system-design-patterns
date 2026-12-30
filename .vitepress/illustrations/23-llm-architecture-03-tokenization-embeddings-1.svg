@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="285" viewBox="0 0 600 285" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">One rendered message supplies both embedding IDs and shifted training targets</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="299" y="25" class="fsub halo" font-size="19" text-anchor="middle" font-weight="bold">A toy chat template after rendering</text>
+<rect x="151" y="48" width="82" height="42" rx="1" class="fsand ssub" stroke-width="1.4"/>
+<text x="192" y="74.6" class="fsub" font-size="16" text-anchor="middle" font-weight="bold">User</text>
+<path d="M192 94L192 113" stroke-width="5" fill="none" class="spaper"/>
+<path d="M192 94L192 113" stroke-width="2" fill="none" class="steal"/>
+<path d="M196 106L192 113L188 106" stroke-width="5" fill="none" class="spaper"/>
+<path d="M196 106L192 113L188 106" stroke-width="2" fill="none" class="steal"/>
+<rect x="151" y="118" width="82" height="42" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="192" y="144.95" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">40</text>
+<rect x="151" y="206" width="82" height="40" rx="1" class="fleaf srule" stroke-width="1.4"/>
+<text x="192" y="232.3" class="frule" font-size="18" text-anchor="middle" font-weight="bold">·</text>
+<rect x="240" y="48" width="82" height="42" rx="1" class="fsand ssub" stroke-width="1.4"/>
+<text x="281" y="74.6" class="fsub" font-size="16" text-anchor="middle" font-weight="bold">2 + 2</text>
+<path d="M281 94L281 113" stroke-width="5" fill="none" class="spaper"/>
+<path d="M281 94L281 113" stroke-width="2" fill="none" class="steal"/>
+<path d="M285 106L281 113L277 106" stroke-width="5" fill="none" class="spaper"/>
+<path d="M285 106L281 113L277 106" stroke-width="2" fill="none" class="steal"/>
+<rect x="240" y="118" width="82" height="42" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="281" y="144.95" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">13</text>
+<rect x="240" y="206" width="82" height="40" rx="1" class="fleaf srule" stroke-width="1.4"/>
+<text x="281" y="232.3" class="frule" font-size="18" text-anchor="middle" font-weight="bold">·</text>
+<rect x="329" y="48" width="82" height="42" rx="1" class="fsand ssub" stroke-width="1.4"/>
+<text x="370" y="74.6" class="fsub" font-size="16" text-anchor="middle" font-weight="bold">Reply</text>
+<path d="M370 94L370 113" stroke-width="5" fill="none" class="spaper"/>
+<path d="M370 94L370 113" stroke-width="2" fill="none" class="steal"/>
+<path d="M374 106L370 113L366 106" stroke-width="5" fill="none" class="spaper"/>
+<path d="M374 106L370 113L366 106" stroke-width="2" fill="none" class="steal"/>
+<rect x="329" y="118" width="82" height="42" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="370" y="144.95" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">41</text>
+<path d="M457 164L372 201" stroke-width="5" fill="none" class="spaper"/>
+<path d="M457 164L372 201" stroke-width="2" fill="none" class="sred"/>
+<path d="M380.01 201.87L372 201L376.82 194.54" stroke-width="5" fill="none" class="spaper"/>
+<path d="M380.01 201.87L372 201L376.82 194.54" stroke-width="2" fill="none" class="sred"/>
+<rect x="329" y="206" width="82" height="40" rx="1" class="frose sred" stroke-width="1.4"/>
+<text x="370" y="232.3" class="fred" font-size="18" text-anchor="middle" font-weight="bold">9</text>
+<rect x="418" y="48" width="82" height="42" rx="1" class="fsand ssub" stroke-width="1.4"/>
+<text x="459" y="74.6" class="fsub" font-size="16" text-anchor="middle" font-weight="bold">4</text>
+<path d="M459 94L459 113" stroke-width="5" fill="none" class="spaper"/>
+<path d="M459 94L459 113" stroke-width="2" fill="none" class="steal"/>
+<path d="M463 106L459 113L455 106" stroke-width="5" fill="none" class="spaper"/>
+<path d="M463 106L459 113L455 106" stroke-width="2" fill="none" class="steal"/>
+<rect x="418" y="118" width="82" height="42" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="459" y="144.95" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">9</text>
+<path d="M546 164L461 201" stroke-width="5" fill="none" class="spaper"/>
+<path d="M546 164L461 201" stroke-width="2" fill="none" class="sred"/>
+<path d="M469.01 201.87L461 201L465.82 194.54" stroke-width="5" fill="none" class="spaper"/>
+<path d="M469.01 201.87L461 201L465.82 194.54" stroke-width="2" fill="none" class="sred"/>
+<rect x="418" y="206" width="82" height="40" rx="1" class="frose sred" stroke-width="1.4"/>
+<text x="459" y="232.3" class="fred" font-size="18" text-anchor="middle" font-weight="bold">42</text>
+<rect x="507" y="48" width="82" height="42" rx="1" class="fsand ssub" stroke-width="1.4"/>
+<text x="548" y="74.6" class="fsub" font-size="16" text-anchor="middle" font-weight="bold">End</text>
+<path d="M548 94L548 113" stroke-width="5" fill="none" class="spaper"/>
+<path d="M548 94L548 113" stroke-width="2" fill="none" class="steal"/>
+<path d="M552 106L548 113L544 106" stroke-width="5" fill="none" class="spaper"/>
+<path d="M552 106L548 113L544 106" stroke-width="2" fill="none" class="steal"/>
+<rect x="507" y="118" width="82" height="42" rx="1" class="fsage steal" stroke-width="1.4"/>
+<text x="548" y="144.95" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">42</text>
+<rect x="507" y="206" width="82" height="40" rx="1" class="fleaf srule" stroke-width="1.4"/>
+<text x="548" y="232.3" class="frule" font-size="18" text-anchor="middle" font-weight="bold">·</text>
+<text x="14" y="75" class="fink halo" font-size="17" text-anchor="start" font-weight="bold">Pieces</text>
+<text x="14" y="145" class="fink halo" font-size="17" text-anchor="start" font-weight="bold">Embedding ID</text>
+<text x="14" y="232" class="fink halo" font-size="17" text-anchor="start" font-weight="bold">Next target</text>
+<text x="299" y="275" class="fsub halo" font-size="17" text-anchor="middle">Only the answer and end token contribute to this loss.</text>
+</svg>

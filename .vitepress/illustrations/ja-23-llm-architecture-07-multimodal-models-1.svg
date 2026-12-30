@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="290" viewBox="0 0 600 290" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">視覚特徴をテキスト系列に挿入する方式と別に参照する方式</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<rect x="22" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="39" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="56" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="73" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="90" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="107" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="124" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="141" y="42" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="22" y="59" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="39" y="59" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="56" y="59" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="73" y="59" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="90" y="59" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="107" y="59" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="124" y="59" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="141" y="59" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="22" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="39" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="56" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="73" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="90" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="107" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="124" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="141" y="76" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="22" y="93" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="39" y="93" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="56" y="93" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="73" y="93" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="90" y="93" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="107" y="93" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="124" y="93" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="141" y="93" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="22" y="110" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="39" y="110" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="56" y="110" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="73" y="110" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="90" y="110" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="107" y="110" width="15" height="15" rx="1" class="fteal steal" stroke-width="0"/>
+<rect x="124" y="110" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="141" y="110" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="22" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="39" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="56" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="73" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="90" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="107" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="124" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<rect x="141" y="127" width="15" height="15" rx="1" class="fsage ssage" stroke-width="0"/>
+<text x="90" y="27" class="fink halo" font-size="17" text-anchor="middle" font-weight="bold">896 × 672 画素</text>
+<text x="90" y="166" class="fsub halo" font-size="17" text-anchor="middle">3,072パッチ</text>
+<path d="M164 92L202 92" stroke-width="5" fill="none" class="spaper"/>
+<path d="M164 92L202 92" stroke-width="2" fill="none" class="steal"/>
+<path d="M195 88L202 92L195 96" stroke-width="5" fill="none" class="spaper"/>
+<path d="M195 88L202 92L195 96" stroke-width="2" fill="none" class="steal"/>
+<rect x="206" y="60" width="190" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="301" y="88" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">視覚エンコーダー</text>
+<text x="301" y="110" class="fink" font-size="16" text-anchor="middle">1パッチ14画素四方</text>
+<path d="M301 128L301 148L217 148L217 184" stroke-width="5" fill="none" class="spaper"/>
+<path d="M301 128L301 148L217 148L217 184" stroke-width="2" fill="none" class="steal"/>
+<path d="M221 177L217 184L213 177" stroke-width="5" fill="none" class="spaper"/>
+<path d="M221 177L217 184L213 177" stroke-width="2" fill="none" class="steal"/>
+<text x="313" y="171" class="fteal halo" font-size="16" text-anchor="middle" font-weight="bold">縦横2枚を集約</text>
+<path d="M398 92L487 92L487 183" stroke-width="5" fill="none" class="spaper"/>
+<path d="M398 92L487 92L487 183" stroke-width="2" fill="none" class="sred"/>
+<path d="M491 176L487 183L483 176" stroke-width="5" fill="none" class="spaper"/>
+<path d="M491 176L487 183L483 176" stroke-width="2" fill="none" class="sred"/>
+<text x="488" y="53" class="fred halo" font-size="17" text-anchor="middle" font-weight="bold">再標本化</text>
+<rect x="113.5" y="189" width="207" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="217" y="217" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">768位置を挿入</text>
+<text x="217" y="239" class="fink" font-size="15" text-anchor="middle">自己注意</text>
+<rect x="352" y="189" width="228" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="466" y="217" class="fred" font-size="17" text-anchor="middle" font-weight="bold">独立した視覚特徴</text>
+<text x="466" y="239" class="fink" font-size="15" text-anchor="middle">交差注意</text>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="265" viewBox="0 0 600 265" role="img" aria-labelledby="caption" data-layout="custom">
+<title id="caption">入力と乱数状態を保存し、逆伝播で区間を再計算する</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f2e8}
+.fink{fill:#23201a}.sink{stroke:#23201a}
+.fsub{fill:#564f46}.ssub{stroke:#564f46}
+.fpaper{fill:#f6f2e8}.spaper{stroke:#f6f2e8}
+.fleaf{fill:#fffdf7}.sleaf{stroke:#fffdf7}
+.fteal{fill:#28584f}.steal{stroke:#28584f}
+.fred{fill:#87432c}.sred{stroke:#87432c}
+.fsage{fill:#dfede6}.ssage{stroke:#dfede6}
+.frose{fill:#f6e2d5}.srose{stroke:#f6e2d5}
+.fsand{fill:#eee8da}.ssand{stroke:#eee8da}
+.fgold{fill:#f4e7c7}.sgold{stroke:#f4e7c7}
+.frule{fill:#988b78}.srule{stroke:#988b78}
+text{font-family:Charter,Georgia,'Hiragino Mincho ProN','Noto Serif JP',serif;font-variant-numeric:tabular-nums}
+.num{font-family:Menlo,'DejaVu Sans Mono',monospace}
+path,rect,line,polyline{stroke-linejoin:round;stroke-linecap:round}
+@supports (paint-order: stroke fill){.halo{paint-order:stroke fill;stroke:var(--paper);stroke-linejoin:round;stroke-width:4}}
+@media (prefers-color-scheme: dark){
+:root{color-scheme:light dark;--paper:#171612}
+.fink{fill:#fff5e3}.sink{stroke:#fff5e3}
+.fsub{fill:#dfd4c2}.ssub{stroke:#dfd4c2}
+.fpaper{fill:#171612}.spaper{stroke:#171612}
+.fleaf{fill:#292720}.sleaf{stroke:#292720}
+.fteal{fill:#9fdfc7}.steal{stroke:#9fdfc7}
+.fred{fill:#ffb391}.sred{stroke:#ffb391}
+.fsage{fill:#203b34}.ssage{stroke:#203b34}
+.frose{fill:#452d24}.srose{stroke:#452d24}
+.fsand{fill:#302e25}.ssand{stroke:#302e25}
+.fgold{fill:#43351b}.sgold{stroke:#43351b}
+.frule{fill:#b4a58c}.srule{stroke:#b4a58c}
+}</style>
+<text x="16" y="25" class="fsub halo" font-size="17" text-anchor="start" font-weight="bold">時間</text>
+<path d="M77 19L581 19" stroke-width="4.5" fill="none" class="spaper"/>
+<path d="M77 19L581 19" stroke-width="1.5" fill="none" class="ssub"/>
+<path d="M574 15L581 19L574 23" stroke-width="4.5" fill="none" class="spaper"/>
+<path d="M574 15L581 19L574 23" stroke-width="1.5" fill="none" class="ssub"/>
+<rect x="17.5" y="48" width="151" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="93" y="76" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">順伝播</text>
+<text x="93" y="98" class="fink" font-size="16" text-anchor="middle">区間を計算</text>
+<path d="M173 80L207 80" stroke-width="5" fill="none" class="spaper"/>
+<path d="M173 80L207 80" stroke-width="2" fill="none" class="steal"/>
+<path d="M200 76L207 80L200 84" stroke-width="5" fill="none" class="spaper"/>
+<path d="M200 76L207 80L200 84" stroke-width="2" fill="none" class="steal"/>
+<rect x="210.5" y="48" width="171" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="296" y="76" class="fsub" font-size="17" text-anchor="middle" font-weight="bold">境界を保存</text>
+<text x="296" y="98" class="fink" font-size="15" text-anchor="middle">中間値を解放</text>
+<path d="M385 80L416 80" stroke-width="5" fill="none" class="spaper"/>
+<path d="M385 80L416 80" stroke-width="2" fill="none" class="steal"/>
+<path d="M409 76L416 80L409 84" stroke-width="5" fill="none" class="spaper"/>
+<path d="M409 76L416 80L409 84" stroke-width="2" fill="none" class="steal"/>
+<rect x="422.5" y="48" width="159" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="502" y="76" class="fteal" font-size="17" text-anchor="middle" font-weight="bold">出力勾配</text>
+<text x="502" y="98" class="fink" font-size="15" text-anchor="middle">後続層から</text>
+<rect x="17.5" y="160" width="151" height="64" rx="4" class="fsand ssub" stroke-width="1.5"/>
+<text x="93" y="188" class="fsub" font-size="17" text-anchor="middle" font-weight="bold">入力を保存</text>
+<text x="93" y="210" class="fink" font-size="15" text-anchor="middle">乱数状態も保持</text>
+<path d="M93 117L93 156" stroke-width="5" fill="none" class="spaper"/>
+<path d="M93 117L93 156" stroke-width="2" fill="none" class="ssub"/>
+<path d="M97 149L93 156L89 149" stroke-width="5" fill="none" class="spaper"/>
+<path d="M97 149L93 156L89 149" stroke-width="2" fill="none" class="ssub"/>
+<path d="M174 192L207 192" stroke-width="5" fill="none" class="spaper"/>
+<path d="M174 192L207 192" stroke-width="2" fill="none" class="sred"/>
+<path d="M200 188L207 192L200 196" stroke-width="5" fill="none" class="spaper"/>
+<path d="M200 188L207 192L200 196" stroke-width="2" fill="none" class="sred"/>
+<rect x="210.5" y="160" width="171" height="64" rx="4" class="frose sred" stroke-width="1.5"/>
+<text x="296" y="188" class="fred" font-size="18" text-anchor="middle" font-weight="bold">再計算</text>
+<text x="296" y="210" class="fink" font-size="16" text-anchor="middle">選択を再現</text>
+<path d="M501 116L501 135L294 135L294 156" stroke-width="5" fill="none" class="spaper"/>
+<path d="M501 116L501 135L294 135L294 156" stroke-width="2" fill="none" class="sred"/>
+<path d="M298 149L294 156L290 149" stroke-width="5" fill="none" class="spaper"/>
+<path d="M298 149L294 156L290 149" stroke-width="2" fill="none" class="sred"/>
+<path d="M385 192L416 192" stroke-width="5" fill="none" class="spaper"/>
+<path d="M385 192L416 192" stroke-width="2" fill="none" class="steal"/>
+<path d="M409 188L416 192L409 196" stroke-width="5" fill="none" class="spaper"/>
+<path d="M409 188L416 192L409 196" stroke-width="2" fill="none" class="steal"/>
+<rect x="422.5" y="160" width="159" height="64" rx="4" class="fsage steal" stroke-width="1.5"/>
+<text x="502" y="188" class="fteal" font-size="18" text-anchor="middle" font-weight="bold">逆伝播</text>
+<text x="502" y="210" class="fink" font-size="16" text-anchor="middle">完了後に解放</text>
+<text x="300" y="255" class="fsub halo" font-size="17" text-anchor="middle">永続的な倍率の統計量は一度だけ進める。</text>
+</svg>
