@@ -31,18 +31,11 @@ flowchart TD
 
 ## 画像の費用を三つの単位で見積もる
 
-一辺14画素のパッチを使い、接続層で縦横2枚ずつをまとめる例を考える。28の倍数に余白を足し、追加タイルと境界記号を除く。高さ $H$、幅 $W$ に対してデコーダーが受け取る位置数は次のようになる。
+一辺14画素のパッチを使い、接続層で縦横2枚ずつをまとめる例を考える。縦横がそれぞれ28の倍数になるように余白を足し、追加タイルと境界記号を除く。画像の高さを $H$、幅を $W$ とすると、デコーダーが受け取る位置数は次のようになる。
 
-```mermaid
-flowchart TD
-    A["Pixels and coordinates"] --> B["Contextual patch features"]
-    B --> C["Project and insert"]
-    B --> D["Resample to a media bank"]
-    C --> E["Self-attention positions"]
-    D --> F["Cross-attention reads"]
-    E --> G["Grounded answer"]
-    F --> G
-```
+$$
+N_v=\left\lceil H/28\right\rceil\left\lceil W/28\right\rceil.
+$$
 
 896×672画素ならエンコーダーで3,072パッチ、デコーダーで768位置となる。448×336ではそれぞれ768と192になる。縦横を半分にすると、全画像を対象にした密な注意のペア数は16分の1になる。窓を使う場合は計算が変わる。エンコーダーの後で集約しても、そこまでの計算は減らない。
 

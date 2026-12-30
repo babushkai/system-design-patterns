@@ -1,11 +1,42 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   gramExample, prefillExample, promptLength, iterationBudget,
   groupExample, groupSizes, rolloutBudget,
 } from '../.vitepress/theme/components/llmExamples.mjs'
+import { plateFor } from './diagram-id.mjs'
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, a + ' != ' + b)
+
+test('translated LLM examples retain the equations, code, controls and localized figures', () => {
+  const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
+  const { parts } = JSON.parse(read('book.manifest.json'))
+  const sections = ['23-llm-architecture', '24-llm-training', '25-inference-runtime']
+
+  // Compare block types in reading order. Captions, comments and notation may be translated.
+  function examples(path) {
+    const blocks = []
+    const pattern = /^```(\w+)\n([\s\S]*?)^```$|^\$\$\n[\s\S]*?^\$\$$|^<(\w+) \/>$/gm
+    for (const [, language, source, control] of read(path).matchAll(pattern)) {
+      const plate = language === 'mermaid' && plateFor(source)
+      if (plate?.customLayout) {
+        assert.ok(plate.title, `${path} needs a figure title`)
+        assert.equal(plate.name.startsWith('ja-'), path.startsWith('ja/'), path)
+        blocks.push('illustration')
+      } else {
+        blocks.push(language ?? control ?? 'equation')
+      }
+    }
+    return blocks
+  }
+
+  for (const part of parts.filter(p => sections.includes(p.dir))) {
+    for (const { route } of part.chapters) {
+      assert.deepEqual(examples('ja/' + route + '.md'), examples(route + '.md'), route)
+    }
+  }
+})
 
 test('both Gram matrices recover the worked spectrum and the dependent row', () => {
   const { tokens, features, major, minor, stableRank } = gramExample(2)
