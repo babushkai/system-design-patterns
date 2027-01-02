@@ -156,11 +156,14 @@ jobs:
         run: |
           # Source paths in build/sources.txt are relative to build/.
           mapfile -t CHAPTER_FILES < build/sources.txt
-          
+
+          # The runner's Pandoc defaults to plain HTML math, which leaves fractions
+          # and matrices as TeX source. EPUB 3 supports MathML without external scripts.
           cd build
           pandoc \
             --from=markdown+tex_math_dollars \
-            --to=epub \
+            --to=epub3 \
+            --mathml \
             --resource-path=. \
             --output=system-design-patterns.epub \
             --metadata-file=metadata.yaml \
@@ -171,7 +174,7 @@ jobs:
             front-matter.md \
             "${CHAPTER_FILES[@]}"
           
-          echo "EPUB built successfully!"
+          python3 ../scripts/validate_epub_math.py system-design-patterns.epub
           ls -lh system-design-patterns.epub
 
       - name: Upload Artifacts
