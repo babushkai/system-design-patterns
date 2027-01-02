@@ -2,11 +2,13 @@
 
 ## TL;DR
 
-A profile shows attention consuming most of a long prefill. The proposed fix is a larger matrix tile. Before changing it, determine whether the kernel waits on HBM, runs out of registers, stalls at a barrier or spends its time on exponentials. A larger tile saves some loads and can make every other problem worse.
+A long prompt runs out of GPU memory while computing attention. You split the text into two pieces and average their answers. The memory problem goes away. The answer quietly changes. What must pass between the pieces to preserve the result?
 
-The central optimization in FlashAttention is to carry a small sufficient statistic across tiles. It computes the same dense attention in real arithmetic while avoiding a quadratic intermediate in high-bandwidth memory. The same reduction lets a decode engine split one long history across several thread blocks.
+Attention computes a weighted average. For each group of positions keep **how much weight it carries** and **what it contributes**, along with the largest score so far to keep the arithmetic stable. FlashAttention uses this idea to process small blocks of data, called tiles, without saving the full table of scores in device memory.
 
 ## Follow the Bytes
+
+A **kernel** is a program the GPU runs across many threads. For attention, start by asking what that program writes out. Imagine making a table with a row per query and a column per key. Twice as many tokens means twice as many rows *and* twice as many columns. The final output still needs just one vector per row.
 
 For one batch element, 32 query heads and 8,192 positions, a full BF16 score tensor alone occupies $32\cdot8192^2\cdot2=4$ GiB. Storing a separate probability tensor at the same precision doubles that footprint. Writing and then rereading just one of these tensors moves 8 GiB. A causal mask removes nearly half the useful pairs. A dense rectangular allocation still occupies the whole rectangle.
 
@@ -25,6 +27,17 @@ flowchart TD
 
 ## Derive the Online Softmax
 
+Try one row with values 2, 5 and 9. Suppose their weights before normalization are 1, 2 and 4. Read the first two together and the last one separately.
+
+| Tile | Sum of weights | Weighted sum | Local average |
+|---|---:|---:|---:|
+| First two values | $1+2=3$ | $1\times2+2\times5=12$ | 4 |
+| Last value | 4 | $4\times9=36$ | 9 |
+
+Averaging 4 and 9 gives 6.5. The correct answer is $(12+36)/(3+4)=48/7$, about 6.86. We can discard each tile after we record the two sums. We divide only once, at the end.
+
+Softmax produces these weights by exponentiating scores. Large exponents can overflow. Subtracting the same maximum score from every score rescales both sums equally, leaving the quotient unchanged. The catch is that we discover the maximum as we go.
+
 For one query, define $s_j=q^\top k_j/\sqrt d$ on allowed positions. For a nonempty tile $A$, keep a maximum, a scalar denominator and a vector numerator,
 
 $$
@@ -33,7 +46,7 @@ m_A=\max_{j\in A}s_j,\qquad
 u_A=\sum_{j\in A}e^{s_j-m_A}v_j.
 $$
 
-To merge two disjoint tiles set $m=\max(m_A,m_B)$ and move both sums into the same exponent frame,
+When a new tile raises the maximum, earlier weights are now on the wrong scale. Set $m=\max(m_A,m_B)$ for disjoint tiles $A$ and $B$. Multiplying by $e^{m_A-m}$ puts the old sums on the new scale. Do the same for the other tile.
 
 $$
 \ell=e^{m_A-m}\ell_A+e^{m_B-m}\ell_B,\qquad
@@ -42,7 +55,7 @@ $$
 
 Each term now contains $e^{s_j-m}$, so $u/\ell$ is exactly the softmax-weighted output of the union. The merge is associative in real arithmetic. Floating-point reduction order changes low bits. Do not average the two normalized outputs directly because their probability masses differ.
 
-For scores $(0,\log 2)$ and scalar values $(2,5)$, the first tile gives $(m,\ell,u)=(\log 2,1.5,6)$. A second tile with score $\log 4$ and value 9 gives $(\log 4,1,9)$. The previous denominator and numerator shrink by one half. The merged result is $12/1.75=48/7\approx6.857$. Averaging the tile outputs 4 and 9 gives 6.5, a silent error.
+Return to the table. Scores $(0,\log 2)$ give the first tile $(m,\ell,u)=(\log 2,1.5,6)$. The last score $\log 4$ gives the second tile $(\log 4,1,9)$. The new maximum halves the first tile's sums, so the answer is $(3+9)/(0.75+1)=48/7$. We recovered the same result without ever writing all three weights together.
 
 ```text
 m, mass, numerator = -infinity, 0, zeros(d_value)
@@ -99,6 +112,8 @@ The empty tile stands for an all-masked range. Remove the rescaling of just the 
 
 ## Mapping the Reduction to CUDA and Triton
 
+There are two kinds of boundaries to keep straight when implementing this calculation. A tile boundary divides the work. A causal boundary determines what the model is allowed to see. If a tile starts halfway through a document, its first query can still read all earlier keys in that document.
+
 A CUDA block or Triton program can own a tile of query rows for one batch-head pair. Index the query tile from a program ID. Load contiguous head dimensions with aligned vector accesses when possible. Compute the physical page once per contiguous KV run, and apply causal and padding tests using **logical** coordinates. A chunk that starts at position 1,536 needs the lower triangle shifted by 1,536. Using a square mask starting at zero can leave a one-token decode attending only to the first key.
 
 For 128 query rows, 128 key rows and width 128, each BF16 Q, K or V tile is 32 KiB. Staging one Q plus two K/V buffer pairs uses 160 KiB before padding and metadata. A 128 by 128 FP32 output accumulator represents another 64 KiB distributed across threads if kept in registers. These estimates describe the storage needed by this particular layout. Actual code may stream Q, use tensor memory or subdivide rows. Check the compiler's register report and dynamic shared memory against the target architecture.
@@ -152,6 +167,18 @@ The row correction follows because $\sum_j P_{ij}dP_{ij}=dO_i^\top O_i$. Then $d
 ## Decision Framework
 
 Start with a straightforward FP32 implementation for tiny tensors. Test forward and backward across lengths one below, equal to and one above every tile and page boundary. Include extreme finite scores, noncontiguous pages and mixed lengths. Compare output and gradient error distributions under each supported precision. Profile with device events after warm-up, then verify the speedup survives a mixed service trace. Never infer user latency directly from isolated kernel throughput.
+
+## What Could a Plausible Average Hide?
+
+Two tiles each contain one value. The scores are 0 and $\log 3$, and the values are 2 and 10. The GPU returns 6. Which shortcut would give that result? What second check could expose a masking bug?
+
+::: details Check your reasoning
+
+With weights 1 and 3 the result should be $(2+30)/4=8$. Averaging the two local answers equally gives 6. This is a hypothesis. Compare the running maxima, weights and numerators against the scalar reference to verify it.
+
+Now mask the second key. The output should be 2. Repeat with the second key just across a tile boundary. A failure only at that split directs attention to how the kernel maps its local offsets to sequence positions.
+
+:::
 
 ## Key Takeaways
 

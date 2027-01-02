@@ -2,13 +2,15 @@
 
 ## TL;DR
 
-A document assistant reads a total correctly on a clean invoice and returns the subtotal on a scan from a phone. Increasing the language model's context limit helps only if the digits survive image preprocessing. Enlarging every image can turn a local recognition error into a queueing problem for every other request.
+A customer photographs an invoice. The assistant reads the subtotal of 600 euros and misses the total of 650 below it. A clean scan works. Before paying for a larger language model, look at the exact pixels that reached the vision model. Can you still read the 5?
 
-Trace a piece of evidence from the original media to the response. The encoder's input, the features admitted to the language model and the units emitted to the user have different costs and different failure modes. Set a budget and an evaluation target for each.
+Run the page and a sharp crop of the total through the same pipeline. This comparison helps locate where the evidence disappears. It also gives you a way to price a targeted fix against the cost of enlarging every page in the queue.
 
 ## Locate the Information Bottleneck
 
-A vision transformer cuts a normalized image into patches and projects each flattened patch to a vector. Positional information lets an encoder distinguish two identical symbols in different columns. Encoder blocks contextualize these vectors before a connector maps them into the language model's representation. A patch projection can discard detail. A pooled feature may also summarize evidence from much more than its nominal patch.
+The language model needs numbers it can use alongside text. A vision encoder divides the resized page into small squares called **patches**, converts each square to a vector and mixes information across the page. Position matters. The same digits next to “subtotal” and “total” mean different things. A **connector** turns the encoder's output into features the language model can read.
+
+If the resized image has already lost the 5, start with the camera or resize policy. If the crop works but the page fails, try a crop that includes both labels. Correct digits with the wrong label point to a layout problem. A successful tight crop alone leaves both explanations open.
 
 A LLaVA-style connector projects visual features to the decoder width and inserts them into the embedding sequence at designated positions. Causal text after the image can attend to them in every ordinary self-attention layer. A text token preceding the image cannot. Within the visual span, an upstream bidirectional encoder may already have mixed information from the entire image. Inspect both masks before drawing conclusions about causality.
 
@@ -29,7 +31,9 @@ Compare these designs on the smallest feature the user needs to distinguish. Cap
 
 ## Price an Image in Three Units
 
-Consider an illustrative encoder with a 14-pixel patch edge and a connector that merges each two-by-two group of patches. Allow padding to a multiple of 28, no extra tiles and no boundary tokens in this count. With height $H$ and width $W$ the decoder receives
+A request pays for the number of patches the encoder sees, the positions the decoder receives, and the text or audio it generates. A connector can change the second count without changing the first.
+
+For example, a 56 by 56 pixel crop contains four rows of four 14-pixel patches. Merge each two-by-two group after encoding and only four positions enter the decoder. For height $H$ and width $W$ in pixels, pad to multiples of 28 and assume no extra tiles or boundary tokens. The same counting rule gives
 
 $$
 N_v=\left\lceil H/28\right\rceil\left\lceil W/28\right\rceil.
@@ -53,6 +57,8 @@ A practical compromise uses a small full page for layout and higher resolution c
 ## Train Alignment and Test Grounding
 
 One training schedule freezes the image encoder and decoder while fitting the connector on paired images and text. Gradients still pass through the frozen decoder to the connector. Instruction tuning then exposes conversational examples and may unfreeze selected blocks. Record which parameters moved, the preprocessing revision and the ratio of images, text and valid target tokens in each batch. Equal example counts can hide a large change in supervised weight.
+
+Imagine the input has hundreds of image positions and the answer is the short text “650 EUR”. We want to teach the model to produce that answer given the page. Mark the answer tokens as targets and let the rest supply context. The mask below records that choice.
 
 For an answer-only causal objective, use $m_t=1$ at supervised target tokens and zero at ignored positions. With media $v$ and a text sequence $x$,
 
@@ -99,6 +105,18 @@ The example assumes one inserted position per feature row. A real plan also desc
 ## Decision Framework
 
 Build a frontier of grounded task success against encoder milliseconds, occupied decoder pages and time to the first useful output. Sweep resolution and frame sampling independently. Re-run at peak concurrency with long and short inputs mixed. Choose a bounded representation for stable budgets if it preserves critical evidence. Use adaptive resolution when additional detail demonstrably changes answers and the scheduler can reserve for the tail. Report rejected or truncated inputs alongside successful ones.
+
+## Is a Second View Worth the Cost?
+
+Compare one 896 by 672 page with a 448 by 336 overview plus a 224 by 112 crop of the total. Merge each two-by-two group of 14-pixel square patches into one decoder position. Each position costs 128 KiB. Ignore boundary tokens. How much cache does the second plan save? What failure might make you reject it?
+
+::: details Check your reasoning
+
+The full page uses 768 positions. The overview uses 192 and the crop adds $8\times4=32$, giving 224. The difference is 544 positions, or 68 MiB of KV memory. Count both encoder calls when measuring latency.
+
+A selector that chooses the subtotal can discard the very evidence the crop was meant to preserve. Test rotated receipts and layouts with adjacent totals. Compare the automatic crop with a correctly selected crop on the same pages.
+
+:::
 
 ## Key Takeaways
 

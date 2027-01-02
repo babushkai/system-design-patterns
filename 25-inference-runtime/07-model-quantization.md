@@ -2,13 +2,15 @@
 
 ## TL;DR
 
-A four-bit checkpoint fits on a smaller accelerator. At batch one it decodes faster, yet prompt processing slows down and the service drops more long conversations. The file size changed one part of the system. Unpacking, activation ranges, attention history and scheduler capacity still determine whether the deployment wins.
+The four-bit model fits on a smaller GPU and starts producing wrong invoice totals on one document type. You kept the same model architecture. How can changing the way numbers are stored affect one input so much more than another?
 
-Specify a format for each tensor, identify the kernel that will consume it and choose an error budget tied to user outcomes. Keep the floating-point checkpoint and a reference unpacker available throughout qualification.
+**Quantization** replaces a range of numbers with a smaller set of choices. A single large weight can force two small neighbors to round to zero. Trace one group through rounding and back, then use real inputs to decide whether to change the group size, preserve more precision or fix the code that reads the weights.
 
 ## Decode One Group by Hand
 
-For a symmetric signed integer example, reserve codes $-7$ through $7$ and leave the remaining four-bit pattern unused. For each nonzero group choose $s=\max_i|w_i|/7$. With nearest rounding,
+Imagine a number line marked every 0.4 units. The nearest mark to 0.12 is 0. The nearest to 0.31 is 0.4. Instead of storing those marks as floating-point values, we can store their indices, 0 and 1, plus the spacing they share. That spacing is the **scale**.
+
+Why 0.4? Our four weights are $(0.12,-0.15,0.31,2.8)$. Use integer codes from $-7$ to $7$, leaving one four-bit pattern unused. To reach the largest magnitude, 2.8, in seven steps we need a step of $2.8/7=0.4$. In general, for a nonzero group set $s=\max_i|w_i|/7$. Divide by the scale, round to the nearest code and multiply back to recover the approximate weight.
 
 $$
 q_i=\operatorname{clip}(\operatorname{round}(w_i/s),-7,7),\qquad
@@ -17,7 +19,14 @@ $$
 
 Use a positive sentinel scale and zero codes for an all-zero group. Define rounding at ties, the encoding of negative codes, nibble order and the tail of a partial group. An affine format with a zero point instead reconstructs $s(q_i-z)$. A codebook format looks up a value indexed by a code. A loader that interprets either as this symmetric integer scheme will produce the right shape and the wrong function.
 
-Take four weights $(0.12,-0.15,0.31,2.8)$. Their shared scale is 0.4. The codes are $(0,0,1,7)$ and the reconstructed weights are $(0,0,0.4,2.8)$. With two groups of two, the first pair uses scale $0.15/7$ and reconstructs approximately $(0.129,-0.15)$. Smaller groups rescued two coordinates by increasing metadata and the number of distinct scales the kernel must load.
+| Original weight | Divide by 0.4 | Stored code | Reconstructed weight |
+|---:|---:|---:|---:|
+| 0.12 | 0.30 | 0 | 0 |
+| -0.15 | -0.375 | 0 | 0 |
+| 0.31 | 0.775 | 1 | 0.4 |
+| 2.8 | 7 | 7 | 2.8 |
+
+Now split the four weights into two pairs. The first pair gets its own scale of $0.15/7$. It reconstructs as approximately $(0.129,-0.15)$. We recovered two useful coordinates by spending space and bandwidth on an extra scale.
 
 ```mermaid
 flowchart TD
@@ -33,13 +42,15 @@ For 128 four-bit weights and one FP16 scale, the group occupies 66 bytes, or 4.1
 
 ## Measure Error Where the Layer Is Used
 
-Stack calibration inputs as rows of $X$ and write $E=W-\widehat W$. For a linear layer, the local reconstruction criterion is
+Treat those four weights as one output column. On input $(10,0,0,0)$ the layer should return 1.2. With one shared scale it returns zero. On $(0,0,0,10)$ it returns 28 both ways. If the calibration set only exercises the fourth input, even a perfect score misses the first failure.
+
+To measure this effect across a sample, stack its inputs as rows of $X$ and call the rounding error $E=W-\widehat W$. The [feature Gram matrix](../23-llm-architecture/01-linear-algebra.md) weights each direction by how much these inputs use it.
 
 $$
 \lVert X E\rVert_F^2=\operatorname{tr}(E^\top X^\top X E).
 $$
 
-For the single output in the example, an input $(10,0,0,0)$ loses 1.2 units of output with the shared scale. An input $(0,0,0,10)$ loses none. A weight-only error report cannot distinguish those workloads. Even perfect matching on a calibration matrix leaves error unconstrained in its null space.
+Build a separate calibration slice from the failing document family and inspect which input features have large values there. A direction absent from the calibration sample lies in its null space. The measured error places no bound on what happens in that direction.
 
 GPTQ uses approximate second-order information to compensate remaining weights as coordinates are quantized. For one output column under squared reconstruction error, the Hessian is $2X^\top X$. Near-duplicate features can make the system poorly conditioned. Inspect damping and calibration coverage before blaming the bit width. AWQ uses observed activation magnitudes to identify salient channels and search for rescaling that protects their contribution under group quantization.
 
@@ -78,6 +89,8 @@ Recent FP4 attention work such as ScaleShift studies a regime in which faster re
 
 ## Separate Conversion Bugs From Model Degradation
 
+Keep a slow, straightforward implementation that decodes the stored codes one by one. If it agrees with the GPU and both get the invoice wrong, the next experiment is about representation. If the same codes and scales produce different results, check the implementation first. The following four runs separate those questions.
+
 ```text
 reference = floating_point_forward(example)
 transformed = forward_without_rounding(example)
@@ -104,6 +117,18 @@ When post-training quantization misses the acceptance target, try higher precisi
 ## Decision Framework
 
 Select candidates against the binding constraint. Test weight formats for decode bandwidth, activation formats for large matrix work and KV formats for history capacity. Compare each path with the same model, workload, sampling policy and quality gate. Choose a rollout only when successful requests within deadline per unit cost improve and the previous artifact can still be restored.
+
+## Is the Error in the File or the Kernel?
+
+For weights $(0.12,-0.15,0.31,2.8)$ the file contains codes $(0,0,1,7)$ and scale 0.4. On input $(0,0,10,0)$ the floating-point model returns 3.1, the reference unpacker returns 4.0 and the GPU returns 0. Which difference can a smaller group fix?
+
+::: details Check your reasoning
+
+Rounding 0.31 to 0.4 explains the change from 3.1 to 4.0. A smaller group can help if it separates 0.31 from 2.8. Splitting into the two adjacent pairs above leaves them together and does nothing for this input.
+
+The gap from 4.0 to 0 is unexplained by rounding. Test one nonzero input at a time and compare the unpacked codes, group offsets and scale loads before changing the format.
+
+:::
 
 ## Key Takeaways
 

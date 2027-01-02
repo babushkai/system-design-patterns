@@ -2,19 +2,23 @@
 
 ## TL;DR
 
-Eight requests each have 4,101 computed positions. They fit in the KV pool today. Can all eight generate another 251 positions without eviction? The answer depends on the physical pages they share, how growth is reserved and whether an in-flight kernel still owns a page the allocator calls free.
+Eight people ask different questions about the same document. Each conversation needs 544 MiB at its promised length. You have 4 GiB available. Can the server accept all eight? Eight private copies need 4,352 MiB. Sharing the first 256 MiB across the group brings that down to 2,560 MiB.
 
-A KV cache stores derived model state. Its correctness contract is exact prefix identity under compatible computation, a stable mapping from logical positions to physical storage and a lifetime that covers every asynchronous reader. Its performance contract is the time and memory saved after accounting for lookup, transfer and eviction.
+That saving depends on **where the conversations first differ**. Work out which pages can be shared, how much private space each reply can still consume and when a cancelled request actually gives its pages back. Those three decisions determine whether the next request fits.
 
 ## From Model Shape to a Page Table
 
-Use 32 layers with eight KV heads of width 128, two bytes per element and equal key and value widths. The logical payload per position is
+Each time the model writes a new token, attention looks back at earlier tokens. The **key** for an earlier position helps determine how strongly to attend to it. The **value** supplies information to the new token. A key–value (KV) cache keeps those vectors so the model can read them again without recomputing the document.
+
+Price one position first. Our example model stores eight pairs of vectors at each of 32 layers. Each vector has 128 numbers, each taking two bytes. Counting both the key and the value gives
 
 $$
 b_{\mathrm{KV}}=2\cdot32\cdot8\cdot128\cdot2=131{,}072\ \text{bytes}.
 $$
 
-That is 128 KiB. A logical page covering 16 positions costs 2 MiB across all layers. Actual allocators may maintain separate layer pools or pack heads differently. This example uses one common page index across layers and a single unsharded pool after subtracting weights, workspace, graph buffers and a safety margin.
+That is 128 KiB. The document's first 2,048 positions therefore cost 256 MiB. A server can allocate space in fixed-size **pages**. With 16 positions per page we allocate 2 MiB at a time. The document occupies 128 complete pages.
+
+Assume a single unsharded 4 GiB pool after the model weights, workspace, graph buffers and a safety margin have been set aside. This gives 2,048 page slots. We use a common page index across layers. Actual allocators may maintain separate layer pools or pack heads differently.
 
 For logical position $t$ and page size $B$, the sequence table maps $\lfloor t/B\rfloor$ to a physical page, and $t\bmod B$ gives the offset. If a sequence maps to pages $[17,4,91]$, position 35 is in page 91 at offset three. Position IDs and causal masks still use 35. A kernel consumes the mapping and length together. Stale length can expose unwritten values even if the table itself is correct.
 
@@ -31,13 +35,15 @@ A page table removes the need to reserve one contiguous maximum-length region fo
 
 ## Admission Under Shared Prefixes
 
-Assume one sharing domain, $N$ equal-length requests, $T$ computed positions per request, $C$ common leading positions and $R$ additional positions reserved per request. Share only complete immutable pages. Any partially shared tail becomes private. Let $S=\lfloor C/B\rfloor$. The required number of page slots is
+Each conversation has 4,101 computed positions. We promise room for 251 more. At the limit, $4{,}101+251=4{,}352$ positions fill 272 pages. Each request can point to the same 128 immutable pages for the document, then use 144 private pages. The server needs $128+8\times144=1{,}280$ physical pages, or 2,560 MiB. This assumes all eight requests may share data and have identical state for those positions.
+
+Generalize the calculation to $N$ equal-length requests with $T$ computed positions, $R$ reserved positions and a common prefix of length $C$. Divide by the page size $B$. Round the shared prefix **down** to $S=\lfloor C/B\rfloor$ complete pages. Round each conversation's total **up** to cover its last partial page. Charge the shared pages once.
 
 $$
 P_{\mathrm{reserved}}=S+N\left(\left\lceil\frac{T+R}{B}\right\rceil-S\right).
 $$
 
-For a 4 GiB pool and 16-position pages, there are 2,048 slots. Take $T=4101$, $C=2048$ and $R=251$. Each request needs 272 pages at its limit. There are 128 shared pages and 144 private pages per sequence.
+Compare the physical allocation now with the promise at the end of generation. The pool has 4,096 MiB available.
 
 | Eight requests | Current allocation | Including growth reserve | Fits 4 GiB at the limit? |
 |---|---:|---:|---|
@@ -46,13 +52,27 @@ For a 4 GiB pool and 16-position pages, there are 2,048 slots. Take $T=4101$, $C
 
 At the current length each private tail has 11 unused positions. Across eight requests that is 11 MiB of rounding. Some future tokens occupy this slack, so reserved bytes increase by only 240 MiB under sharing. With the full reserve, $\lfloor(2048-128)/144\rfloor=13$ such sequences fit. Without sharing only seven fit. These are memory ceilings. Compute, link bandwidth or an inter-token deadline can impose a lower concurrency limit.
 
+A reservation is a promise of future slots. An engine can grant credits now and allocate pages on demand. Count reserved but unmaterialized slots once, and convert credits atomically to allocations as the sequence grows. An optimistic scheduler can overcommit by policy, but it must name the victim, replay cost and maximum stall when several sequences grow together.
+
+## Can One More Shared Token Admit Another Request?
+
+A 4 GiB pool holds pages of 16 positions costing 2 MiB per page. Each of eight requests has 4,101 computed positions and another 251 reserved for growth. The common prefix is now 303 positions long. Predict whether all eight fit. Then move the first difference one position later, to make 304 positions common. Why should one token matter?
+
 <KvBudget />
 
-A reservation is a promise of future slots. An engine can grant credits now and allocate pages on demand. Count reserved but unmaterialized slots once, and convert credits atomically to allocations as the sequence grows. An optimistic scheduler can overcommit by policy, but it must name the victim, replay cost and maximum stall when several sequences grow together.
+::: details Check your reasoning
+
+With 303 common positions we share 18 full pages. Each shared page replaces eight private copies with one, saving $7\times2=14$ MiB. Starting from 4,352 MiB, the server needs $4{,}352-18\times14=4{,}100$ MiB. That is 4 MiB too much.
+
+At 304 positions the nineteenth page becomes shareable. Memory drops to 4,086 MiB, leaving 10 MiB. The eighth request fits the memory budget. We still have to check whether the engine can serve all eight on time.
+
+:::
 
 ## Find a Reusable Prefix
 
-Two prompts ending in the same paragraph do not in general have the same K/V for that paragraph. Earlier hidden states influence later keys and values. A radix tree can store token runs on edges and split them at a new branch. A block directory can identify each full page by its predecessor and its own ordered IDs. Both approaches need the entire causal lineage.
+Why insist on the **beginning** of the conversation? Suppose the first customer message names contract A and the second customer's names contract B. The same paragraph follows both. In later layers a token in that paragraph may already carry information from the contract name. Equal text at the end does not establish equal state.
+
+Match ordered token IDs from the start under the same computation. A radix tree can split a stored token sequence at the first difference. A block directory can identify each page by its predecessor and its own IDs. Both preserve the history that influenced the page.
 
 Include the effective model revision, adapters, position settings, attention policy and actual input embeddings where token IDs alone are insufficient. Two images represented by identical placeholder IDs still need distinct identities. Include tenant or authorized sharing scope before lookup. Avoid exposing a cross-tenant timing signal through a globally reusable private prompt. The [vLLM prefix design](https://docs.vllm.ai/en/v0.31.0/design/prefix_caching/) describes per-request salting. Authorization and namespace assignment remain service responsibilities.
 
@@ -105,9 +125,9 @@ Test a cold run, exact reuse, an adapter change, a tenant change, a fork, a canc
 
 ## Key Takeaways
 
-1. Logical tokens, unique pages, free pages and promised growth are different units.
-2. Matching the causal prefix is necessary. A compatible representation and a protected lifetime are also required.
-3. Recompute can beat a remote hit. Measure the path that returns useful output first.
+1. Share only pages whose inputs, model state and access permissions match. Round private tails up and account for future growth.
+2. Cancellation stops new work. The last reader determines when memory can be reused.
+3. A remote hit can cost more than recomputing the prompt. [Compare correct answers delivered on time](06-inference-performance.md) before choosing the faster path.
 
 ## References
 

@@ -2,11 +2,15 @@
 
 ## TL;DR
 
-A sparse model uses two experts per token. During a multilingual launch one host saturates its network while the median GPU is half idle. Adding replicas of the whole model increases the bill without explaining the bottleneck. Start with the matrix of assignments from source ranks to expert owners and the time each destination finishes.
+After a multilingual launch, one machine's network link fills up while half the GPUs have time to spare. The model chooses only two of its 64 expert networks for each token. Why does adding a second copy of the whole model look like such an expensive fix?
 
-A mixture of experts (MoE) trades conditional computation for routing, weight residency and synchronization. Capacity planning needs three quantities that a single parameter count hides. How many weights must be available, how many each token uses and how many distinct matrices the whole batch touches.
+Follow a token to both experts and back. The model pays for two evaluations on that token, enough memory to hold the available experts, and a wait for the slower return. To decide what to move, count the work by expert **and** the bytes by network link.
 
 ## The Routing Contract
+
+A mixture of experts (MoE) gives the feed-forward part of a Transformer several possible networks. A small learned **router** chooses which ones process the current token. An expert is a set of weights. Its name alone tells you nothing about which languages will use it.
+
+Try three experts, A, B and C. Suppose the router gives them relative strengths 6, 3 and 1, and keeps A and B. If A returns 12 on one coordinate and B returns 3, combining them in proportion to their selected strengths gives $(6\times12+3\times3)/9=9$. Dividing by all ten units instead gives 8.1. The same experts ran both times. The difference came from the rule for combining their answers.
 
 Replace a dense feed-forward branch with a set of experts $F_e$. For one hidden state $x$ a router produces logits $z=W_rx$. In a simple top-$k$ implementation, select the largest $k$ logits, normalize over those indices $S$ and compute
 
@@ -14,7 +18,7 @@ $$
 y=\sum_{e\in S}\frac{\exp(z_e)}{\sum_{j\in S}\exp(z_j)}F_e(x).
 $$
 
-For logits $(\log 6,\log 3,0)$ and $k=2$, the two weights are $2/3$ and $1/3$. Taking a full softmax and keeping the top two **without** renormalization yields 0.6 and 0.3. These rules have different output scales. With $k=1$ the first rule gives a constant weight of one and no gradient through that weight to the router. A Switch-style gate can retain the selected full-softmax probability. Preserve the checkpoint's activation, grouping, tie-breaking, scaling and normalization.
+For the example $z=(\log 6,\log 3,0)$, normalizing over the chosen two gives weights $2/3$ and $1/3$. Applying softmax to all three first and retaining the chosen entries gives 0.6 and 0.3. The distinction also affects learning. With $k=1$ the first rule gives a constant weight of one and no gradient through that weight to the router. A Switch-style gate can retain the selected full-softmax probability. Preserve the checkpoint's activation, grouping, tie-breaking, scaling and normalization.
 
 A shared expert runs for every token alongside routed experts. It can absorb common transformations while smaller routed experts specialize. Its weights and compute belong in every active-token budget. More, narrower experts can expose useful combinations and also shrink the matrix multiplies until they underutilize the device.
 
@@ -32,6 +36,8 @@ flowchart TD
 ## Count the Weights at Three Scales
 
 Use a single layer with 64 independent gated experts of width 2,048 and model width 4,096. Exclude the router, shared branches and attention for this comparison. Each expert has $3\cdot4096\cdot2048=25{,}165{,}824$ parameters, or 48 MiB at BF16. The layer holds 3 GiB in expert weights. Top-two routing activates 96 MiB worth of parameters for one token. That number is neither the full resident size nor a fixed per-token HBM transfer.
+
+Suppose the first token selects A and B from those 64 experts. If the next token also selects A and B, the batch touches two experts. If it selects C and D, the batch touches four. This is why a two-expert calculation per token tells you so little about the weights a batch needs to read. To estimate the spread, count how often an expert escapes selection.
 
 Under independent uniform choices across tokens with two distinct experts per token, the probability a given expert is untouched after $N$ tokens is $(1-2/64)^N$. By linearity of expectation,
 
@@ -78,7 +84,9 @@ A router z-loss penalizes squared log-sum-exp of logits to control their magnitu
 
 Replay a fixed request trace and record the expert histogram per layer and rank for prefill and decode separately. Prefill has many rows per matrix. Decode may spend more time on launches, dispatch and waiting than arithmetic. A global average over both phases often recommends the wrong placement.
 
-Assume two experts each receive 15% of assignments and share a destination. Moving one helps if the destination compute is saturated. If both are fed from one remote source, the source link can remain saturated. Replication helps only when the dispatcher spreads work across copies with identical versions. Budget extra memory, invalidate stale replicas on adapter or weight updates, and compare the output against a single-owner reference.
+Suppose two experts each receive 15% of assignments and both live on one host. Check when the last input arrives and when computation finishes. If input arrives early and execution runs late, moving one expert may help. If both receive all their work through the same saturated source link, moving the destination leaves that bottleneck in place.
+
+A replica only helps if the dispatcher spreads work across copies with identical versions. Budget extra memory, invalidate stale replicas on adapter or weight updates, and compare the output against a single-owner reference.
 
 ## Failure Modes
 
@@ -92,6 +100,18 @@ Assume two experts each receive 15% of assignments and share a destination. Movi
 ## Decision Framework
 
 Compare with a dense branch at equal task quality and arrival distribution. Break down latency into route, pack, exchange, expert computation, return and combine. Vary batch size, placement and routing skew independently. Prefer a sparse design when the quality gain or useful computation saved survives the measured cost of residency and the slowest exchange. Preserve a deterministic small-batch implementation as the correctness oracle for every layout change.
+
+## Which Link Is Still Busy?
+
+One source sends 1,000 vectors to A and 1,000 to B. Each vector is 8 KiB. Both experts share a remote machine. The source sends each vector separately. You move B to an idle third machine. What happens to the busiest sender and receiver during dispatch?
+
+::: details Check your reasoning
+
+The source still sends $2{,}000\times8=16{,}000$ KiB. The largest receiver falls from 16,000 to 8,000 KiB. At equal link rates, the sender still sets the same lower bound on transfer time.
+
+Check the source's send queue before buying another destination. The move might still improve execution time. Measure dispatch, expert work and return separately.
+
+:::
 
 ## Key Takeaways
 

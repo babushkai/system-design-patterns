@@ -2,13 +2,29 @@
 
 ## TL;DR
 
-A 2,048-token prompt returns four tokens. How many times does the server process a generated token? In ordinary autoregressive decoding with no speculation, three times. The final prompt position produces the distribution for the first output. The last sampled token may be delivered without ever entering the model.
+The team halves the time the model spends reading your prompt. You press Send and the first word arrives **six milliseconds later** than before. Where did the improvement go?
 
-Keep separate counts of tokens accepted as input, positions whose state has been computed, outputs sampled and bytes acknowledged by the client. A cancellation, cache hit or delayed flush can place these counters at different points. A single tokens-per-second metric cannot reconstruct the request.
+Separate two waits. Before the first word, your request may sit in a queue while the server collects a batch. It then processes the prompt, a step called **prefill**, and picks the first output token. After that, **decode** feeds generated tokens back into the model to predict the next ones. A change that speeds up one stage can lengthen either wait.
+
+**Reading Part 25.** Trace one request here, [size the KV cache](02-kv-cache.md), then [decide whether to ship a faster engine](06-inference-performance.md).
+
+**Go deeper.** Follow time on the GPU into [attention kernels](03-gpu-kernels.md) and [quantization](07-model-quantization.md), queue time into [scheduling](04-inference-engines.md), and pauses between tokens into [speculation](05-advanced-decoding.md) or [worker handoffs](08-distributed-inference.md).
 
 ## A Request Has Several Clocks
 
-Suppose a client lease expires 500 ms after submission. A regional gateway validates the model and policy, resolves an adapter, renders messages and tokenizes. The engine admits work based on actual positions, cache availability, deadline and a bound on output growth. Queue time uses the same deadline as computation. Starting a fresh timeout at each hop can keep a worker busy after the client has gone.
+The model works in **tokens**, pieces of text that can be as short as part of a word. In this illustrative trace the first token is also the first text the user can see. Every interval finishes before the next begins. The new server waits longer for a larger batch and then processes it more efficiently.
+
+| Stage | Original | New |
+|---|---:|---:|
+| Send, validate and tokenize | 12 ms | 12 ms |
+| Wait for a batch | 32 ms | 62 ms |
+| Process the prompt | 48 ms | 24 ms |
+| Select the token and deliver visible text | 8 ms | 8 ms |
+| **Time to first visible output** | **100 ms** | **106 ms** |
+
+Saving 24 ms cost 30 ms in the queue. With a 500 ms deadline, the new version has 394 ms left to finish the response. The queue already spent part of the customer's budget.
+
+Pass that original deadline through the gateway and engine. The gateway checks the policy, resolves the model and adapter, renders messages and counts tokens. The engine decides whether cache space, remaining time and the requested output length allow the request to start. Resetting the timeout at each hop could keep a GPU busy after the client leaves.
 
 ```mermaid
 flowchart TD
@@ -23,13 +39,17 @@ flowchart TD
 
 Instrument submission, admission, first scheduled work, last prompt position ready, first sampled token, first nonempty output at the client and final delivery. A role-only frame or HTTP headers can arrive before useful output. A token can be invisible because its bytes complete a character only after the next token. Expose both engine and user-visible first-output metrics.
 
-For a serial illustrative path, allow 7 ms for request transport, 5 for validation and tokenization, 32 in the queue, 48 for prefill, 2 for sampling and 6 for first-byte delivery. Client time to first useful output is 100 ms. Halving prefill saves 24 ms if nothing else moves. If waiting for a larger batch adds 30 ms, the faster kernel makes the client wait six milliseconds longer. In a real trace add only nonoverlapping spans along the critical path. Use monotonic clocks for local intervals and account for clock uncertainty across hosts.
+The first row above combines 7 ms of request transport and 5 ms of validation and tokenization. The last stage combines 2 ms of sampling and 6 ms of delivery. In a real trace, add only nonoverlapping intervals on the path the client waited for. Use monotonic clocks for local intervals and account for clock uncertainty across hosts.
 
 ## Prefill Computes a Causal Prefix
 
-For prompt IDs $x_0,\ldots,x_{P-1}$, the server knows all input IDs before scheduling. Projections within a layer can therefore process many rows together. The causal mask still limits each query to its past and itself. Layer $l+1$ depends on layer $l$. A prompt processed in parallel does not grant earlier positions access to future text.
+Suppose the prompt contains three tokens A, B and C. The model has all three up front, but it must predict what follows each position using only the text so far. A can read only A. B can read A and B. C can read all three. A **causal mask** enforces these rules even when the GPU processes all three rows together.
 
-At each layer store the keys and values needed for future queries. In the example model each prompt position adds 128 KiB across layers. A cold 2,048-token prompt writes 256 MiB of logical state. The final prompt hidden state passes through the vocabulary head to give logits for $x_P$. A request for prompt log probabilities may require the head at many more positions and can invalidate a capacity estimate based on last-position scoring.
+An **attention head** compares a question about the current position (a query) with a key at each allowed position. The scores determine how much of each position's value to mix into the result. For A, B and C that takes $1+2+3=6$ comparisons per head. For $P$ tokens it takes $P(P+1)/2$ in a dense layer. Rows within one layer can run in parallel. The next layer must wait for the results it needs.
+
+The **key–value (KV) cache** saves those keys and values for future queries. In our example model each prompt position adds 128 KiB across layers. Processing 2,048 tokens from scratch writes 256 MiB to the cache.
+
+The last row of the final layer gives us enough information to choose the first output token. The output projection turns that row into one score, or **logit**, for each possible next token. A client that also asks how likely each prompt token was may need this projection at many more positions. Budget for that work separately.
 
 ### A prefix hit still leaves work
 
@@ -48,8 +68,6 @@ If **all** tokens hit, KV alone may lack the final logits. A runtime can retain 
 Divide a 2,048-token cold prompt into four chunks of 512. The allowed pairs per head in successive chunks are 131,328, 393,472, 655,616 and 917,760. Their sum recovers the full triangle. Equal token counts give increasingly expensive chunks as the visible prefix grows. A scheduler calibrated on the first chunk alone can violate decode deadlines near the end.
 
 Assume a scheduler permits 512 input positions per iteration and reserves one for each of 64 active decode sequences. At most 448 positions remain for new prefill, enough to finish the prompt in five iterations if no reservations change. Decode-first protects streaming gaps but can starve new prompts at saturation. Reserve an explicit share or increase priority with waiting time, and reject work that cannot meet the deadline even with that share.
-
-<PrefillExample />
 
 ```text
 remaining_input = prompt_ids[reused_positions:]
@@ -71,9 +89,23 @@ while output_budget > 0 and lease_is_live(request):
 
 This sketch assumes a nonempty prompt, at least one uncached position, positive granted chunks and capacity reserved before writes. An engine must yield when no work fits and release state on every exit. Stop strings that span tokens require a buffered detokenizer. The loop omits that buffer to expose the position arithmetic.
 
+## Can a Cache Hit Miss the First Deadline?
+
+The engine has 512 positions per iteration. A prompt matches 1,536 of its 2,048 positions in reusable pages. The first iteration must also serve 64 ongoing replies, each needing one position. The new request has time for only one iteration. Can you promise its first token without delaying an existing reply?
+
+<PrefillExample />
+
+::: details Check your reasoning
+
+It needs 512 new positions but only $512-64=448$ are free. Another 64 remain after the first iteration. The request needs a second turn, even though 75% of its prompt was cached.
+
+An idle worker with the same prefix could fit all 512 positions. Check that it has the same state and can deliver on time before routing there. Sending the request to a cold worker would bring back the full 2,048 positions.
+
+:::
+
 ## Decode Advances One Dependency at a Time
 
-For four visible nonterminal outputs with a four-token cap, follow a single request.
+A 2,048-token prompt produces four visible tokens and stops at its output limit. Cover the last column of the table and predict how many times the model has to process a generated token. Assume ordinary one-token sampling, with no speculative work.
 
 | Operation | Positions already computed after the operation | Token newly sampled |
 |---|---:|---|
@@ -107,9 +139,9 @@ Trace one cold request, its warm repeat, a cancellation at each stage and a mixe
 
 ## Key Takeaways
 
-1. The first sampled token ordinarily comes from the last prompt position. The final output need not be cached.
-2. A prefix hit saves projections and part of attention. New queries still read the prefix.
-3. Client progress, device progress and reclamation have different completion events.
+1. Time the first visible output from submission. Add only work that kept the client waiting.
+2. Four sampled tokens can require just three decode passes. Record what the engine computed separately from what it sent.
+3. Compare uncached positions with the space left in the next iteration. Then [check whether the KV cache can hold every promised reply](02-kv-cache.md).
 
 ## References
 

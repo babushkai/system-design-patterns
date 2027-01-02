@@ -2,13 +2,15 @@
 
 ## TL;DR
 
-A tokenizer rollout reduces the number of input tokens per request. At the same time, tool calls begin to lose leading spaces in string arguments, the Japanese queue grows and cached prompts stop matching. All three are possible with unchanged model weights. Text normalization, segmentation and template rendering determine which computation those weights perform.
+A tool expects the three characters `abc`. Two versions of a service display exactly that text, yet their answers start to differ after a tokenizer update. Before loading a GPU trace, print the token IDs. One version may have sent `a` and `bc`, the other `ab` and `c`.
 
-Treat the mapping from a structured conversation to embedding rows as part of the checkpoint. Measure both the text a user can fit into the window and the accelerator work required to process it. A smaller token count can come from losing information.
+A **token** is a piece of the model's vocabulary. Its ID selects a row of numbers called an **embedding**. Trace one message from bytes to rows and you can decide when it is safe to reuse a cached prompt. Then estimate whether a new vocabulary will actually let more of a customer's document fit.
 
 ## From Messages to Rows
 
-Start with the exact ordered messages, tool schema, generation marker and any modality placeholders. Render the checkpoint's template. Some templates already emit beginning-of-sequence markers. A tokenizer that adds them again silently introduces another position. Keep a single owner for special-token insertion and specify how reserved strings inside user data are escaped or rejected.
+Give our toy vocabulary four entries. Let `a` have ID 1, `bc` ID 2, `ab` ID 3 and `c` ID 4. The two versions send `[1, 2]` and `[3, 4]`. They agree on the bytes and on the number of tokens. They disagree on the very first embedding lookup. Reusing the first run's saved state for the second would feed the model the wrong history.
+
+In a chat service the text to encode includes the template around the user's words. Start with the ordered messages, tool definitions, generation marker and image placeholders. Render them once. If both the template and tokenizer add a start marker, every later position shifts by one.
 
 ```mermaid
 flowchart TD
@@ -25,7 +27,7 @@ Take `é` encoded as one code point or as `e` followed by a combining accent. Th
 
 ## How Segmentation Is Chosen
 
-**Byte-pair encoding (BPE)** learns ordered merges. In a toy vocabulary with initial symbols `a b c` and merges `b c → bc` ranked before `a b → ab`, the input `abc` becomes `a bc` if no further merges apply. Encoding `ab` and `c` independently yields `ab c`. Both decode to the same string. Prefix reuse therefore needs actual token identity across the join. Caching separately encoded template fragments can be wrong even when they concatenate byte-for-byte.
+**Byte-pair encoding (BPE)** explains how the split at the start can happen. It learns which adjacent pieces to join and in what order. Suppose the rule joining `b` and `c` ranks above the rule joining `a` and `b`, with no further merges. Encoding `abc` at once gives `a` and `bc`. Encode the fixed template suffix `ab` separately and append the user's `c`. The preferred merge across the boundary never gets a chance to run. Check the complete rendered prompt before reusing any fragment.
 
 **Unigram segmentation** starts with candidate pieces and assigns probabilities. For a fixed vocabulary, maximize the sum of log probabilities along a path covering the input. With probabilities $P(a)=0.3$, $P(b)=0.2$ and $P(ab)=0.05$, the split scores $0.06$ in probability space and beats the single piece. A deterministic dynamic program finds the best path. Sampling alternative paths during training is a deliberate augmentation that should be disabled for reproducible serving unless it is part of the contract.
 
@@ -46,7 +48,7 @@ This sketch assumes complete coverage and a fixed tie-breaking order. Specify un
 
 ## What an Embedding Represents
 
-With $E\in\mathbb R^{V\times d}$, selecting row $i$ is equivalent to multiplying a one-hot row by $E$. Repeated IDs gather the same vector and scatter-add into the same gradient row. Contextual hidden states differ after attention. Comparing static rows as if they were whole-sentence retrieval embeddings ignores that distinction.
+If a vocabulary has $V$ entries and each row holds $d$ numbers, the embedding table $E$ has shape $V\times d$. Multiplying by a row of zeros with a single 1 at index $i$ selects $E_i$. An implementation can just look up the row. Two occurrences of the same token start with the same vector and both contribute gradients to that row in training. After attention, the two occurrences may carry very different context. A static embedding of “bank” cannot tell you which occurrence refers to a river.
 
 A tied output head assigns logit $z_i=h^\top E_i$. Equal angles can give different logits because row norms differ. Normalizing the rows for nearest-neighbor inspection changes the ranking rule. Inspect norms against frequency and language, then measure changes in conditional probabilities for matched contexts. A vocabulary permutation must move embedding rows, output rows, associated optimizer state and special IDs together.
 
@@ -85,11 +87,23 @@ Publish a fixture suite containing whitespace, emoji, combining marks, Japanese 
 
 For a compatible implementation swap, require exact IDs and masks. For a new vocabulary, issue a new checkpoint lineage, re-tokenize affected data, separate cache namespaces and compare held-out task outcomes under both byte and token budgets. Roll back model, tokenizer and template as a unit.
 
+## Can the New Tokenizer Keep the Whole Contract?
+
+A service has 4,096 positions. Its template uses 512 and it promises 1,024 for the reply. A contract needs 2,700 tokens today and 2,500 with a new, compatible model and tokenizer pair. An engineer wants to keep the old prompt cache. Which change would you approve?
+
+::: details Check your reasoning
+
+The document budget is $4{,}096-512-1{,}024=2{,}560$. The first configuration loses 140 tokens if truncated. The new one has room for 60 more. Check that the saved space preserves the contract's last clause, whitespace and tool arguments, then test the answer in each supported language.
+
+Start the new pair with a separate cache. Even an unchanged token ID could refer to a different row in the new model. Measure cold-start latency as part of the rollout.
+
+:::
+
 ## Key Takeaways
 
-1. Equal decoded text can hide different token sequences and different cache histories.
-2. Vocabulary growth spends memory and output computation to reduce sequence length. The exchange rate varies by language.
-3. Preserve the unit of comparison when reporting quality, truncation and cost.
+1. Log the exact input to the embedding lookup on a safe test fixture. Displayed text and token counts can both agree while IDs differ.
+2. Price a larger vocabulary against the input positions it saves for each language and the extra work of scoring the output.
+3. Once the input rows agree, follow [how a Transformer turns them into next-token scores](02-transformer-internals.md).
 
 ## References
 

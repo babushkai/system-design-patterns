@@ -2,13 +2,23 @@
 
 ## TL;DR
 
-Changing the optimizer changes the meaning of a shard. AdamW can update most entries from their local gradients and moments once global operations such as clipping are complete. A matrix optimizer may need information from every column of a logical weight. Running it independently on each shard can converge smoothly to a different result.
+Two GPUs split a row of numbers between them. The loss still falls after the change, yet the model learns something different. To see how, give the GPUs the simplest possible job. Scale the row $[3,4]$ to length one.
 
-Start from the update you intend to compute. Decide how to partition a fused weight, where to accumulate statistics and which errors are acceptable in the matrix iteration. Only then compare time to a fixed validation target, including communication and recovery.
+The row has length five. The right answer is $[0.6,0.8]$. If each GPU divides its own number by its length, the result is $[1,1]$. Even the ratio between the entries has changed. No single learning rate can fix it. Before distributing an optimizer, ask **which numbers it has to see together**.
+
+## What Does One Update Need?
+
+A gradient tells us how the loss changes when we vary a weight. The optimizer uses that signal and some history to decide how far to move. The three methods below use different information. The two-number example illustrates the cost of losing a relationship between entries.
+
+| Method | What shapes the step | What to preserve when splitting work |
+|---|---|---|
+| AdamW | The recent gradients and squared gradients of each entry | The history attached to that entry and any global clipping rule |
+| Shampoo | How rows and columns of gradients have varied together over many steps | The chosen matrix blocks and their accumulated statistics |
+| Muon | The geometry of the current momentum matrix | The matrix boundaries and products used to transform it |
 
 ## The Coordinate-Wise Baseline
 
-Let $g_t$ be the globally reduced gradient after the specified clipping policy. Adam maintains two exponential averages, initialized to zero,
+Imagine a weight whose gradient keeps changing sign. A running average of the gradient can be near zero even when individual gradients are large. A running average of the **squares** still records their size. Adam keeps both. Starting from zero, for the globally combined and clipped gradient $g_t$ it computes
 
 $$
 m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad
@@ -28,7 +38,7 @@ A 4,096 by 11,008 weight has 45,088,768 entries. Two FP32 moments consume 344 Mi
 
 ## What Shampoo Learns Across Steps
 
-For a matrix gradient $G_t\in\mathbb R^{m\times n}$, a basic Shampoo formulation accumulates
+Now imagine two rows of a gradient matrix rising and falling together. Their separate squared histories cannot tell us that they move together. Their inner product can. Shampoo accumulates a [Gram matrix](../23-llm-architecture/01-linear-algebra.md) on each axis. For gradient $G_t\in\mathbb R^{m\times n}$, a basic formulation stores
 
 $$
 L_t=\epsilon I+\sum_{s\le t}G_sG_s^\top,\qquad
@@ -41,7 +51,9 @@ Storage for the two full FP32 statistics alone is $4(m^2+n^2)$ bytes. For the we
 
 ## What Muon Does to Momentum
 
-Muon applies a matrix transformation to a momentum direction. The exact momentum convention, Nesterov lookahead, weight decay, update scaling and polynomial coefficients vary by implementation. For a real matrix $M$ with compact SVD $U\Sigma V^\top$ over its positive singular values, the idealized polar direction is $UV^\top$. Each nonzero singular value becomes one. A zero direction remains zero under an odd polynomial.
+For a single row, the idealized Muon transformation does exactly what we did to $[3,4]$. It keeps the direction while bringing its length to one. For a matrix, start with momentum $M$, a running direction built from recent gradients. Write its compact singular value decomposition over positive singular values as $U\Sigma V^\top$. The idealized polar direction $UV^\top$ replaces each positive singular value by one. A zero direction stays zero under the odd polynomial iterations below.
+
+Real implementations approximate this transformation and can also scale the result. Record the momentum convention, Nesterov lookahead, weight decay, output scaling and polynomial coefficients when comparing runs.
 
 This is different from tracking a long history of gradient outer products. The Gram matrix used below describes the **current normalized direction**. If the matrix is wide and full row rank, the polar factor has orthonormal rows. For rank deficiency the row product is a projector on the supported subspace. Requiring an identity matrix would flag correct behavior as failure.
 
@@ -56,6 +68,8 @@ A singular value $s$ evolves as $s(3-s^2)/2$. For $M=\operatorname{diag}(4,3)$, 
 Practical Muon variants use higher-order polynomials, sometimes with coefficients that vary by iteration. They target a useful update in a limited number of products and need not converge to the exact polar factor. Validate against the same finite polynomial before comparing to an SVD. The cubic example is a reference for understanding the algebra.
 
 ## Gram Newton-Schulz on a Wide Matrix
+
+Why work with a Gram matrix here? A matrix with 1,024 rows and 8,192 columns contains over eight million entries. Its row Gram has just over one million. If we can do most iterations on that smaller square, we read and write fewer entries. To see which work can move, track how one step changes the Gram.
 
 Write one iteration as $X_{i+1}=P_i(G_i)X_i$ where $G_i=X_iX_i^\top$. A quintic step on $X$ uses a quadratic $P_i(G)=a_iI+b_iG+c_iG^2$. Substitute into the next Gram,
 
@@ -139,7 +153,7 @@ The tolerance applies to these inputs in ordinary Python floating point. Remove 
 
 If $X=[X_1\ X_2]$ is column-sharded, compute the global squared norm with a sum reduction and form $G=X_1X_1^\top+X_2X_2^\top$ with another reduction. Every rank can then run the same square iteration and apply its $A$ to local columns. For 1,024 rows the FP32 Gram payload is 4 MiB per full matrix before collective algorithm factors. Avoid redundant reductions by deriving the norm from the trace of the unnormalized Gram when precision and range permit.
 
-A one-row example exposes the local-normalization bug. The polar direction of $[3,4]$ is $[0.6,0.8]$. Normalizing the two shards separately produces $[1,1]$. A scalar learning-rate adjustment cannot fix their relative weights. Row sharding may require another orientation, redistribution or access to cross-rank terms. Flattening arbitrary parameters into one optimizer buffer loses these boundaries. Preserve metadata for each logical projection, including the decision to split a fused QKV matrix.
+For $[3,4]$, have the two workers contribute $3^2$ and $4^2$ to the sum. Both receive 25 and divide by the same 5. The result matches the unsplit calculation without either worker gathering the entire row. With several rows the same sum must include their pairwise inner products. Splitting by rows instead can require cross-worker terms. Keep the original projection boundaries when flattening weights, especially for fused query, key and value projections.
 
 [DMuon](https://arxiv.org/abs/2606.27153) explores distributing matrix updates within existing training pipelines. Compare the implementation's actual partition, communication and overlap with a full-matrix reference. A reported overhead on one topology does not tell you how many small collectives fit between your backward pass and the next forward pass.
 
@@ -155,6 +169,18 @@ A one-row example exposes the local-normalization bug. The polar direction of $[
 ## Decision Framework
 
 Keep AdamW as a measured baseline. Test matrix methods on designated hidden matrices and document the separate policy for embeddings, output head, vectors and biases. For each optimizer allocate a comparable tuning budget. Report validation quality at equal tokens and time to target, peak memory, communication on the critical path and the cost of a failed trial. Require one-step equivalence across supported shard layouts and a multi-step restart before increasing scale.
+
+## Can the Test Detect a Wrong Direction?
+
+Your test compares only the length of a normalized row. A new implementation normalizes each shard separately and then scales the joined result to length one. Would $[3,4]$ pass that test? Give a second input that would let the bug slip through even an entry-by-entry comparison.
+
+::: details Check your reasoning
+
+The erroneous result is $[1/\sqrt2,1/\sqrt2]$. Its length is one, so the test passes. Its direction differs from $[0.6,0.8]$. Compare the entries or the cosine against the full reference before applying the learning rate.
+
+Try $[2,2]$. Dividing both entries by $2\sqrt{2}$ gives the same direction as normalizing $[1,1]$. Equal magnitudes hide the bug. Test uneven inputs as well as a row with one zero shard. Even a worker holding only zeros must participate in the shared sum.
+
+:::
 
 ## Key Takeaways
 

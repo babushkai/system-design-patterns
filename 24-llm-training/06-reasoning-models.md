@@ -2,11 +2,15 @@
 
 ## TL;DR
 
-A reasoning model solves more tasks if allowed 16 attempts, but the product returns one answer. A training run generates more trajectories per hour, but the learner rejects half because their policy versions are too old. Both teams improved an intermediate counter. The useful unit is a verified decision within a specified budget.
+The invoice assistant generates five answers. Two use the correct amendment. A reviewer who can see all five marks the problem solved. The customer gets a single answer that quotes the old amount. Is the next investment a better model, more attempts or a better way to choose?
 
-Design the training system around a complete trajectory. Preserve the policy that generated each action, the environment that supplied observations, the verifier that scored the result and the exact positions that contribute to learning. Those records let you distinguish better reasoning from easier prompts, a weaker judge or more inference compute.
+Keep three counts. How often does the model succeed on its first try? How often does a correct answer appear anywhere in the allowed attempts? How often does the service return one? A training change is useful when it improves the last number within the customer's deadline and cost budget.
 
 ## Build a Curriculum With Measurable Transitions
+
+Use an invoice for 800 euros with a reduction to 650 effective on 1 June. Ask for the amount due on 31 May and then on 2 June. A model that always picks the last number can pass the second task. Require both answers, the currency and the applicable revision.
+
+Record one attempt from prompt to outcome. This **trajectory** includes the model's request for a dated record, the tool's reply, the calculation, the final response and an independent check. It lets us distinguish failure to look up the amendment from failure to use it. Those are different skills to teach.
 
 The [DeepSeek-R1 report](https://arxiv.org/abs/2501.12948) contrasts direct reinforcement learning from a base model with a staged recipe involving cold-start examples, reasoning RL, rejection sampling, supervised training and broader alignment. It also reports distillation into smaller models. The report establishes a particular sequence of experiments. Decide which stages to keep by what fails in your own model.
 
@@ -18,7 +22,7 @@ The [DeepSeek-R1 report](https://arxiv.org/abs/2501.12948) contrasts direct rein
 | Broader alignment | Retain instruction following and calibrated abstention | Regression checks outside the reasoning domains |
 | Distillation | Transfer behavior to a cheaper policy | Quality and tail cost on the actual serving engine |
 
-For a concrete task, give a model a read-only table of invoice lines, a dated amendment and a deterministic arithmetic tool. Verify the amount, currency, applied revision and cited rows. A correct number copied from a distractor should fail the provenance check. Generate variants by changing the effective date while leaving the numbers visible. A model that merely picks the last number will fail one of the pair.
+Give the model read-only access to the invoice lines and a deterministic arithmetic tool. Keep the expected amount outside the tool output. A verifier can now check the cited rows and dates as well as the number. If the training set retains only successful attempts, ask which kinds of invoices survive that filter.
 
 Rejection sampling changes the prompt distribution. If prompt $x$ succeeds with probability $p_x$ per independent attempt, retaining at most one success from $k$ attempts includes that prompt with probability $1-(1-p_x)^k$. At $k=8$, a prompt with $p=0.5$ appears about 99.6% of the time. At $p=0.01$ it appears only 7.7%. Track the missing families. A curated dataset of correct traces can quietly remove almost all of the hard cases.
 
@@ -26,11 +30,13 @@ Rejection sampling changes the prompt distribution. If prompt $x$ succeeds with 
 
 An outcome verifier scores the final state. A process reward model labels intermediate steps. Intermediate labels can localize the first invalid inference and help search choose which branch to extend. They are expensive and can reward familiar wording over valid alternative derivations. Compare judgments on different correct paths and on fluent paths with one false premise. A plausible explanation is insufficient evidence of the causal process that produced a prediction.
 
-In a tool trajectory, distinguish the assistant's decision to call, its generated arguments, the tool observation and the final answer. The observation can condition subsequent tokens but was produced by the environment. Mask it out of the action loss. Keep elapsed time and tool errors as separate fields. A read timeout says little about the mathematical validity of a query.
+Who wrote each token? The assistant chose to call the tool and wrote the date argument. The tool supplied “effective 1 June”. The assistant chose what to quote. Only the assistant's actions belong in its policy loss. Keep the tool reply in context so later predictions see it, but mask it out of that loss. Record a read timeout separately from a wrong calculation.
 
 A [2026 study of tool credit](https://arxiv.org/abs/2611.11330) analyzes how token weighting can suppress tool use. Suppose one successful trace has 10 generated tool tokens with advantage $+1$ and one failed trace has 40 with advantage $-1$. The sum of advantage coefficients across those tokens is $-30$ even though the two trajectories have opposite equal scores. This calculation isolates the weighting. The parameter gradient also depends on the individual score vectors. Inspect call initiation separately from argument completion, and measure valid calls and successful tool-dependent tasks after changing the loss.
 
 ## Run the Actor, Verifier and Learner
+
+A worker running the model is the **actor**. It generates an attempt, also called a rollout. A **verifier** scores it against the invoice. The **learner** updates the model using groups of scored attempts. All three have to agree on which policy and which version of the exercise produced the evidence.
 
 ```mermaid
 flowchart TD
@@ -81,6 +87,8 @@ Bound queue age, in-flight tokens and versions in memory. When the learner slows
 
 ## Distill on the States the Student Visits
 
+A smaller model may ask for the invoice but forget to request the amendment. A perfect demonstration from a larger model never shows how to recover from that omission. Pause the smaller model immediately after its incomplete lookup and ask the larger model what to do next. A useful answer may be another tool call. This changes the situations the smaller model gets to practice.
+
 Offline sequence distillation treats accepted teacher responses as demonstrations. It works across tokenizers when text can be transferred faithfully. On-policy distillation samples student prefixes and asks the teacher for guidance at those states. This exposes mistakes the teacher would rarely visit on its own. For a shared vocabulary, one option is forward KL at each sampled prefix,
 
 $$
@@ -93,13 +101,15 @@ Reverse KL weights student-supported tokens more heavily and can concentrate on 
 
 ## Separate Search from Selection
 
+Return to the five answers. If we draw two without replacement, there are ten possible pairs. Only three pairs contain two wrong answers, since three answers are wrong. Seven pairs therefore give a selector a chance to succeed. A system that guesses randomly between the two will do much worse.
+
 For $n$ exchangeable sampled completions with $c$ correct, the standard estimate of the probability that a random subset of $k$ contains a correct answer is
 
 $$
 \widehat{\mathrm{pass@}k}=1-\frac{\binom{n-c}{k}}{\binom{n}{k}},\quad 1\le k\le n.
 $$
 
-With two correct among five and two draws without replacement, this is $1-3/10=0.7$. A selector can still return a wrong answer from a successful set. Report oracle coverage, actual selected accuracy and conditional selection success given a correct candidate. Keep the candidate generator, verifier cost, wall deadline and total tokens visible. Evaluate sequential revision, parallel sampling and early stopping at matched budgets. A larger search budget can amplify verifier false positives.
+For our example this is $1-3/10=0.7$. Randomly returning one of the two restores the original $2/5=0.4$ success rate. To justify extra attempts, show that the selector can close some of the gap. Compare sequential revision, parallel sampling and early stopping at the same token and time budgets. Charge for the verifier too. More candidates also give a faulty verifier more chances to approve a wrong answer.
 
 ## Failure Modes
 
@@ -113,6 +123,18 @@ With two correct among five and two draws without replacement, this is $1-3/10=0
 ## Decision Framework
 
 Start with a fixed-budget baseline and a verifier you can audit. Add exploration where correct attempts are rare but attainable. Add asynchronous workers only when accepted learning signal per device-hour rises without degrading long tasks. Distill when the cheaper model preserves the behavior that made the teacher valuable. Release the policy and its inference budget together.
+
+## Would You Pay for Twice as Many Attempts?
+
+On 100 tasks, four tries produce at least one correct answer on 80 tasks and the selector returns 72 correct answers. With eight tries, those counts become 90 and 72. Both variants finish on time. Where did the extra successes go?
+
+::: details Check your reasoning
+
+The selector recovered $72/80=90\%$ of the solvable sets with four tries and $72/90=80\%$ with eight. The number of missed opportunities rose from 8 to 18. Users still got 72 correct answers.
+
+If extra attempts cost more, keep four tries for now. Save eight candidates per task. Run the same selector on the first four and then on all eight. Compare the choices by task to find where a new distractor displaced a correct answer and where a new candidate rescued a failure.
+
+:::
 
 ## Key Takeaways
 

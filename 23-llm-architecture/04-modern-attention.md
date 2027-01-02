@@ -2,11 +2,15 @@
 
 ## TL;DR
 
-An inference server has room for 32,768 positions of ordinary multi-head KV state. The model team offers three ways to go further. Share keys across heads, compress the state stored at each position, or stop retaining every position. Each changes a different term in the memory calculation. Each also requires a different quality test.
+A support assistant needs to quote a clause from the first page of a long contract. The server can spare 4 GiB for the model's memory of this request. One design fits by keeping fewer copies of every position. Another fits by forgetting older positions. Which can still look up the clause directly?
 
-Start with what a future query is allowed to recover. A smaller cache can retain an entry for every position, let some positions compete for retrieval, or fold the past into a fixed-size state. The difference matters when a customer asks for the exact value of a field last seen 80,000 tokens ago.
+Trace **what a future question can read** before comparing memory use. We will price three choices separately. Heads can share information about each token, a layer can store that information in compressed form, or the model can restrict the positions it reads.
 
 ## Sharing Across Query Heads
+
+Think of a head as one way to ask a question about the text so far. For each earlier token a **key** helps decide how much attention it gets and a **value** supplies the information to mix into the answer. Saving these pairs for later questions gives us the key–value (KV) cache.
+
+Take 32 questions. If every question has its own set of keys and values, each layer saves 32 pairs per token. If four questions consult the same set, it saves eight pairs. The questions can still differ. A head looking for an amount and a head looking for a date can put their highest weights on different words.
 
 With $L$ uniform layers, $H_{kv}$ key/value heads of dimension $d_h$ and $b$ bytes per element, an unsharded dense cache for one sequence of $T$ positions needs
 
@@ -22,13 +26,15 @@ The factor two counts keys and values of equal width. Use separate terms for une
 | Grouped-query attention (GQA) | 8 | 4 | 131,072 | 4 GiB |
 | Multi-query attention (MQA) | 1 | 32 | 16,384 | 512 MiB |
 
-Each query still scores its own keys and produces its own probability distribution. Sharing decreases distinct K/V projections and the minimum number of bytes to read. A kernel that materializes a repeated K/V tensor can give much of the bandwidth saving back. Measure physical reads and the working set, including expansions between kernels.
+Grouped-query attention fits the contract's 32,768 positions in the 4 GiB payload budget and keeps the first page addressable. That leaves no space in this allowance for overhead. A kernel that expands the eight KV heads back to 32 in memory can also lose much of the bandwidth benefit. Measure actual reads and peak allocations between kernels.
 
 With eight tensor-parallel ranks, eight KV heads can be assigned one per rank. With one KV head, a runtime may replicate that head on all eight ranks to avoid communication. Then both GQA and MQA store one local head per rank. Check allocation on the most constrained rank before budgeting an eightfold increase in concurrency.
 
 The GQA paper describes initializing shared heads by pooling corresponding K/V weights and continuing training. The softmax of averaged scores generally differs from the average of separate attention outputs. Pooling is an initialization strategy. An existing checkpoint that was trained with separate heads needs a measured conversion and recovery budget.
 
 ## Latent State and Weight Absorption
+
+Sharing reduced the number of KV pairs. Now suppose we save one shorter description of a token and reconstruct what each head needs from it. This saves bytes only if the runtime can use the description without writing every expanded pair back to memory. The next two identities show how to do the work on the query and the final output instead.
 
 Multi-head latent attention (MLA) stores a compressed vector $c_j$ for token $j$. Consider just the content component. With column-vector notation for this derivation, let $k_{j,h}=U_h^K c_j$ and $v_{j,h}=U_h^V c_j$. Then
 
@@ -56,7 +62,7 @@ For an illustrative 512-element latent and a shared 64-element rotary key per la
 
 ## Choosing Which Positions Survive
 
-A sliding window of $w$ positions bounds the stored history of a local layer. With stride one and no global paths, $L$ layers give a maximum receptive field of $1+L(w-1)$ positions. An indirect path through intermediate states can convey a summary without preserving the exact field. Keeping global layers changes both reachability and memory.
+Suppose a layer keeps just the latest 4,096 positions. At the end of the contract, a question cannot directly score a key on page one in that layer. An earlier layer may already have passed information about that page forward. With a window of $w$ including the current token, each additional layer reaches at most $w-1$ positions farther back. With stride one and no global paths, $L$ layers can therefore reach at most $1+L(w-1)$ positions. Test verbatim quotes separately from questions a summary can answer.
 
 A sparse selector can score compressed blocks, retrieve a subset of full-resolution blocks and also retain a local window. The [Native Sparse Attention design](https://arxiv.org/abs/2502.11089) trains several such paths together. Account for the selector, index reads and partially occupied tiles. If eight heads independently select eight disjoint blocks, a shared loader may have to fetch 64 blocks. Report the union per group alongside the per-head selection limit.
 
@@ -106,11 +112,23 @@ The [Ark preprint](https://arxiv.org/abs/2612.06276) studies routing individual 
 
 Hold the tokenizer, tasks and latency budget fixed. First measure exact retrieval, compositional questions and short-context regressions. Then compare persistent bytes, peak scratch, measured reads, replay after interruption and cost per correct answer. For an existing checkpoint, begin with a mathematically equivalent execution path. A change to which information survives requires a model evaluation and often training.
 
+## Will One KV Head Free Memory on Every GPU?
+
+The eight KV heads together need 4 GiB for 32,768 positions. Each of eight GPUs holds one head. A proposed single-head model copies that one head onto all eight GPUs. For the same 32,768 positions, how much KV memory does each GPU save? Would you promise eight times as many conversations?
+
+::: details Check your reasoning
+
+Each GPU currently holds $4\,\text{GiB}/8=512$ MiB. With replication each GPU still holds the entire 512 MiB single head. The saving on the limiting device is zero.
+
+Ask for the per-device allocation trace. Partitioning that last head could save memory, but then price the communication on each decode step and test the contract lookup again.
+
+:::
+
 ## Key Takeaways
 
-1. KV head sharing, latent compression and position selection affect different factors in the memory bill.
-2. Position-dependent transformations limit which matrices can move outside the token loop.
-3. Recurrent and adaptive memory change rollback, prefix sharing and admission guarantees.
+1. Count distinct KV pairs, bytes per pair and retained positions separately. Each changes a different part of the design.
+2. Check the busiest GPU after replication and temporary expansion. That device can still limit admissions.
+3. Keeping the first page addressable gives the model a chance to use it. [Test whether the answer changes when the evidence changes](05-long-context.md).
 
 ## References
 

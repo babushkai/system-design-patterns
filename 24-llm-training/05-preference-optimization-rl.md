@@ -2,17 +2,19 @@
 
 ## TL;DR
 
-A post-training dashboard shows rising reward, falling entropy and twice the generated tokens per solved task. Before changing the learning rate, ask which policy produced the samples, what the verifier accepted, how the baseline was computed and what the loss divided by. Each can change the curve without improving the behavior users wanted.
+An invoice assistant must return the amount due and cite the amendment that sets it. Sometimes the reply is unreadable by the billing tool. Sometimes the amount is right but the explanation is confusing. Sometimes it confidently quotes the obsolete amount. Would you train on the same feedback for all three failures?
 
-Choose the signal first. Demonstrations specify a behavior to imitate. Preferences compare alternatives. A verifier checks a result. Reinforcement learning with verifiable rewards (RLVR) describes the source of reward. PPO, GRPO and related algorithms describe how a policy changes in response.
+Start with the distinction your data can support. **Show** a valid response when the model cannot produce one. **Compare** two acceptable responses when people can say which is clearer. **Check** a new attempt when a reliable rule can determine the right outcome. Then decide how to update the model.
 
 ## From Demonstrations to Preferences
 
-Supervised fine-tuning (SFT) minimizes negative log likelihood on selected target tokens. It is a useful first step when the base model rarely produces parseable responses. If no sampled completion ever reaches a verifier, relative rewards provide no direction. Seed the behavior with independently checked demonstrations, then measure whether the policy can solve held-out variations without copying the demonstration format blindly.
+Suppose all four attempts omit the field `currency`. A strict checker awards four zeros. Ranking those attempts against each other gives no clue what to add. Give the model checked examples such as `{"amount":650,"currency":"EUR","revision":2}` paired with the documents they came from.
 
-For human feedback, collect comparisons of two responses to the **same** prompt. Randomize presentation order, allow ties and retain disagreement by rubric axis. A simple Bradley-Terry reward model assigns probability $\sigma(r_w-r_l)$ to a preferred response $w$ over a rejected one $l$. A model that learns length as a proxy for quality can reward increasingly verbose answers. Test pairs matched for length and pairs that trade factuality against style before using this reward online.
+**Supervised fine-tuning (SFT)** increases the likelihood of the demonstrated target tokens. Change the currency and revision on held-out examples to catch a model that simply learned to print “EUR” and “2”.
 
-Direct Preference Optimization (DPO) trains from offline pairs. With a fixed reference policy and completion log ratios $u(y)=\log\pi_\theta(y\mid x)-\log\pi_{\mathrm{ref}}(y\mid x)$, one example contributes
+Once the tool can parse the answer, consider two explanations that both cite revision 2. One starts with the amount due. The other buries it under the full invoice history. Ask reviewers to choose on the **same prompt**, randomize the order, allow ties and keep separate scores for correctness and clarity. A simple Bradley–Terry reward model predicts the probability of preferring the winner $w$ over the loser $l$ as $\sigma(r_w-r_l)$, where $\sigma$ maps a score difference to a probability. Test equally long answers too. Otherwise a judge can learn to reward length.
+
+**Direct Preference Optimization (DPO)** uses the recorded pairs directly. Imagine a frozen copy of the starting model. For each answer $y$ to prompt $x$, ask how much more likely the model being trained makes it than that copy. In log units the change is $u(y)=\log\pi_\theta(y\mid x)-\log\pi_{\mathrm{ref}}(y\mid x)$. We want the winner to gain more ground than the loser. With positive scale $\beta$, one pair contributes
 
 $$
 \ell_{\mathrm{DPO}}=-\log\sigma\left(\beta[u(w)-u(l)]\right).
@@ -20,7 +22,7 @@ $$
 
 For $u(w)=1$, $u(l)=-1$ and $\beta=0.5$, the logit is one and the loss is about 0.313, down from $\log 2$ at equal ratios. Both completion probabilities can decrease while the preferred one decreases less. Monitor absolute chosen log probability alongside preference accuracy. Sum over the intended completion tokens with identical prompt boundaries and end-marker policy. A cached reference score becomes invalid after a template or tokenizer change.
 
-Other offline objectives change specific assumptions. SimPO uses length-normalized log probability and a target margin without a separate reference. ORPO couples supervised learning to an odds-ratio preference term. KTO accommodates unpaired desirable and undesirable labels. Select among them using the available labels, reference cost and observed length effects. A binary thumbs-down can reflect a tool outage, so join feedback to execution traces before treating it as a model label.
+A fixed reference can be costly to run. SimPO uses length-normalized log probability and a target margin without a separate reference. ORPO combines a supervised term with an odds-ratio preference term. If all you have is a thumbs-up or thumbs-down on one response, KTO accepts unpaired labels. First join that feedback to the execution trace. A tool outage can earn a good answer a thumbs-down.
 
 ### Who supplied the preference?
 
@@ -31,6 +33,10 @@ Test the judge before scaling collection. On 200 held-out pairs, suppose it agre
 Keep the rubric, judge weights, prompt and sampling settings with the labels. If the judge changes halfway through training, score a frozen bridge set under both versions before interpreting the reward curve. For tasks with an executable outcome, measure how often a persuasive explanation outranks a correct result.
 
 ## Four Distributions in an Online System
+
+Now give the assistant fresh invoices and let it try several answers. A program checks the effective date, amount, currency and supporting revision. This is reinforcement learning with verifiable rewards (RLVR). The term tells us where the score comes from. We still have to decide how to turn a score for the whole answer into credit for individual choices.
+
+A **policy** gives a probability to each next token given the text so far. Record which policy actually sampled the answer. By the time a worker returns an attempt, the learner may already have changed the model.
 
 | Role | Question it answers | Lifetime |
 |---|---|---|
@@ -54,6 +60,8 @@ flowchart TD
 
 ## PPO and Credit Across Time
 
+A score of 1 is good news when a correct answer was unlikely and less informative when it was nearly certain. The difference between the return and a baseline is called the **advantage**. Proximal Policy Optimization (PPO) commonly learns a baseline with a second predictor, the critic. At “revision”, for example, the critic estimates how well the rest of this attempt is likely to go.
+
 An action is a generated token conditioned on the prefix. A critic estimates expected discounted return $V(s_t)$. With reward $r_t$ and discount $\gamma$, the temporal-difference residual is $\delta_t=r_t+\gamma V(s_{t+1})-V(s_t)$. Generalized advantage estimation combines future residuals with weights $(\gamma\lambda)^j$. A true terminal state has zero continuation value. A rollout cut off for a worker time limit may require bootstrapping instead. Mark the distinction in the trace.
 
 Let $\rho_t=\exp(\log\pi_\theta(a_t\mid s_t)-\log\pi_{\mathrm{old}}(a_t\mid s_t))$. PPO maximizes a clipped surrogate whose token contribution is
@@ -66,7 +74,7 @@ At $\epsilon=0.2$ and $\rho=1.5$, clipping reduces the contribution of an advant
 
 ## GRPO and the Price of a Comparison
 
-Group Relative Policy Optimization generates $G$ responses for one prompt and uses the group as a baseline. In an outcome-only variant, assign each generated action in response $i$ the same normalized advantage
+What if we can check four attempts at the same invoice cheaply? Three choose the effective revision and one uses the old amount. We can compare each result with the other attempts at that invoice. **Group Relative Policy Optimization (GRPO)** uses the group as a baseline. For $G$ responses with rewards $R_i$ and mean $\bar R$, one outcome-only variant assigns each generated action in response $i$ the same normalized advantage
 
 $$
 A_i=\frac{R_i-\bar R}{\sqrt{G^{-1}\sum_j(R_j-\bar R)^2}+\epsilon}.
@@ -127,11 +135,23 @@ A reward gain can come from concentrating on one successful strategy. The [Decem
 
 Use SFT for missing behavior, offline preferences for reliable comparisons and online optimization when exploration and trustworthy scoring are affordable. Prefer an explicit critic when intermediate credit is important and it can be trained well. Try group-relative credit when multiple comparable completions are feasible. Require an independent evaluation set, frozen scoring contract, accounting for discarded generation and a rollback checkpoint before raising rollout concurrency.
 
+## Did Higher Reward Buy a Better Assistant?
+
+Yesterday the assistant solved 80 of 100 held-out invoices using 10,000 generated tokens. Today its training reward is higher. It solves 84 on the same invoices using 21,000 tokens. The service can afford 150 tokens per solved invoice on average. Would you promote it? If all training groups now receive four identical scores, what would you check first?
+
+::: details Check your reasoning
+
+Yesterday cost $10{,}000/80=125$ tokens per success. Today costs $21{,}000/84=250$. Hold the release and compare both policies under the same generation limit. Include failed attempts in the cost.
+
+Separate groups where every attempt passed, every attempt failed and the verifier was unavailable. The first may need harder tasks, the second may need demonstrations and the third needs a repaired checker. Identical group rewards supply no relative outcome signal.
+
+:::
+
 ## Key Takeaways
 
-1. Feedback source, advantage estimator, clipping rule and denominator are independent choices.
-2. A group without reward differences uses generation capacity without an outcome-based relative gradient.
-3. Judge an update by independently verified behavior at a fixed budget, including failures and extra samples.
+1. Choose the feedback you can trust. A demonstration, a ranking and a checked outcome answer different questions.
+2. Inspect the baseline and the loss denominator. The same rewards can give different credit to long and short answers.
+3. Compare independently verified results at a fixed budget. When the model tries several times, [measure which answer the user actually gets](06-reasoning-models.md).
 
 ## References
 

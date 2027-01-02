@@ -2,11 +2,20 @@
 
 ## TL;DR
 
-A team isolates long prompts on a prefill pool. Time to first token improves. Users still report a pause after the first word, and the decode pool rejects work while its GPUs look idle. The missing time is in the handoff. Memory reserved for state in transit is unavailable to generate tokens.
+The first word of the answer appears sooner after a deployment. Then the stream stops. The worker that read the prompt has already sent that word. A second worker has to produce the next one, and it is still waiting for the first worker's memory of the conversation.
 
-Choose a placement using the bytes that must cross each link, the deadlines of both phases and the state that must survive a failed transfer. A split is worthwhile when it improves completed service under load after charging for the network, reserved memory and recovery.
+Moving prompt processing (**prefill**) and generation (**decode**) onto separate machines can protect short replies from long prompts. To decide whether the split helps, compare the waiting time it removes with the transfer time that the user actually feels. Then test a lost acknowledgement. Only one worker may continue the reply, even if both believe the transfer succeeded.
 
 ## Choose a Parallel Boundary
+
+There are several ways to use a second machine. Follow what must cross the network to see which one addresses your problem.
+
+| Placement | What moves | When the request waits |
+|---|---|---|
+| Another complete replica | A request and its response | When the chosen replica is busy or has a cold cache |
+| Split a layer | Partial results from the same layer | At each required exchange within a forward pass |
+| Split the stack of layers | The current batch's hidden states | When the next stage needs its input |
+| Split prompt processing from generation | Saved keys and values, position and sampling state | When generation needs a piece of state that has yet to arrive |
 
 Start with the smallest replica that meets the single-request memory and latency targets. Add independent replicas for more arrival capacity when the model fits. Replicas make routing and cache locality part of the performance problem. A hot prefix may attract more traffic than one replica can handle while the others have no reusable state.
 
@@ -22,7 +31,9 @@ Pipeline parallelism moves activations across stages. At a stage boundary the si
 
 ## Budget the Handoff on the Critical Path
 
-For a prompt of 8,192 positions with 128 KiB of KV per position, the full logical payload is 1 GiB. If the destination already owns a verified prefix of 2,048 positions in a compatible layout, exactly 768 MiB of new logical state remains. At 40 GiB/s sustained end-to-end the ideal payload times are 25 ms and 18.75 ms. Use bytes actually crossing the bottleneck, including replicated heads, scales and packing overhead.
+Consider the last row. The prefill worker has read 8,192 positions. Each one left 128 KiB of keys and values across the layers. The decode worker needs access to $8{,}192\times128$ KiB, or 1 GiB. At a sustained 40 GiB/s the copy alone takes $1/40$ second, or 25 ms.
+
+Before sending anything, ask which pages already exist at the destination. A verified match on 2,048 positions saves 256 MiB, leaving 768 MiB to transfer in an ideal 18.75 ms. Check that the layout is compatible and count the actual bytes crossing the busiest link, including any replication, scale metadata and padding.
 
 Suppose colocation adds 18 ms of interference to the critical path. A split adds 3 ms of control, conversion and installation that cannot overlap. For a full transfer, 12 ms of the 25 ms payload can run while later layers are computing. In this illustrative schedule the exposed cost is
 
@@ -55,7 +66,9 @@ For each link $e$, total the bytes $V_e$ routed across it. A useful lower bound 
 
 ## Transfer Authority Once
 
-A request identifier alone cannot distinguish a retry from an earlier attempt still writing memory. Give each attempt an epoch. Reserve destination capacity and issue a generation-bound handle for a specified byte range. Pin the source while any transfer may read it. Mark the destination readable only after the transport and the consuming device agree on visibility.
+Suppose the destination receives the final page and starts generating. Its acknowledgement disappears. A retry might now send the same request to a third machine. A request ID identifies the conversation, but we also need a number for each attempt, called an **epoch**. Only the current epoch can publish the result.
+
+Reserve space at the destination and bind each write to a specific generation of the reserved range. Keep the source pages pinned while the transfer can still read them. Let the destination use a page only once the receiving device can see the completed write.
 
 ```text
 ticket = reserve(request, epoch, logical_ranges, layout, expiry)
@@ -74,7 +87,9 @@ When prefill has consumed positions 0 through 8,191 and sampled $y_1$, publish a
 
 ## Control the Memory Queue
 
-Suppose 24 requests per second each reserve 1 GiB of decode memory an average of 80 ms before becoming runnable. In steady state the mean unavailable capacity is $24\cdot0.080\cdot1=1.92$ GiB. If a burst pushes the average wait to 400 ms at the same admitted rate, it becomes 9.6 GiB. For variable sizes use $\lambda\mathbb E[\text{bytes}\cdot\text{wait}]$. Longer requests often hold larger reservations for longer, making the product of separate means optimistic.
+An idle decoder can still be full. Suppose each request reserves 1 GiB of destination memory while the transfer runs. At 24 arrivals per second with an average 80 ms wait, an average of $24\times0.080=1.92$ requests are holding reservations. That ties up 1.92 GiB before the GPU can use it.
+
+If the system settles at a 400 ms average wait with the same admitted rate, the reservation grows to 9.6 GiB. With variable sizes use $\lambda\mathbb E[\text{bytes}\cdot\text{wait}]$, where $\lambda$ is the arrival rate. Large requests often take longer to copy, so multiplying separate averages can underestimate the pool you need.
 
 Early physical reservation guarantees a destination but ties up capacity. Deferring every decision until prefill finishes risks a queue of completed prompts with no room to decode. A middle ground issues bounded admission credits, converts them to physical pages near readiness and caps pending source bytes. Include generated growth in the plan. Let ready work bypass a stalled transfer within an aging limit. Recent work on MemStretch examines backfilling, delayed allocation and asymmetric network layouts together.
 
@@ -93,6 +108,18 @@ Check the network's steady-state budget too. The full transfers above demand 24 
 ## Decision Framework
 
 Replay the same arrivals against colocated continuous batching, bounded chunked prefill and a split pool with the same accelerator budget. Include cold prefixes, asymmetric routing, a congested link, a lost worker and cancellation during transfer. Measure deadline-qualified completions, first and subsequent gaps, wasted page-seconds, retry traffic and cost. Retain the simpler path when the split's margin disappears under routine contention. Use a split when independent scaling and isolation pay for the handoff across the expected workload.
+
+## Would You Keep the Split on a Busy Link?
+
+At peak load the link sustains 32 GiB/s. A prompt has 8,192 positions at 128 KiB each. The decode worker already has the first 2,048. A trace shows 12 ms of overlap and 3 ms of extra setup outside that overlap. Keeping both phases together would cost 18 ms of interference. Which path wins for this request? What if the destination restarts and loses the prefix?
+
+::: details Check your reasoning
+
+With the prefix, moving 0.75 GiB takes about 23.44 ms. The extra wait is $3+23.44-12=14.44$ ms. Splitting saves about 3.56 ms.
+
+Without the prefix, moving 1 GiB takes 31.25 ms. If the same overlap holds, the wait is 22.25 ms. Keeping both phases together wins by 4.25 ms. Replay the cold period after a restart before relying on the warm result for capacity planning.
+
+:::
 
 ## Key Takeaways
 

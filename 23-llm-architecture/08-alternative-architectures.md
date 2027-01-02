@@ -2,11 +2,13 @@
 
 ## TL;DR
 
-Two independent choices shape a language model's runtime. How does a layer carry information across a sequence? In what order does generation commit new tokens? A recurrent layer can predict one next token at a time. A diffusion model can use attention. A hybrid can summarize finalized blocks with a recurrence while revising several positions in the next block.
+An assistant drafts “Move the desk to Tuesday”, then changes the day to Friday before finishing. A person watching a draft can tolerate the edit. A booking service that already acted on Tuesday cannot. Which output is safe to send, and which old calculations can the server reuse?
 
-Before building a cache, identify the earliest input change that invalidates each stored tensor. Before promising streaming, identify the earliest point at which the model will never revise what the user sees.
+Answer two questions separately. A **state space layer** can carry information forward in a running summary. A **diffusion model** can fill in and revise several positions over successive rounds. The first choice affects what we save. The second affects when a result is final. A recurrent layer can still generate one token at a time, and a diffusion model can use attention.
 
 ## Carry a Summary Through Time
+
+Start with a single number in memory, 10. Each new token tells the layer how much to keep and what to add. Keep half and add 2 to get 7. Keep a quarter of that and add 1 to get 2.75. We processed two tokens but still store one number. Can we recover the original 10 from 2.75 alone? We would also need the history of the updates, and an update that kept zero could erase it entirely.
 
 In a simplified selective state space layer, token $x_t$ determines coefficients for a transition on a state $h_t$. Using a diagonal transition written as a vector,
 
@@ -23,7 +25,7 @@ Attention can revisit an individual stored key. A recurrent readout accesses a s
 
 ## Parallelize a Recurrence Without Reordering It
 
-Represent a transition as an affine pair $f=(a,b)$ acting on an incoming state. Applying $f_1$ first and $f_2$ second gives
+We can run parts of this calculation in parallel because a sequence of “keep and add” steps is itself one such step. In the example, an arbitrary starting value $h$ becomes $0.25(0.5h+2)+1=0.125h+1.5$. For $h=10$ that gives the same 2.75. Represent a step by the pair $f=(a,b)$ for the map $h\mapsto a\odot h+b$. Applying $f_1$ first and $f_2$ second gives
 
 $$
 f_2\circ f_1=(a_2\odot a_1,\ a_2\odot b_1+b_2).
@@ -58,6 +60,8 @@ A fixed live state also complicates branching. If two candidate completions dive
 
 ## Learn to Recover Masked Tokens
 
+Now change the generation process. Cover the day and the item in a finished booking request, then train the model to recover both from the remaining words. Vary how much text you cover. Almost complete sentences teach local corrections. Heavily masked examples ask the model to infer much more from the prompt.
+
 In a simple absorbing-mask diffusion process, sample a noise level $t$ uniformly in $(0,1]$ and independently replace each clean token with a mask with probability $t$. Write $z_t$ for the result. One form of the masked objective with a linear schedule, up to normalization, is
 
 $$
@@ -73,7 +77,9 @@ At inference, begin with a prompt and a masked response span. A denoiser predict
 
 ## Find the Cache Boundary
 
-With unrestricted bidirectional mixing, a change to the last position can change the first position's hidden state, and therefore its keys and values in later layers. Sharing the same prompt tokens across requests is insufficient to justify reuse. A block-causal model can prevent earlier blocks from reading later ones while allowing bidirectional updates inside a block. This provides a natural boundary when the training mask, inference mask and state update agree.
+Suppose “Tuesday” changes to “Friday”. If the representation of “desk” was allowed to read the proposed day, it too may change, even though the word “desk” stayed fixed. Its saved keys and values in later layers may now be stale.
+
+A block-causal model can prevent earlier blocks from reading later ones while permitting revisions inside the current block. Reuse a completed block only once its inputs are final and the training mask, serving mask and state update agree on that boundary.
 
 ```text
 history = encode_finalized_prefix(prompt)
@@ -107,6 +113,18 @@ The comparison reverses if rounds cost 5 ms, or if the response ends after a few
 ## Decision Framework
 
 Select the sequence mixer using the history the task must preserve, the branching pattern and the maximum live state. Select the generation order using the user's tolerance for revision and the hardware's measured cost per round. Compare with a causal baseline on identical prompts and scoring rules, including failed completions. A bounded cache and fewer serial passes are separate hypotheses to test.
+
+## Which Decoder Meets Both Deadlines?
+
+A client needs the first final text within 10 ms and all 128 tokens within 90 ms after prompt preparation. The causal decoder emits one token per millisecond. The other decoder commits 32 tokens after eight 2 ms rounds and 1 ms of finalization, then repeats. Which decoder qualifies? Could showing the first draft allow the booking tool to start sooner?
+
+::: details Check your reasoning
+
+Neither qualifies. The causal decoder starts at 1 ms but finishes at 128 ms. The block decoder finishes at 68 ms but commits nothing until 17 ms. The interface can show a draft, but the model may still change the date.
+
+Try a smaller first block and measure both times again at matched quality. Even a final first block is insufficient authority to book. Wait for the complete, validated and authorized request.
+
+:::
 
 ## Key Takeaways
 

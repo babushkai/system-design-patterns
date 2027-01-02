@@ -2,11 +2,23 @@
 
 ## TL;DR
 
-A candidate engine generates 25% more tokens per second. During a ten-minute replay it serves fewer correct answers within the deadline, and a small set of long requests repeatedly stalls the rest of the batch. Should it ship? First reconstruct the population, the timing boundaries and the failure budget. The peak number cannot answer the release question.
+Two engines serve the same 12,000 requests over ten minutes. The new one generates 25% more tokens per second and finishes 60 more answers correctly. It also delivers **600 fewer correct answers on time**. Should it ship?
 
-The numbers below are illustrative. Use the event schema, arithmetic and replay procedure to measure the tradeoff on your own fleet.
+Hold the interactive release. If the promise is 95 correct, timely answers per hundred requests, the new engine delivers 90. We will reconstruct that decision from a single user's timeline, then design a replay to find out who waited and why. All measurements in the example are illustrative.
 
 ## Choose a Unit of Success
+
+Consider five visible tokens. The user sees three quick updates, a pause and two more updates.
+
+| Token | Time since submission | Wait since previous token |
+|---|---:|---:|
+| 1 | 100 ms | First output |
+| 2 | 110 ms | 10 ms |
+| 3 | 120 ms | 10 ms |
+| 4 | 310 ms | **190 ms** |
+| 5 | 320 ms | 10 ms |
+
+The average gap is $(320-100)/4=55$ ms. A dashboard with a 60 ms average target stays green. A customer promised no pause longer than 150 ms experienced a failure. Save the individual events so you can answer both questions later.
 
 For each logical request record scheduled arrival $a$, actual send time, admission, first scheduled iteration, first useful output $t_1$, every subsequent visible token time $t_i$, terminal response and outcome. Attach workload class, input length, generated count, cache reuse, attempt ID, model and engine revision. Keep timestamps on a common monotonic clock for each measured interval. Use separate server spans to locate work.
 
@@ -20,9 +32,11 @@ $$
 
 TTFT is time to first token, ITL is one inter-token latency and TPOT is a per-request average after the first token. Here TTFT includes load-generator delay from the intended arrival. Also report actual-send to first output so a saturated client is visible. A one-token answer has no TPOT. A response without useful output is a failure or a separately documented empty response. Never assign either case a synthetic zero to improve percentiles.
 
-Consider token times of 100, 110, 120, 310 and 320 ms from arrival. TTFT is 100 ms and TPOT is 55 ms. The longest gap is 190 ms. A service requiring average TPOT below 60 ms passes. A service promising no gap above 150 ms fails. If the transport sends several tokens per chunk, measure chunk gaps and counts. Assigning identical arrival times to every token in the chunk creates artificial zero gaps. Instrument the engine separately when the wire format cannot resolve individual tokens.
+For the five tokens above, TTFT is 100 ms, the largest ITL is 190 ms and TPOT is 55 ms. Many clients receive several tokens in a single network chunk. In that case report gaps between chunks and count how many tokens each contains. Stamping all tokens in a chunk with one arrival time creates artificial zero gaps. Record the engine's token times separately.
 
 ## Count the Intersection
+
+Take one more step before computing a percentage. Mark each original request as passing only when the **same request** meets all its promises. If 95 customers got a correct answer and 95 got a timely one, anywhere from 90 to 95 of the 100 may have received both. Two separate dashboards cannot tell you which.
 
 Define a workload-specific pass for an interactive task. Require a correct terminal response, first useful output within 300 ms, no visible stall above 150 ms and end-to-end completion within the task's deadline. A bulk job might need only a completion deadline. For an arrival cohort over interval $W$, goodput is
 
@@ -88,7 +102,9 @@ The fraction is 0.4. Request A misses only the stall objective. Request C is fas
 
 ## Replay the Workload Without Hiding Overload
 
-An open-loop load generator schedules arrivals independently of request completion. A closed-loop generator with fixed concurrency waits for responses, which lowers the offered rate during a slowdown. That is valid for a fixed number of interactive users. It can hide queue growth in a service receiving independent arrivals. Report both the intended and achieved arrival process.
+Suppose the generator sends its next request only when a reply arrives. When the service slows down, the generator slows down with it. A graph may show a short queue precisely because the test stopped sending traffic at the worst moment.
+
+Choose the arrival process to match the service. For independent arrivals, schedule requests in advance and keep sending on that clock (**open loop**). For a fixed population of users who wait before asking again, let completion trigger new work (**closed loop**). Report how closely the actual sends followed the intended pattern.
 
 ```text
 start = monotonic_time() + warmup_margin
@@ -120,7 +136,7 @@ Tools such as [vLLM bench serve](https://docs.vllm.ai/en/latest/cli/bench/serve/
 
 ## Move From a Symptom to a Kernel
 
-Suppose the regressions cluster when a long uncached prompt joins 64 active decodes. Compare a trace with no new prompt, then insert one at the same output position. Align the first long client gap with scheduler decisions, CUDA launches, collective waits and delivery flushes. If the gap begins before a launch, a faster matrix kernel may be irrelevant.
+Return to the 190 ms pause. In the trace, suppose it coincides with a long uncached prompt joining 64 active conversations. Replay once without that prompt, then insert it at the same point. Line up the user's gap with the scheduling decision, GPU launch, completion and network flush. If the GPU sat idle for most of those 190 ms, optimizing its matrix multiplication would address the wrong interval.
 
 | Observation | Evidence to collect | One controlled intervention |
 |---|---|---|
@@ -154,6 +170,20 @@ Suppose a replica sustains 18 qualified requests per second at an offered load t
 ## Decision Framework
 
 Reject the illustrative candidate for the interactive workload. Test a smaller prefill quantum on an otherwise unchanged replay and inspect the slowest cohort first. If total throughput falls but deadline-qualified work rises, compare unit cost and recovery headroom before proceeding. Canary with a predeclared rollback threshold for errors, quality, stall rate and free-page pressure. Record the operating range, including the first offered load at which the system stops meeting its promise.
+
+## Did the Canary Meet Its Promise?
+
+In 100 seconds the service receives 1,000 distinct requests. Thirty produce wrong answers and 40 miss at least one deadline. Ten belong to both groups. Twenty successful requests required a retry within their original deadlines. All outcomes are known. Does this pass a 95% release rule? What is the goodput?
+
+::: details Check your reasoning
+
+There are $30+40-10=60$ distinct failures. The 940 successes give 94% and 9.4 correct, timely responses per second. Hold the release.
+
+The 20 retried requests are already in the 940. Count them once for user outcomes. Charge the work of both attempts when estimating cost. Restarting the deadline at retry would change the promise.
+
+:::
+
+**Try the same rule on an agent.** A customer asks to move the desk delivery to Friday and leave the chair alone. The agent moves both deliveries and then moves the chair back. It finishes on time. Does this request belong in the 940? Check the [change history and notifications](../17-llm-systems/13-agent-evaluation-infrastructure.md) before counting it.
 
 ## Key Takeaways
 

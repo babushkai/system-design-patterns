@@ -4,24 +4,33 @@
 
 At update 48,012 a dashboard shows loss jumping from 2.0 to 5.0. All gradients are finite. A new packing policy went live ten minutes earlier. Should the team discard the checkpoint, lower the learning rate or let the run continue?
 
-Start by reproducing the number that triggered the alert. Then find the first inconsistent computation and establish whether an optimizer update consumed it. Those two facts decide whether to repair telemetry, rerun a batch or restore an earlier state.
+Keep the last known good checkpoint. Before rolling back, answer two questions. **Did the chart count the examples correctly? Did the optimizer use the same calculation?** The first tells you whether the alarm is accurate. The second tells you whether the model changed in a way you need to undo.
 
 ## Reconstruct the Denominator
 
-Consider four data-parallel workers. Three each contribute 4,096 supervised tokens with a mean negative log likelihood of 2. The fourth contributes 128 tokens with a mean of 14. A dashboard averaging the four local means reports $(2+2+2+14)/4=5$. The token-weighted value is
+The new packing policy changes how many tokens each worker has to predict. Here is the entire batch behind the alert. Loss is the average penalty for the probabilities the model assigned to the correct tokens. A larger loss means it gave those answers less probability on average in log space.
+
+| Workers | Targets on each | Mean loss on each | Total loss contributed |
+|---|---:|---:|---:|
+| 1, 2 and 3 | 4,096 | 2 | 24,576 |
+| 4 | 128 | 14 | 1,792 |
+
+Imagine asking a worker with 128 examples and one with 4,096 for a single vote each. The chart does exactly that. It reports $(2+2+2+14)/4=5$. But the training objective gives each token a vote. Sum the rightmost column and divide by the number of targets.
 
 $$
 \frac{3\cdot4{,}096\cdot2+128\cdot14}{3\cdot4{,}096+128}
 =\frac{26{,}368}{12{,}416}\approx2.124.
 $$
 
-Both statistics are reproducible. Only one matches a token-averaged objective. If the backward pass averages local means too, each token on the short worker has 32 times the weight of a token on a full worker. A logging patch leaves that error in the training trajectory.
+We can explain the chart, but we have yet to explain the update. If the backward pass also averages the four local means, one token on the short worker has $4{,}096/128=32$ times the influence of one on a full worker. Fixing the chart leaves that error in the model. If only the chart was wrong, a rollback would throw away useful work.
 
 Rebuild the loss from sums and valid counts over the entire accumulation window. With a reducer that averages $R$ workers, backpropagate $R$ times each local loss sum divided by the global count. Accumulate local contributions without another division by the number of microbatches. A worker with zero targets may still need a connected zero loss to participate in collectives. A globally empty window needs an agreed skip policy. Check the code path for auxiliary losses separately.
 
 For the incident, compare one update on the four partitions with one update on the concatenated labels using the same masks and stochastic choices. Compare gradients before clipping. If they agree and only the chart diverges, fix the aggregation and still investigate why the short example is difficult. If they disagree, identify when the partitioning policy changed and bound the affected checkpoints.
 
 ## Locate the First Bad Value
+
+If the gradients disagree, follow one batch in execution order. The operation that first *reports* a bad value may be a reduction that received it from another worker. To identify the source you need a record of the inputs to that reduction, including the workers whose own charts looked healthy.
 
 Capture a small ring of per-step summaries while the run is healthy. Index each record by attempted step, committed step, microbatch, logical rank, physical device, layer, operation and tensor role. Preserve input and checkpoint identifiers under the same access controls as the data. A graph of average gradient norms cannot reconstruct which rank first supplied an invalid value to an all-reduce.
 
@@ -45,6 +54,8 @@ $$
 Record the gradient norm before clipping and the actual change after momentum, adaptive scaling and decay. An ordinary gradient can yield an unusual update after an optimizer-state restore. For zero-initialized branches, inspect the absolute change until the denominator is meaningful. Compare with that layer's recent distribution at the same schedule phase. An embedding table and a normalization scale should not share a universal alarm threshold.
 
 ## Distinguish Two Kinds of Logit Growth
+
+Two different scores are often called logits. Inside attention, a score determines **which earlier position to read**. At the output, a score determines **which token to predict**. Large numbers at those two points lead to different tests. For attention, first check whether a head has started concentrating almost all its weight on one key.
 
 For attention over $m$ allowed keys with probabilities $p_j$, a useful diagnostic is normalized entropy
 
@@ -113,11 +124,23 @@ If the gradients instead exhibit the 32-fold per-token imbalance, compare a corr
 
 Hold checkpoint promotion when the first bad transition is unknown. Continue after a telemetry-only error once gradient equivalence and validation hold. Retry an isolated pre-update failure under a bounded shared policy. Restore the last consistent state after partial mutation. Change the recipe only after a controlled continuation shows that the intervention protects quality across the affected slice and the ordinary workload.
 
+## Is Correcting the Dashboard Enough?
+
+The corrected chart reads 2.124. On replay, the distributed gradients match the combined reference. But worker 4 lost contact after two peers had advanced Adam's running averages, and the surviving workers disagree about the last committed step. Can the run continue from the in-memory weights?
+
+::: details Check your reasoning
+
+No. The comparison clears the gradient calculation for this batch. It tells you nothing about whether every worker applied the same update. Mixing a new optimizer history with old weights can change the very next step.
+
+Restore the latest complete checkpoint shared by all workers, including the data cursor and schedule. Replay the next batch and verify its IDs, update and validation loss. Keep the chart fix and inspect the unusually difficult 128 targets separately.
+
+:::
+
 ## Key Takeaways
 
-1. Reconstruct the reported loss and the differentiated loss separately.
-2. Locate the first divergence before changing several training settings.
-3. Recovery is complete when the state, data cursor and validation trajectory agree.
+1. Rebuild the alert from loss sums and target counts. A mean over workers can overweight a short example.
+2. Replay one update against the combined batch. If a worker changed only part of the state, recover the whole step together.
+3. Once you trust the update, ask whether the score represents the behavior you want. [Choose a feedback signal for post-training](05-preference-optimization-rl.md).
 
 ## References
 

@@ -2,11 +2,25 @@
 
 ## TL;DR
 
-A service accepts 128K positions and passes a single-key lookup at the end of the prompt. A user asks it to reconcile an amended invoice with the original terms in the middle of a file and receives the obsolete amount. The limit that matters here is the longest input at which the task still succeeds within its deadline.
+The invoice says 800 euros. A later amendment on page 43 reduces it to 650. The assistant accepts the whole file and still tells the customer to pay 800. How long a document can you honestly promise to handle?
 
-Establish four separate limits. The tokenizer and engine must accept the request, the position transform must match training, the model must use the required evidence, and the fleet must meet its service objective. A larger configuration value establishes only part of the first condition.
+Set the limit at the longest length where the service **uses the right evidence and meets its deadline**. To find it, change one amount, move one paragraph and time the answer. The resulting failures tell you whether to investigate the input, the model's position calculation or the serving system.
+
+## Change One Fact Before Adding More Text
+
+Make a second copy of the file with an amendment for 620 euros. Keep the original 800 and the question in both copies. Verify the final token IDs still include both amounts after the chat template and any truncation. Ask for the amount due and the passage that determines it.
+
+| Result for the two copies | What to check next |
+|---|---|
+| 800 and 800 | Move the amendment beside the question. Does the answer start following it? |
+| 650 and 650 | Check which document revision reached the model and repeat from an empty cache. |
+| 650 and 620, both late | Trace queue time, prompt processing and generation separately. |
+
+If moving the paragraph helps, hold the text fixed and vary its distance from the question. To understand what that tests, look at how attention represents distance.
 
 ## Why Relative Phase Matters
+
+Picture two arrows pointing right. Turn the first through two radians and the second through five. Their angle differs by three radians. Turn both by another hundred radians and the difference stays three. A dot product between unit arrows reads out the cosine of this difference. The model can use this trick in many coordinate pairs, each turning at a different speed.
 
 Rotary position embeddings (RoPE) rotate pairs of query and key coordinates. In a common convention the angular frequency of pair $i$ is $\omega_i=\theta^{-2i/d_r}$ for rotary dimension $d_r$ and base $\theta$. Let $R(p)$ contain the two-dimensional blocks
 
@@ -57,7 +71,9 @@ Use integer logical positions and form phases at sufficient precision before cas
 
 ## Paying for the Window
 
-For the example GQA model, 65,536 positions consume 8 GiB of logical KV. At 131,072 positions they consume 16 GiB. Going from 8,192 to 65,536 increases linear projection work by eight and dense causal attention pairs by almost 64. Tiled attention avoids the full matrix in high-bandwidth memory but retains those pairs. Chunking the prompt changes scheduling opportunities. It leaves the dependency on earlier chunks intact.
+The invoice fits at 65,536 positions. What happens if we double that limit? At 128 KiB of saved keys and values per position, a single full request grows from 8 GiB to 16 GiB. The number of comparisons in full causal attention grows from $T(T+1)/2$ to $2T(2T+1)/2$, almost four times as many. A team that doubles only its memory budget can still miss the deadline.
+
+Processing attention in tiles avoids storing the full score matrix. Chunking the prompt lets the scheduler interleave other requests. Both still have to account for the earlier tokens. To split the work over machines, choose which data should travel.
 
 An implementation that shards the sequence across $P$ workers can keep queries local and circulate KV blocks as in Ring Attention. Each worker combines partial softmax statistics over received blocks. In a simple full ring with equally sized shards it receives $(P-1)/P$ of the layer's complete KV payload. For 65,536 positions at 4 KiB per layer per position, four workers receive 192 MiB each per layer before protocol overhead. This is a forward-pass example. Causal skipping, backward gradients, replication and overlap change the transfer.
 
@@ -73,7 +89,7 @@ At 16 workers there are fewer KV heads than workers. Check whether the implement
 
 ## Test for Use of Evidence
 
-Create synthetic records where the correct answer changes if and only if a particular amendment applies. Move the relevant evidence while keeping token count and distractor distribution stable. Use held-out natural tasks as a second gate. A synthetic pass can prove the model followed a controlled dependency without establishing production accuracy.
+Turn the invoice pair into a test suite. Use amounts whose replacements preserve token count, hold the distractor distribution stable and vary the position of the amendment. Include edits to an unrelated amount where the correct answer should stay fixed. Then repeat with held-out customer-like tasks. A controlled pair can establish a dependency while missing the variety of real documents.
 
 ```text
 for length in [4096, 8192, 16384, 32768, 65536]:
@@ -102,11 +118,23 @@ Suppose a release requires at least 95% paired success per critical cohort. A mi
 
 Publish a tested envelope per task and language. Name the longest length for which every required position cohort clears its quality bound and the latency objective under representative load. Reserve output space and tool results before accepting input. If evidence exceeds that envelope, try retrieval with provenance or staged extraction and a final reconciliation step. Measure evidence recall again after compression. Reject or ask for narrower input when the system cannot preserve the required material.
 
+## Which Window Can You Advertise?
+
+At 32K every required group has cleared the release tests. At 64K, 98 of 100 middle-position files pass with the original amendment and 97 pass with its replacement. The release rule requires at least 96 correct **pairs** and every request meets its deadline. Are you ready to advertise 64K?
+
+::: details Check your reasoning
+
+Keep 32K for now. At worst the two failures on the originals and three on the replacements affect different pairs. That leaves 95 complete successes. At best the two failures overlap with two of the three, leaving 97.
+
+Join the results by file ID. The two totals cannot settle the decision. This exercise uses a fixed count gate. If a confidence bound is also required, apply it to the paired results.
+
+:::
+
 ## Key Takeaways
 
-1. Relative phase is an algebraic property. Reliable distant reasoning needs evidence at the intended distances.
-2. Position scaling can alter short-range behavior and invalidate cached state.
-3. A supported window is a joint statement about retained evidence, correctness, capacity and deadlines.
+1. Verify that both versions of a changed fact reach the model. Score the pair and the cited passage.
+2. A shared rotation preserves relative angles. Changing the frequency schedule can invalidate a prefix computed under the old schedule.
+3. Publish the limit for the task that passed. If correct answers arrive late, [time the first output and each pause](../25-inference-runtime/06-inference-performance.md).
 
 ## References
 

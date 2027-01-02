@@ -14,6 +14,15 @@ test('the 4 GiB pool fits the worked batch only with shared pages', () => {
   assert.equal(cold.maxRequests, 7)
 })
 
+test('the nineteenth shared page is the first that admits the eighth request', () => {
+  const before = kvBudget({ ...example, prefix: 303 })
+  const after = kvBudget({ ...example, prefix: 304 })
+  assert.equal(before.totalMiB, 4100)
+  assert.equal(before.maxRequests, 7)
+  assert.equal(after.totalMiB, 4086)
+  assert.equal(after.maxRequests, 8)
+})
+
 test('incomplete prefix pages remain private and the tail absorbs growth first', () => {
   const model = overrides => kvBudget({ ...example, ...overrides })
   assert.equal(model({ prefix: 2047 }).totalMiB, 2560 + 7 * 2)

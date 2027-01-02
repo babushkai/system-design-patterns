@@ -2,13 +2,13 @@
 
 ## TL;DR
 
-A job fits during the first forward pass and runs out of memory on the first optimizer step. Another fits until the first long document reaches a particular pipeline stage. They need different fixes. Capture the allocation timeline through initialization, backward, state creation, a full checkpoint and recovery before choosing a precision or sharding strategy.
+The model loads on an 80 GiB GPU. The first batch finishes its forward and backward passes. Then the very first weight update runs out of memory. A smaller batch buys almost nothing. What did the original estimate miss?
 
-Measure the wall time to a fixed validation result. Faster matrix multiplies can leave the step unchanged when reductions, quantization or recomputation dominate. A small persistent numerical bias can erase a throughput gain by increasing the number of updates required.
+Watch **when** memory fills. A jump on the first update suggests the optimizer just created its history. A jump on the first long document suggests the model is keeping more intermediate results. We will work out how to tell the two apart, choose what to distribute or recompute, and check that the faster run still learns the same thing.
 
 ## Count the Peak on the Busiest Rank
 
-Consider the example decoder with 5,939,400,704 parameters. Assume BF16 model weights and gradients, an FP32 master copy and two FP32 Adam moments. The policy is explicit because some implementations accumulate gradients in FP32 or update BF16 weights directly.
+Start with one parameter. We store its weight and gradient in BF16, two bytes each. A separate FP32 copy lets the optimizer accumulate small changes more precisely. Adam also keeps two FP32 running averages. The two-byte weight now has fourteen bytes of companions. Multiply by 5,939,400,704 parameters for the example decoder.
 
 | Persistent state | Bytes per parameter | GiB before sharding |
 |---|---:|---:|
@@ -18,13 +18,17 @@ Consider the example decoder with 5,939,400,704 parameters. Assume BF16 model we
 | FP32 moments | 8 | 44.25 |
 | Total | 16 | 88.50 |
 
-With eight data-parallel workers, sharding only master weights and moments gives $4+12/8=5.5$ bytes per parameter per rank, about 30.42 GiB. Sharding everything in the table gives an ideal persistent 11.06 GiB per rank. A layer must still become available where its computation runs. Gathered weights, prefetched layers, reduction buckets, duplicated embeddings and allocator slack occupy memory at overlapping times.
+This plan cannot fit on the 80 GiB device even if activations were free. Split the persistent state first. A **rank** is one participant in the distributed job, here one per GPU. **Sharding** means each rank keeps a different part.
+
+With eight workers, leave the weights and gradients on each rank and split the master copy and both averages. Each rank now stores $4+12/8=5.5$ bytes per parameter, about 30.42 GiB. Split everything in the table and the ideal persistent share falls to 11.06 GiB. During the step, ranks still fetch weights, prefetch later layers and hold communication buffers. Draw those intervals on the same timeline.
 
 For each rank record $M(t)$ by category. Plan for $\max_{r,t}\sum_j M_{r,j}(t)$, adding a measured safety margin. Adding the maximum of every category overstates the peak if the peaks never coincide. Counting just persistent shards understates it. An apparently idle rank can own a large output projection and fail when validation requests logits for every position.
 
 ## Place the Same Update on 64 Devices
 
-Consider eight nodes with eight devices each. Choose tensor parallelism of four, pipeline parallelism of two, and eight data replicas. In a simple mapping, each node holds one replica with two pipeline stages of four devices. A device participates in a four-rank tensor group, communicates with its corresponding rank on the neighboring stage and synchronizes gradients with the seven peers holding the same shard on other nodes. Draw these groups explicitly. A collective over the wrong eight ranks can sum gradients of different weights with identical shapes.
+With 64 devices, we can split work three ways. Four devices cooperate on a layer (**tensor parallelism**). Two groups of four handle successive sets of layers (**pipeline parallelism**). An eight-device node now holds one model replica. Eight such nodes process different examples (**data parallelism**).
+
+Pick a single device and name its peers. It shares matrix products with three neighbors, exchanges activations with the other stage and synchronizes gradients with the seven devices holding the corresponding weight slice on other nodes. A collective over the wrong eight devices can sum gradients of different weights with identical shapes.
 
 With two 4,096-position sequences per microbatch and 16 microbatches per replica, one update covers $8\cdot2\cdot4096\cdot16=1{,}048{,}576$ nominal positions. For equal stages and a simple non-interleaved flush schedule, the fraction of pipeline slots lost to fill and drain is approximately $(p-1)/(m+p-1)$ for $p$ stages and $m$ microbatches. Here it is $1/17$, about 5.9%. Changing to four stages with eight microbatches gives $3/11$, about 27.3%. Recompute the replica and batch counts as well if total hardware is fixed. [Megatron-LM](https://arxiv.org/abs/2104.04473) describes how interleaving trades additional communication for fewer idle slots.
 
@@ -33,6 +37,8 @@ Now consider [fully sharded data parallelism](https://arxiv.org/abs/2304.11277) 
 The model ties its input and output weights. If they live on different stages, decide whether to transfer the table or replicate it and reconcile gradients. Check one update against an unpartitioned tied table. Two identical copies at startup can silently become two different learned parameters.
 
 ## Activation Memory and Recomputation
+
+Suppose the optimizer has already run a hundred times. Now the same job fails halfway through a long sequence. Weight storage has barely changed. Look for **activations**, the intermediate values saved during the forward pass so the backward pass can compute gradients.
 
 A BF16 residual with batch two, length 8,192 and width 4,096 occupies 128 MiB. Saving one per layer across 32 layers uses 4 GiB. A single intermediate of width 11,008 occupies 344 MiB for that batch. Gate and up projections, dropout state, residuals and attention intermediates have different lifetimes. Avoid estimating activation memory from parameter count alone.
 
@@ -51,6 +57,8 @@ flowchart TD
 Recomputation must reproduce the original stochastic choices, routing and position metadata. A dropout mask drawn from the wrong random stream changes the gradient. Updating a running quantization statistic a second time during recomputation can change later steps even if the current step passes a loose comparison. Check forward loss, input gradients, parameter gradients and persistent state against a non-checkpointed run.
 
 ## Precision Is a Per-Operation Choice
+
+Reducing precision offers a third way to shrink a buffer. First decide which values the smaller format must preserve. A scale maps the observed range into the numbers the format can store. If that range changes between steps, a perfectly finite value can hit the largest representable number and stop growing.
 
 A scaled representation stores $q=\operatorname{round}_{F}(x/s)$ and reconstructs $\widehat x=sq$. Choose positive $s$ so typical values use the representable range without clipping important outliers. For an E4M3 variant with maximum magnitude 448 and a tensor maximum 112, a simple current scale is $112/448=0.25$. A later maximum of 224 with that stale scale would require 896. Detect saturation before a loss spike. Zero tensors and nonfinite inputs need explicit handling.
 
@@ -111,6 +119,18 @@ Backward computes both the input gradient needed by the previous stage and a loc
 ## Decision Framework
 
 Baseline a full update in BF16 with conservative reductions. Change one memory lifetime or arithmetic path, replay a fixed batch and check gradients. Then compare a training interval including long examples, a checkpoint and restart. Gate the rollout on held-out loss, task quality, worst-rank headroom, overflow frequency and committed targets per device-hour. Retain a known-good recipe and matching optimizer checkpoint for rollback.
+
+## Would Recomputing Activations Fix This Crash?
+
+A rank has 40 GiB available. It holds 30.42 GiB of persistent state. At the end of the forward pass it also holds 6 GiB of activations. They are gone when the optimizer later requests a 10 GiB workspace. Which phase exceeds the limit? Would halving the saved activations fix it?
+
+::: details Check your reasoning
+
+Forward peaks at 36.42 GiB in this simplified trace. The optimizer needs 40.42 GiB. Halving the saved activations lowers the earlier peak to 33.42 GiB and leaves the failing peak unchanged.
+
+Reduce the workspace or the persistent state, then measure a complete update including a safety margin. Adding all three categories together would wrongly predict a peak of 46.42 GiB.
+
+:::
 
 ## Key Takeaways
 

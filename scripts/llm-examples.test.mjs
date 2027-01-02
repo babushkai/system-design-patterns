@@ -9,7 +9,7 @@ import { plateFor } from './diagram-id.mjs'
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, a + ' != ' + b)
 
-test('translated LLM examples retain the equations, code, controls and localized figures', () => {
+test('translated LLM examples retain the equations, code, controls, figures and solutions', () => {
   const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
   const { parts } = JSON.parse(read('book.manifest.json'))
   const sections = ['23-llm-architecture', '24-llm-training', '25-inference-runtime']
@@ -17,8 +17,15 @@ test('translated LLM examples retain the equations, code, controls and localized
   // Compare block types in reading order. Captions, comments and notation may be translated.
   function examples(path) {
     const blocks = []
-    const pattern = /^```(\w+)\n([\s\S]*?)^```$|^\$\$\n[\s\S]*?^\$\$$|^<(\w+) \/>$/gm
-    for (const [, language, source, control] of read(path).matchAll(pattern)) {
+    let inSolution = false
+    const pattern = /^```(\w+)\n([\s\S]*?)^```$|^\$\$\n[\s\S]*?^\$\$$|^<(\w+) \/>$|^::: details (.+)$|^:::$/gm
+    for (const [block, language, source, control, summary] of read(path).matchAll(pattern)) {
+      if (summary || block === ':::') {
+        assert.equal(inSolution, !summary, `${path} has unmatched solution markers`)
+        inSolution = Boolean(summary)
+        blocks.push(summary ? 'solution' : 'end solution')
+        continue
+      }
       const plate = language === 'mermaid' && plateFor(source)
       if (plate?.customLayout) {
         assert.ok(plate.title, `${path} needs a figure title`)
@@ -28,6 +35,7 @@ test('translated LLM examples retain the equations, code, controls and localized
         blocks.push(language ?? control ?? 'equation')
       }
     }
+    assert.ok(!inSolution && blocks.includes('solution'), `${path} needs a complete solution`)
     return blocks
   }
 
@@ -65,6 +73,8 @@ test('warm and cold prefill produce the per-head counts from the chapter', () =>
   assert.deepEqual(cold.chunks.map(c => c.pairs), [131328, 393472, 655616, 917760])
   assert.equal(cold.pairs, 2098176)
   assert.equal(prefillExample(1536, 0).pairs, 917760)
+  assert.deepEqual(prefillExample(1536, 64).chunks.map(c => c.size), [448, 64])
+  assert.deepEqual(prefillExample(1536, 0).chunks.map(c => c.size), [512])
   assert.deepEqual(prefillExample(0, 64).chunks.map(c => c.size), [448, 448, 448, 448, 256])
   assert.equal(prefillExample(2048, 0).reused, 2032)
   assert.equal(prefillExample(2048, 0).chunks[0].size, 16)

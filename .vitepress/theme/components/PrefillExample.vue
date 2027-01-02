@@ -21,6 +21,13 @@ const peak = computed(() => Math.max(...plan.value.chunks.map(c => c.pairs), 1))
   <LlmExample :title="t('What fits beside decode?', 'デコードと一緒に処理できる量')" @reset="reset">
     {{ t('2,048 prompt tokens · 512 positions per iteration · 16 per page',
          '入力2,048トークン · 1反復512位置 · 1ページ16位置') }}
+    <div class="presets" role="group" :aria-label="t('Try two scheduling choices', '二つの処理計画を試す')">
+      <span>{{ t('Reuse 1,536 positions with', '1,536位置を再利用する') }}</span>
+      <button v-for="count in [64, 0]" :key="count" type="button"
+              @click="match = 1536; active = count">
+        {{ count ? t('64 replies in progress', '64件を生成中') : t('an idle worker', '空きワーカー') }}
+      </button>
+    </div>
     <div class="controls">
       <label>
         <span class="row">{{ t('Matching prefix', '一致する先頭') }} <b>{{ format(match) }}</b></span>

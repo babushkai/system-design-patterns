@@ -35,6 +35,22 @@ header, :deep(.row) {
 strong, :deep(b) { color: var(--vp-c-text-1); }
 strong { font: bold 1.18rem var(--sdp-font-reading); }
 button { color: var(--vp-c-brand-1); text-decoration: underline; padding-block: 0.3rem; }
+:deep(.presets) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  margin-top: 0.65rem;
+}
+:deep(.presets button) {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 0.35rem;
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+:deep(.presets button:hover) { background: var(--vp-c-brand-soft); }
 :deep(.controls) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));

@@ -2,11 +2,15 @@
 
 ## TL;DR
 
-A draft model proposes four tokens. The target accepts three on average. Is the service faster, and does it still sample the advertised distribution? Those are separate tests. The draft can save target passes while increasing the wait for other requests. A seemingly harmless fallback on rejection can bias the answer distribution.
+A small model guesses the next four tokens while a larger model prepares to check them. In one round the first two guesses pass, the third fails and the fourth looks plausible. Can the service send the fourth? No. It was guessed after a word the user will never see.
 
-Specify the decoding policy before optimizing it. For stochastic generation the contract is a conditional distribution at every committed prefix. For greedy generation it is the target's next choice with a defined tie rule. Structured output adds parser state and terminal conditions to both.
+This is **speculative decoding**. A cheap draft can save expensive model passes, provided the engine knows which guesses to keep and how to replace a rejected token. First test whether the probabilities match those of the original service. Then measure how much time the service spends per token it actually delivers.
 
 ## Define the Target After All Transforms
+
+For a service that always picks the highest-scoring token, compare the draft with that choice at each step. For a service that samples, different replies to the same question are expected. The test is whether each possible continuation appears with the right probability after the same accepted text.
+
+That probability includes the rules the service applies to the model's scores. A grammar may forbid a word, a temperature setting may concentrate probability on a few words, and a cutoff may remove rare choices. Write down their order before implementing the checker.
 
 Start from target logits $z$. A sampling policy may apply repetition penalties, restrictions from a grammar, temperature, top-$k$ and nucleus filtering. At positive temperature $\tau$ and on a final allowed set $A$, a simple rule is
 
@@ -19,6 +23,10 @@ with zero elsewhere. Here $z$ already includes any additive changes. Top-$p$ sel
 A temperature of zero needs an explicit greedy path. Beam search maintains multiple cumulative sequence scores and prunes alternatives, often with a length rule. It solves a search problem and does not provide independent samples. Keep it separate from a sampler when reporting pass rates or diversity.
 
 ## Why the Rejection Distribution Matters
+
+Imagine 100 independent draws after the same prefix. The target calls for 50 A's, 30 B's and 20 C's on average. The draft tends to supply 70 A's, 20 B's and 10 C's. We can keep all the B's and C's and about 50 of the A's. We still owe the output ten B's and ten C's. The 20 rejected guesses give us exactly that opportunity.
+
+This accounting explains both halves of the rule. Keep a proposal in proportion to how much of it we need. On rejection, draw only from the **shortfall**. The counts describe averages over many draws. Each individual choice still uses randomness.
 
 For the same committed prefix let $q$ be the distribution that **actually proposed** token $x$, and $p$ the desired target. Accept a sampled proposal with probability $\min(1,p_x/q_x)$. A sampled token has $q_x>0$. On rejection, sample a replacement from the normalized positive residual
 
@@ -68,7 +76,9 @@ The last line deliberately runs the biased rule and prints `[0.6, 0.26, 0.14]`. 
 
 ## Verify a Chain in One Target Pass
 
-The draft produces $k$ candidate tokens sequentially. Given the whole proposed chain, a causal target pass can evaluate its conditionals in parallel. The first proposed token must be scored from the **preceding** position. Include the pending last committed token as input or reuse the correct earlier logits. The logits after the last proposed token supply a bonus sample if the whole chain survives.
+The draft predicts $k$ tokens one at a time. Once they are available, the target can check them in parallel using the same causal mask as prompt processing. The score for the first guess comes from the **preceding** position. Include the pending last committed token in the input or reuse its logits.
+
+In the opening example, keep the first two guesses and emit a replacement for the third. Discard the fourth and its temporary state. If all four had passed, the scores after the fourth would let us sample a fifth, or **bonus**, token without another target pass, provided the output budget allows it.
 
 ```mermaid
 flowchart TD
@@ -125,6 +135,8 @@ Test an empty allowed set, a stop string spanning two tokens, a required closing
 
 ## Decide How Far to Draft
 
+A round always produces at least one token under the assumptions below. The first guess has to pass to earn a second output. The first *two* have to pass to earn a third. If each succeeds with conditional probability 0.8, the chance of reaching that third output is $0.8^2=0.64$. Adding the chances of reaching each output position gives the expected length.
+
 For a chain of $k$ proposals, let $a_i$ be the probability that proposal $i$ is accepted conditional on all earlier ones being accepted. With no early stop and room for the bonus,
 
 $$
@@ -147,6 +159,18 @@ Increasing depth from $k$ to $k+1$ buys an expected $\prod_{j=1}^{k+1}a_j$ extra
 ## Decision Framework
 
 Require greedy prefix equivalence, distribution checks for sampled output and reference-state comparisons after every rejection depth. Benchmark by prompt family, concurrency, completion length and grammar complexity. Promote only where cost per successful response and the user-visible timing distribution both meet the service contract. Training a better drafter is worthwhile when verification has spare capacity and the avoided target passes pay for it.
+
+## Should the Draft Grow From Two Tokens to Three?
+
+There is room for a bonus and no early stop. Two proposals, each accepted with conditional probability 0.8, take 8 ms for a full round. A third would add 1 ms and has a conditional acceptance probability of 0.2. Should you add it?
+
+::: details Check your reasoning
+
+Two proposals yield $1+0.8+0.64=2.44$ tokens on average, or about 3.28 ms per token. The third adds only $0.8\times0.8\times0.2=0.128$ expected tokens. The longer round costs $9/2.568\approx3.50$ ms per token.
+
+Keep two for this workload. Recheck on other prompt families and under load. A longer verification pass can delay unrelated requests even if it wins on an isolated one.
+
+:::
 
 ## Key Takeaways
 

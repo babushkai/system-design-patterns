@@ -27,6 +27,13 @@ const width = (n: number) => 100 * n / Math.max(poolMiB, result.value.totalMiB) 
   <LlmExample :title="t('How many requests fit?', '何件の要求が入るか')" @reset="Object.assign(inputs, defaults)">
     <div>{{ t('4 GiB pool · 4,101 positions per request · 128 KiB each',
               '4 GiBの領域 · 1要求4,101位置 · 1位置128 KiB') }}</div>
+    <div class="presets" role="group" :aria-label="t('Try a shared prefix', '共通の先頭部分を試す')">
+      <span>{{ t('Try the exercise with', '設問の条件を試す') }}</span>
+      <button v-for="prefix in [303, 304]" :key="prefix" type="button"
+              @click="Object.assign(inputs, defaults, { prefix })">
+        {{ prefix }}{{ t(' common positions', '位置を共有') }}
+      </button>
+    </div>
     <div class="controls">
       <label v-for="field in adjustable" :key="field.key">
         <span class="row">{{ field.label }} <b>{{ format(inputs[field.key]) }}</b></span>

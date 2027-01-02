@@ -2,13 +2,21 @@
 
 ## TL;DR
 
-Before booking a training cluster, specify the model you can afford to serve, the quality threshold it must cross and the data you have permission to use. Two runs can consume the same training compute and leave very different recurring inference costs. A smaller model trained longer can be a rational choice for a high-volume service.
+You have 64 accelerators for three days. A spreadsheet says the proposed training run takes 2.97 days. Would you book it? If the estimate assumes uninterrupted training and only 85% of the reservation produces progress you can keep, you need about three and a half days.
 
-The deliverable of pretraining is a reproducible sequence of model states and measured learning curves. A final checkpoint without the data order, optimizer state and evaluation history gives the next team little basis for deciding whether another trillion tokens will help.
+Before committing to a large run, work backward from a quality target and a serving budget. Count the tokens that actually teach the model, estimate the time to process them and use a smaller run to test the forecast. Keep enough state to reproduce the result after a failure.
+
+**Reading Part 24.** Start here to budget the run. Then [audit the training data](02-training-data.md), [diagnose a loss spike](08-training-stability.md) and [choose feedback for post-training](05-preference-optimization-rl.md).
+
+**Go deeper.** For compute and memory, study [optimizers](03-optimizers.md) and [distributed execution](04-training-efficiency.md). For model behavior, study [reasoning](06-reasoning-models.md) and [adapters](07-adapters-and-merging.md).
 
 ## What the Run Optimizes
 
-A causal language model factorizes the probability of a sequence into next-token conditionals. Given a valid-target mask $m_t$ and model parameters $\theta$, a minibatch estimates
+Pretraining turns ordinary text into prediction tasks. Given three tokens A, B and C, the model uses A to predict B and then A and B to predict C. We supply the real preceding tokens during training. This lets one forward pass score both predictions.
+
+Suppose the model assigned the correct tokens probabilities of 0.5 and 0.25. A confident mistake costs more. The two losses are $-\log(0.5)$ and $-\log(0.25)$, averaging about 1.04 in natural log units. If B is only context and we score C alone, the loss becomes about 1.39 even though no weight changed.
+
+A mask $m_t$ records which next tokens count. With parameters $\theta$, the mean over the selected targets is
 
 $$
 \mathcal L(\theta)=-\frac{\sum_t m_t\log p_\theta(x_{t+1}\mid x_{\le t})}{\sum_t m_t}.
@@ -28,7 +36,16 @@ $$
 
 This omits the sequence-dependent attention products, some elementwise work, recomputation and communication. A lookup is cheaper than applying every embedding entry. A tied output projection may still touch the full table. For a sparse model count the selected expert computation, shared experts, routing and dense backbone separately. Charging every stored expert for every token overstates compute and understates placement risk.
 
-Use the 5,939,400,704-parameter decoder and a hypothetical 120 billion processed tokens. The estimate is $4.276\times10^{21}$ operations. Suppose 64 devices each sustain 260 TFLOP/s **of useful work under the same counting convention** during steady training. That yields 2.97 days. If only 85% of wall time advances durable progress, plan for 3.50 days or about 5,375 device-hours. These are illustrative inputs. Measuring end-to-end committed tokens per second already includes downtime, so applying the 85% again would double-count it.
+Now price the three-day proposal. Use our example decoder with 5,939,400,704 parameters and a hypothetical 120 billion processed tokens. Suppose each of 64 devices sustains 260 trillion operations per second during steady training, counted on the same basis as the estimate.
+
+| Step | Calculation | Result |
+|---|---|---|
+| Estimate useful work | $6PD$ | $4.276\times10^{21}$ operations |
+| Pool the steady training rate | $64\times260\times10^{12}$ | $1.664\times10^{16}$ operations/s |
+| Divide work by rate | About 257,000 seconds | 2.97 days |
+| Include pauses and lost work | Divide by 0.85 using unrounded time | 3.50 days |
+
+That is about 5,375 device-hours. A trustworthy pilot offers a shortcut. Count tokens in committed updates over the entire reservation, including restarts. That rate already includes lost time. Dividing by 0.85 again would charge for the same pauses twice.
 
 ```mermaid
 flowchart TD
@@ -44,7 +61,7 @@ For long contexts estimate the missing term. In a dense causal layer at length $
 
 ## Fit a Scaling Curve You Can Reject
 
-A common empirical model for held-out loss is
+At fixed compute, doubling the parameter count roughly halves the tokens you can process under the $6PD$ estimate. Which sacrifice hurts more? Train small models at several sizes and measure their loss on unseen data. A common curve gives separate terms to model size, token count and a remaining floor.
 
 $$
 L(P,D)=L_\infty+A P^{-\alpha}+B D^{-\beta}.
@@ -101,11 +118,23 @@ An update in memory is distinct from a durable checkpoint. Publish a manifest on
 
 Set a maximum spend and an abort criterion at each stage. Scale only when a held-out pilot predicts useful progress, a restart drill reproduces it and the resulting model fits the serving budget. At a plateau, buy the experiment that separates exhausted data, inadequate model capacity and a broken pipeline. More devices accelerate all three.
 
+## Can You Keep the Three-Day Reservation?
+
+A pilot on the same 64 devices commits 1.44 billion tokens per hour, including checkpoint pauses and replays. You have 72 hours for 120 billion tokens. How many fit? What rate would justify the original plan?
+
+::: details Check your reasoning
+
+At the pilot rate you can commit $72\times1.44=103.68$ billion tokens. Finishing the proposed run requires $120/72\approx1.67$ billion per hour, about 16% faster. The pilot already counted downtime.
+
+Either extend the reservation to at least 83.34 hours at that rate, or validate a shorter schedule against the quality target. Before trusting the pilot, check that it included the long documents and the final checkpoint.
+
+:::
+
 ## Key Takeaways
 
-1. Estimate compute with a named convention and validate it against committed tokens per wall-clock second.
-2. Fit the parameter and token tradeoff on your mixture, then include the expected lifetime of the deployed model.
-3. Treat each curriculum change and restart as a testable intervention with a control.
+1. Track processed positions for cost and scored targets for learning. Changing the mask can move loss without changing the model.
+2. Calibrate a compute estimate against progress that survives a restart. Include the model's expected serving lifetime when choosing its size.
+3. Before scaling, [trace which documents supplied the targets](02-training-data.md). A fast run on the wrong mixture only gets expensive sooner.
 
 ## References
 

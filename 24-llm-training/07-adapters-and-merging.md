@@ -2,11 +2,15 @@
 
 ## TL;DR
 
-Two adapters each pass their own acceptance tests. Their average forgets how to produce valid tool arguments. The problem could be a bad merge, a missing prompt template, a change to the quantized base or genuine interference between tasks. Keep a separately routed version of each adapter as the reference until those explanations have been separated.
+One team teaches a model to extract invoice totals. Another teaches the same base model to produce valid tool arguments. Each ships a small set of extra weights called an **adapter**. Both work alone. When the serving team averages the files, the tool calls break.
 
-A low-rank update has three distinct properties. The factors bound its rank, the base checkpoint fixes the function it modifies, and the input distribution determines which changes matter. A compact artifact alone tells you very little about the behavior of a combined model.
+Check the arithmetic before retraining. An adapter can store a change as the product of two matrices. Averaging the matrices separately can erase the change, even when both adapters do exactly the same thing. We will build a tiny counterexample and use it to separate a faulty merge from tasks that genuinely interfere.
 
 ## Follow One Update Through the Layer
+
+First try ordinary numbers. One file stores the pair $(2,3)$, the other $(-2,-3)$. Each adds $2\times3=6$ or $(-2)\times(-3)=6$ to a weight. Averaging the changes gives 6. Averaging the first numbers gives zero, and so does averaging the second numbers. Their product is zero. The two files agreed all along.
+
+Why store a product at all? A full change to a 4,096 by 4,096 layer takes over 16 million entries. Low-rank adaptation (LoRA) sends a copy of the input through a narrow branch, say 16 numbers wide, and adds its result to the original output. Its two matrices need just $4096\times16+16\times4096=131{,}072$ entries. The narrowest width limits the rank of the change.
 
 Use row-vector inputs $X\in\mathbb R^{n\times d}$ and a frozen matrix $W\in\mathbb R^{d\times h}$. A LoRA branch with rank budget $r$ adds two factors $A\in\mathbb R^{d\times r}$ and $B\in\mathbb R^{r\times h}$. With a constant scale $s$ and dropout disabled,
 
@@ -15,6 +19,8 @@ Y=XW+s(XA)B,\qquad \Delta W=sAB.
 $$
 
 A library with weights stored as output by input often writes the update as $BA$. Inspect the actual contractions before exporting a checkpoint. Transposition also changes which dimensions a tensor-parallel worker owns. For a column split of $W$ in our convention, replicate $A$ and split $B$ across output columns. The replicated factor needs the sum of gradient contributions from all output shards exactly once.
+
+The branch also gives us a cheap test of the training implementation. If we want the first prediction to match the base, which matrix should start at zero? Trace the gradient back from the output. Each factor's gradient contains the other factor.
 
 Let $G=\partial\mathcal L/\partial Y$. The branch contributes
 
@@ -62,7 +68,7 @@ Compare unmerged execution on the training base, a high-precision merge into tha
 
 ## Merge Products Before Compressing Them
 
-For two task updates with the same base and compatible targets, absorb scale and mixing coefficients into $c_i$. An exact weighted sum has a factorization
+Return to the two adapters. Put their narrow branches side by side, then add the results with the intended weights. Writing the projections as blocks makes it easy to check that no input from the first branch passes through the second branch's output matrix. For a common base and compatible targets, include the scales and mixing weights in $c_1,c_2$.
 
 $$
 c_1A_1B_1+c_2A_2B_2
@@ -70,7 +76,7 @@ c_1A_1B_1+c_2A_2B_2
 \begin{bmatrix}c_1B_1\\c_2B_2\end{bmatrix}.
 $$
 
-The rank is at most $r_1+r_2$. Averaging each factor independently creates cross terms. Take $A_2=-A_1$ and $B_2=-B_1$. Both adapters implement the same map. Averaging the factors produces a zero map. This counterexample also explains why a cosine between raw factors is a poor compatibility score. An invertible change of basis inside either adapter leaves the product unchanged.
+The rank is at most $r_1+r_2$. Averaging the factors separately would also introduce $A_1B_2$ and $A_2B_1$. These unwanted terms explain the vanished update in the opening example. More generally, a change of basis inside a branch can alter both factors without changing their product. Comparing the raw factors by cosine can therefore mislead you.
 
 To return to a smaller rank without materializing a huge dense update, write the concatenated factors as $U,V$. Compute thin QR decompositions $U=Q_uR_u$ and $V^\top=Q_vR_v$. Take an SVD of the small core $R_uR_v^\top$, keep $k$ directions and map its singular vectors back through the two orthonormal bases. For two rank-16 branches on a 4,096-square projection, the core is only 32 by 32. Split the retained singular values between the two new factors and account for the runtime's scale once.
 
@@ -104,6 +110,18 @@ For a proposed merger, evaluate four columns on every task family. Include the b
 ## Decision Framework
 
 Keep independent branches for sparse demand, frequent updates and independent rollback. Consider folding one stable adapter into a dedicated model when its traffic justifies a replica and a compatible kernel removes branch overhead. Combine adapters only after a common-base check, an explicit behavior policy and a per-task regression gate. Compare useful completions per accelerator-hour including load misses, batch fragmentation and the cost of restoring the previous artifact.
+
+## Which Version Broke the Tool Calls?
+
+Your current production adapter produces 198 valid tool calls on 200 requests. You replay the same requests with three candidates. The exact weighted merge produces 198, the lower-rank version 197 and the four-bit serving artifact 161. The release requires 195. What would you serve and what comparison would you run first?
+
+::: details Check your reasoning
+
+Keep serving the verified dedicated adapter while investigating. The first large drop is between the lower-rank weights and the packed artifact. Run both on identical token IDs and compare the packed implementation with a high-precision calculation using the unpacked weights.
+
+If those two agree, measure the representation loss against the pre-quantization model. If they disagree, inspect the kernel, scales and layout. Passing the valid-call count alone would still leave the extracted amounts untested.
+
+:::
 
 ## Key Takeaways
 

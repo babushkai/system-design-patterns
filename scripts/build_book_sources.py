@@ -61,6 +61,7 @@ INTERACTIVE_EXAMPLE_RE = re.compile(
     r"GramExample|GrpoExample|PrefillExample|KvBudget) />\n",
     re.MULTILINE,
 )
+DETAILS_MARKER_RE = re.compile(r"^:::(?: details (.+))?[ \t]*$(?:\n)?", re.MULTILINE)
 
 
 def chapter_id(route: str) -> str:
@@ -181,6 +182,21 @@ def transform_chapter(text: str, route: str, routes: set[str], renderer: Diagram
     def replace_diagram(match: re.Match[str]) -> str:
         return f"\n@@DIAGRAM:{renderer.register(match.group(2).strip(), f'{route}.md')}@@\n"
 
+    # A web solution may span multiple prose chunks separated by a code example.
+    in_details = False
+
+    def expand_details(match: re.Match[str]) -> str:
+        nonlocal in_details
+        if title := match.group(1):
+            if in_details:
+                raise SystemExit(f"{route}.md: nested details in book source")
+            in_details = True
+            return f"**{title.strip()}**\n"
+        if in_details:
+            in_details = False
+            return ""
+        return match.group(0)
+
     text = MERMAID_BLOCK_RE.sub(replace_diagram, text)
     out: list[str] = []
     titled = False
@@ -190,6 +206,7 @@ def transform_chapter(text: str, route: str, routes: set[str], renderer: Diagram
             continue
         # Interactive controls accompany a worked example that also stands alone in print.
         chunk = INTERACTIVE_EXAMPLE_RE.sub("", chunk)
+        chunk = DETAILS_MARKER_RE.sub(expand_details, chunk)
         chunk = rewrite_links(chunk, route, routes)
         if not titled:
             lines = chunk.splitlines(keepends=True)
@@ -201,6 +218,8 @@ def transform_chapter(text: str, route: str, routes: set[str], renderer: Diagram
                     break
             chunk = "".join(lines)
         out.append(chunk)
+    if in_details:
+        raise SystemExit(f"{route}.md: unclosed details in book source")
     if not titled:
         raise SystemExit(f"{route}.md: no '# ' chapter title to anchor cross-references to")
     return "".join(out).rstrip("\n") + "\n"

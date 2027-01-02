@@ -2,21 +2,30 @@
 
 ## TL;DR
 
-A team proposes to compress a projection because the first 64 singular values explain 99% of its squared weight norm. Ask for the error on the inputs that will actually reach that layer. A small direction in weight space can carry almost the entire output of a rare but important request.
+A team shrinks a layer and keeps 99% of its squared weight. On one class of requests, the layer now returns zero. Both results can be right. The weights tell you what the layer can do. The inputs tell you which parts of it people use.
 
-Three products answer different questions. $XX^\top$ compares observations, $X^\top X$ compares features, and $QK^\top$ scores queries against keys. Choosing the axes determines what you can infer, how much memory to reserve and which workers must communicate.
+To review the change, measure how much the **output** moves on each task you care about. We will do that first with two numbers, then with a feature Gram matrix that lets us test many candidate layers on the same traffic.
+
+**Reading Part 23.** To follow a message through the model, start with [tokens and embeddings](03-tokenization-embeddings.md), then trace [one Transformer block](02-transformer-internals.md), [what attention remembers](04-modern-attention.md) and [whether the answer uses that memory](05-long-context.md).
+
+**Go deeper.** Stay here for compression. For other designs, choose [routed experts](06-mixture-of-experts.md), [images and audio](07-multimodal-models.md) or [recurrent and diffusion models](08-alternative-architectures.md).
+
+## What Did Compression Remove?
+
+A layer takes two numbers. It multiplies the first by ten and passes the second through. To make the layer cheaper, keep only the first path. Its share of the squared weights is $10^2/(10^2+1^2)=100/101$. Try a request that uses each path.
+
+| Input | Original output | Compressed output | Squared output error |
+|---|---|---|---:|
+| $(1,0)$ | $(10,0)$ | $(10,0)$ | 0 |
+| $(0,100)$ | $(0,100)$ | $(0,0)$ | 10,000 |
+
+The error on any input $(a,b)$ is easy to price. The missing output is $(0,b)$, so add up $b^2$ over the sample. If compression changes both paths, we may also need the sum of $a^2$ and the sum of $ab$. Those three numbers are the distinct entries of a two-feature Gram matrix.
 
 ## Read the Axes Before the Values
 
-Use row vectors. At a particular layer, stack $n$ token states of width $d$ into $X\in\mathbb R^{n\times d}$. A projection $W\in\mathbb R^{d\times h}$ produces $Y=XW$. Many libraries store the weight transposed. Check the contraction in the forward pass before assigning a name to an axis. A square weight can hide a transpose bug through every shape assertion.
+Write one row per token. Stack $n$ rows of $d$ features into a matrix $X$. A projection is a learned linear map $W$ that turns each row into $h$ output features, so $Y=XW$ has shape $n\times h$. Many libraries store $W$ transposed. Check which axis the code sums over, especially for a square matrix where either orientation fits.
 
-The row Gram matrix $G=XX^\top$ contains pairwise inner products. Diagonal entries are squared lengths. Off-diagonal entries mix alignment and magnitude. For any real vector $a$,
-
-$$
-a^\top G a=\|X^\top a\|_2^2\ge 0.
-$$
-
-This proves positive semidefiniteness. It also tells us exactly when $G$ is singular. Any nonzero combination of rows that sums to zero gives a null vector. For $n>d$ such a combination always exists. A failed Cholesky factorization of this matrix can be the expected result of the dimensions alone.
+Multiplying $X^\top X$ pairs **columns**. Entry $(i,j)$ sums the product of features $i$ and $j$ over all tokens. Multiplying $XX^\top$ pairs **rows** and asks which tokens point in similar directions. In the opening example it is the columns we need.
 
 Take three states with two features.
 
@@ -26,7 +35,17 @@ XX^\top=\begin{bmatrix}1&0&1\\0&4&4\\1&4&5\end{bmatrix},\quad
 X^\top X=\begin{bmatrix}2&2\\2&8\end{bmatrix}.
 $$
 
-The third row is the sum of the first two. Both products have trace 10 and nonzero eigenvalues $5\pm\sqrt{13}$. Only the larger one has an extra zero. If a dashboard reports three independent directions from these rows, inspect its tolerance and dtype before blaming the model.
+Read the bottom-right entry of $X^\top X$. Removing the second path would cost $0^2+2^2+2^2=8$ in squared output error for these three rows. Now read the third row of $X$. It is the sum of the first two, so the three token vectors contain only two independent directions. That count is the **rank**.
+
+The row Gram matrix $G=XX^\top$ contains pairwise inner products. Diagonal entries are squared lengths. Off-diagonal entries mix alignment and magnitude. Add the first two rows of $X$ and subtract the third. Writing those coefficients as $a=(1,1,-1)^\top$ gives $X^\top a=0$. For any real vector $a$ of row coefficients,
+
+$$
+a^\top G a=\|X^\top a\|_2^2\ge 0.
+$$
+
+A squared length cannot be negative. This property makes $G$ **positive semidefinite**. Our particular $a$ gives zero even though its entries are nonzero, so $G$ has no inverse. Whenever $n>d$, some combination like this exists. A standard Cholesky factorization needs a positive definite input, so the dimensions alone can explain why it fails.
+
+In both products the diagonal entries add to 10, a quantity called the **trace**. Both have nonzero eigenvalues $5\pm\sqrt{13}$. Only the $3\times3$ matrix has an extra zero. If a dashboard reports three independent directions, inspect its tolerance and numerical precision.
 
 ```mermaid
 flowchart TD
@@ -44,6 +63,8 @@ Even in self-attention, $Q=XW_Q$ and $K=XW_K$ usually use different projections.
 
 ## Which Rank Matters?
 
+In the example above, replace both occurrences of 2 in $X$ with the same number $b$. Predict the rank as $b$ approaches zero. At $b=0.1$ there are still two independent directions, although the second feature contributes just $2b^2=0.02$ to the trace. At zero only one direction survives. We need a way to describe how concentrated the signal was *before* a direction disappeared.
+
 Write the thin singular value decomposition as $X=U\Sigma V^\top$. The columns of $U$ and $V$ are orthonormal. Substitution gives $XX^\top=U\Sigma^2U^\top$ and $X^\top X=V\Sigma^2V^\top$. The spectral norm is the largest singular value. The squared Frobenius norm is the sum of their squares. Their ratio $\|X\|_F^2/\|X\|_2^2$ is the stable rank for a nonzero matrix. The example has stable rank about 1.16 despite algebraic rank two. One dominant direction and an exactly missing direction call for different investigations.
 
 <GramExample />
@@ -54,7 +75,7 @@ $$
 \|XE\|_F^2=\operatorname{tr}(E^\top X^\top X E).
 $$
 
-The feature Gram weights each error direction by its observed energy. Let $W=\operatorname{diag}(10,1)$ and drop the second coordinate. The relative squared Frobenius error in the weight is $1/101$. An input $(0,100)$ loses all of its output. Even a representative aggregate can conceal this if these requests are rare. Compare relative output errors by task and inspect absolute error near zero. Recheck end-to-end decisions after residual paths, normalization and sampling.
+Here $E$ is the change in the weights and $XE$ is the change in the outputs. In our two-path layer $E$ has a single 1 at the bottom right. Multiplying by $E$ on each side selects exactly the entry we read by hand. The trace adds the error across output features. Compute it separately for each important task. When the original output is close to zero, report absolute error as well. Finally replay complete requests, since later layers can amplify or undo a local error.
 
 A rank-16 update to a $4096\times4096$ weight uses $2\cdot4096\cdot16=131{,}072$ learned factor entries against 16,777,216 dense entries. LoRA learns the **change** to the weight. A full-rank base can coexist with a low-rank update. The parameter saving alone says little about activation memory, an extra kernel launch or the quality of merging into a quantized base.
 
@@ -99,11 +120,23 @@ For an optimizer, repeated matrix polynomials can reuse a smaller square product
 
 Start with the decision the measurement will change. Use dot products for alignment, centered statistics for variation and a direct factorization when small singular values determine rank. For a compression release, keep the same held-out inputs, vary one layer at a time and set a task-specific regression limit before examining the candidates. Revert to the original weights when the worst critical cohort fails even if the global norm improves.
 
+## Would You Ship the Smaller Layer?
+
+The original layer returns $(10a,b)$ for input $(a,b)$. The smaller layer returns $(10a,0)$. Replay 9,999 copies of $(1,0)$ and one copy of $(0,100)$. A release gate allows up to 2% total squared output error relative to the original squared output. The rare request is a required task. Does the gate pass, and what would you change before release?
+
+::: details Check your reasoning
+
+The original squared output sums to $9{,}999\times100+10{,}000=1{,}009{,}900$. The error is 10,000, about 0.99%. The aggregate passes. The rare task loses 100% of its layer output.
+
+Hold the change until that task passes a separate end-to-end test. If it fails, keep this layer intact or restore the missing direction. The aggregate alone cannot decide whether the final answer survived.
+
+:::
+
 ## Key Takeaways
 
-1. A Gram matrix carries the identity of the axis you compared. Its shape alone can predict singularity.
-2. The activation distribution determines how weight errors reach the next layer.
-3. Smaller products save space only when their semantics, sharding and numerical precision match the question.
+1. Compare columns to measure which features an input sample uses. Compare rows to study relationships between tokens.
+2. A small discarded weight can carry the whole output of a particular request. Check each critical task.
+3. For one candidate, measure the output error directly. For many candidates, reuse the feature Gram if its size and precision allow it.
 
 ## References
 

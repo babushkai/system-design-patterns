@@ -2,13 +2,22 @@
 
 ## TL;DR
 
-A corpus dashboard says 20% code. A training trace says 38% of loss-bearing tokens came from code, and a benchmark contains solutions copied from the same repositories. All three observations can be true. They refer to different units and different points in the pipeline.
+You asked for a training mix with 20% code. The data team delivered exactly 20 code files in every hundred documents. The trainer reports 37.5% code. Which team made a mistake?
 
-A release needs a trace from a committed training position back to its source family, transformation decisions and eligibility at the time of use. Preserve that trace without making unrestricted copies of raw content. It should answer both a quality question and an operational one. Which examples changed the result, and which runs would a withdrawal affect?
+They counted different things. Start from the tokens the model was asked to predict and trace each one back to a source. That trail lets you adjust the mix, keep copies of evaluation answers out of training and resume a stopped job without skipping data.
 
 ## Define the Units Before Filtering
 
-Separate the source object, extracted document, duplicate family, token sequence and packed training example. A single repository can produce thousands of documents. A single packed sequence can contain fragments of many documents. An evaluation split assigned at the packed-example level is too late to isolate a repository or a translated variant.
+Consider one hundred documents after filtering. Count only positions where the trainer scores a prediction. A prompt may occupy memory and still contribute no targets.
+
+| Source | Documents | Scored tokens per document | Total targets |
+|---|---:|---:|---:|
+| Code | 20 | 2,400 | 48,000 |
+| Other text | 80 | 1,000 | 80,000 |
+
+The code share is $48{,}000/128{,}000=37.5\%$. If you want code to supply a fifth of the targets, you will have to sample fewer code files. Before changing the sampler, find out whether those files represent independent examples.
+
+A repository can produce thousands of documents. A single packed sequence can contain fragments of many documents. Splitting after packing could place one version of a function in training and another in evaluation. Keep the repository, extracted document, duplicate family, token sequence and final example connected through the pipeline.
 
 ```mermaid
 flowchart TD
@@ -30,7 +39,9 @@ Reject or quarantine inputs whose eligibility is unresolved before paying to pro
 
 Exact equality on canonical text catches mirrors. Aggressive normalization can also merge distinct code indentation or numerical values. Preserve the original and the comparison transform separately. For near duplicates, tokenize or shingle the comparison view into overlapping spans. Candidate generation can use MinHash bands, followed by verification on actual shingles.
 
-For sets $A,B$, Jaccard similarity is $J=|A\cap B|/|A\cup B|$. Under ideal independent MinHash rows with $b$ bands of $r$ rows, the probability of at least one band match is
+Comparing every pair of documents quickly gets expensive. One shortcut represents each document as a set of short overlapping sequences of words. If two documents share eight sequences out of ten distinct sequences between them, their Jaccard similarity $J=|A\cap B|/|A\cup B|$ is 0.8.
+
+MinHash gives a compact way to propose pairs for closer inspection. Under ideal independent sampling, each row of the two signatures matches with probability $J$. Group $r$ rows into a band and require all $r$ to match. A band succeeds with probability $J^r$. With $b$ independent bands the chance of proposing the pair at least once is
 
 $$
 P(\mathrm{candidate})=1-(1-J^r)^b.
@@ -62,7 +73,9 @@ When a benchmark leaks after a run, flag exposed tasks, measure performance on a
 
 ## Control the Mixture in the Same Unit as the Loss
 
-Suppose 20 of 100 sampled documents are code with 2,400 target tokens each. The other 80 contain 1,000 each. Code contributes $48000/(48000+80000)=37.5\%$ of targets. For a desired token fraction $w_i$ and expected valid targets per document $\ell_i$, a first approximation to document sampling probability is
+Return to the 20% request. Suppose we want 48,000 code targets. Then we need 192,000 other targets. At the observed lengths this takes 20 code files and 192 other documents. Code should therefore account for $20/212$ of document draws.
+
+In general, divide each desired token fraction $w_i$ by the expected number of valid targets per document $\ell_i$. Normalize the resulting document counts to get a sampling probability.
 
 $$
 q_i=\frac{w_i/\ell_i}{\sum_j w_j/\ell_j}.
@@ -101,11 +114,23 @@ Persist the ordered shard list, within-shard offset, shuffle state, buffered unf
 
 Require a reproducible manifest, an eligibility review, measured overlap with protected material, a source-by-source retention report and a matched-compute pilot. Define the maximum acceptable regression for small cohorts before selecting a filter. A candidate that wins on average by deleting hard cases needs another evaluation on the original task distribution.
 
+## Do You Need a New Sampler?
+
+A new template masks half of the 2,400 targets in each code file. Other documents still contribute 1,000 each. Keep the 20 code files and 192 other documents. What is the new code share? Should you immediately change sampling weights?
+
+::: details Check your reasoning
+
+Only 24,000 code targets remain out of 216,000, so the share drops to about 11.1%. Inspect the first changed mask against the original text. A misaligned template may have hidden the very function bodies you wanted to teach. Raising their sampling rate would repeat the error.
+
+If the mask is intentional, 20 code files now need 96 other documents to reach 20% of targets. Test that ratio after packing and verify that the evaluation families remain isolated.
+
+:::
+
 ## Key Takeaways
 
-1. Group related material before assigning splits. Decide which copies to keep separately.
-2. Count the targets that actually contribute gradients and the distinct examples behind them.
-3. Preserve provenance through generated data and checkpoint publication so exclusions remain actionable.
+1. Translate a token budget into document draws using observed target counts, then measure what survived packing.
+2. Group related documents before splitting. Decide separately which copies are worth keeping.
+3. Save the exact data order, masks and committed cursor. They are the first things you need to [reconstruct an apparent loss spike](08-training-stability.md).
 
 ## References
 

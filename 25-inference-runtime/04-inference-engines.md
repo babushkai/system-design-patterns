@@ -2,11 +2,15 @@
 
 ## TL;DR
 
-A batch of 128 single-token requests and one prompt of 128 tokens both put 128 rows through the dense projections. They have different attention boundaries, page tables, output counts and legal execution paths. An engine that chooses a captured graph from row count alone can produce incorrect results without a shape error.
+A server has a budget of 256 tokens for its next turn. Eighty people are waiting for one token each. Yet two of them may have to wait. The GPU has room for the arithmetic. The engine has run out of places to store the results.
 
-Think of the engine as a scheduler, a memory manager and an executor that agree on one iteration. The scheduler chooses logical work. The memory manager grants capacity and pins state. The executor must run exactly that work on compatible buffers and report which positions actually completed.
+A serving engine has to make three promises at once. The **scheduler** chooses work that can finish on time. The **memory manager** reserves space for it. The **executor** runs the right computation for each request. Follow one turn through all three before tuning the batch size.
 
 ## Establish the Execution Boundary
+
+Of the 80 conversations, 68 can append to a partly used cache page. The other 12 need a fresh page. Only ten pages are free and there are no unused reservations. The largest feasible group on these two constraints is $68+10=78$. That leaves 178 token slots idle. An extra ten token slots would change nothing. Two extra pages could change the outcome.
+
+Even when every row fits, the executor still needs to know which rows belong together. A single 128-token prompt can attend to its earlier rows. In a batch of 128 independent one-token requests, reading a neighbor's row would mix two users' data. The matrix dimensions alone cannot tell these cases apart.
 
 A typical server separates API handling and tokenization from an engine loop with one or more device workers. The engine owns request state, scheduling and KV allocation. A model runner materializes input IDs, positions, query offsets, sequence lengths, block tables, adapter selectors and sampling metadata. Device workers execute the model, exchange intermediate results and return sampled IDs or logits.
 
@@ -34,7 +38,9 @@ These mechanisms overlap across projects. Compare the same correctness fixture a
 
 ## Schedule an Iteration That Can Finish
 
-Represent a request with known token IDs, computed length, reserved growth, deadline, last output time, cancellation generation and any pending speculative tokens. A prompt has many known but uncomputed IDs. Ordinary decode often has just one. The scheduler needs a position budget, a sequence limit, physical page credits and a time estimate. A count of tokens alone cannot distinguish reading 512 short histories from reading 512 long ones.
+For each request, compare the token IDs we know with the positions we have already processed. A new prompt may have thousands of known IDs still waiting for computation. A streaming reply usually has one, the token just sampled. Store its deadline, last visible output time, reserved growth, cancellation generation and any tentative tokens.
+
+For the batch, enforce a position budget, a sequence limit and available cache pages. Estimate elapsed time separately. Reading 512 short histories and reading 512 long ones can use the same number of new positions while moving very different amounts of data.
 
 ```text
 plan = new_iteration(epoch)
@@ -54,13 +60,13 @@ else:
 
 Separate the decision to launch from the decision to commit. A stream may already contain the next iteration when cancellation arrives. Match completions to request ID, generation and planned position range. Return unused reservations on rejection. Avoid launching a second overlapping write to a tail unless an explicit dependency protects it.
 
-Suppose 80 decode sequences are due, the budget is 256 tokens and 12 sequences cross a page boundary. Only ten free pages remain. The token budget can serve all 80. The memory plan cannot, unless two pages can be reclaimed or existing credits cover them. Decide which two wait, report the reason and reserve a path to progress. A loop that repeatedly skips all requests needing a new page can deadlock despite available compute.
+Return to the two waiting conversations. If all 78 scheduled requests need another page before any finishes, the server can get stuck. Reserve growth ahead of time, or select an explicit request to pause and release its state. Record who waited, why, and what will make a page available. Moving the same two conversations to the back of the queue on every turn risks starving them.
 
 Preemption by recomputation frees live KV and creates future prefill work. Offload can trade that computation for bandwidth. Monitor preemptions per completed request, recomputed positions and queue age. Once victims re-enter faster than useful work retires, reduce admission. Increasing batch size under this feedback loop can deepen the collapse.
 
 ## Compilation, Fusion and CUDA Graph Replay
 
-Compilation specializes a computation and can fuse operations or choose a more efficient kernel. CUDA Graph capture records a sequence of device operations and dependencies for later replay with less host launch work. A compiled model can run eagerly. A replay can include kernels generated without a model compiler.
+Suppose the CPU submits the same sequence of small GPU operations thousands of times. Two optimizations address different parts of that cost. A compiler can combine several operations into one kernel or choose a specialized implementation. A CUDA Graph records the operations and dependencies so the CPU can submit them together on later turns. A compiled model can still launch each kernel individually. A graph can also replay hand-written kernels.
 
 For ordinary fixed-address capture, allocate persistent input, output and workspace buffers. Warm up on the intended streams. Capture only operations compatible with the path. On replay, update **contents** in the captured buffers after the previous consumer has finished. Rebinding a Python variable to a different tensor leaves a captured pointer unchanged. Copy or consume outputs before the next replay overwrites them. Do not rely on a host-side conditional executed during capture to re-evaluate on every replay.
 
@@ -121,6 +127,18 @@ A handoff needs a destination reservation, versioned layout, request epoch, comp
 ## Decision Framework
 
 Start with eager execution and a fixed trace. Verify request isolation under reordering, cancellation and forced page movement. Introduce batching, quantization, compilation, capture and disaggregation one at a time. For each change measure peak residency, deadline success and output quality. Keep an eager reference and a known-compatible checkpoint. A fallback that cannot fit alongside the captured pools is not a viable recovery plan.
+
+## Should You Capture Another Graph?
+
+A new graph would save 40 microseconds per matching turn and cost two seconds to capture. Before the worker restarts you expect 30,000 matching turns. Its persistent buffers also occupy 64 MiB in the same pool used for 2 MiB KV pages. Would you add it?
+
+::: details Check your reasoning
+
+The graph saves $30{,}000\times40$ microseconds, or 1.2 seconds. It costs 0.8 seconds more than it saves if startup is on the critical path. It also displaces 32 cache pages. Decline it under these assumptions.
+
+At 100,000 matches, the gross saving rises to four seconds. Now replay the actual traffic with 32 fewer pages. Extra waiting or recomputation could still outweigh the two-second net saving.
+
+:::
 
 ## Key Takeaways
 
